@@ -339,8 +339,9 @@ class Service:
                     payload={'prompt':prompt,'response_a':text(item.get('response_a',''),'回答 A',0,50000),
                              'response_b':text(item.get('response_b',''),'回答 B',0,50000),
                              'context':text(item.get('context',''),'参考材料',0,50000),
-                             'split':item.get('split','train'),'trace_id':text(item.get('trace_id',''),'Trace ID',0,200),
-                             'attachment_ids':item.get('attachment_ids',[])}
+                         'split':item.get('split','train'),'trace_id':text(item.get('trace_id',''),'Trace ID',0,200),
+                         'source_group':text(item.get('source_group') or '','来源组',0,120),
+                         'attachment_ids':item.get('attachment_ids',[])}
                     require(payload['split'] in ('train','eval'),'split 须为 train 或 eval')
                     fp=fingerprint(payload)
                     require(fp not in fingerprints,'发现相同题目与候选回答，已拒绝导入')
@@ -892,6 +893,7 @@ class Service:
         require(fmt in ('jsonl','dpo','sft','eval','labelllm','tasks'),'导出格式无效')
         with self.db.transaction() as c:
             p=one(c,'projects',ident);rows=[]
+            eval_groups={json.loads(r['payload']).get('source_group') for r in c.execute('SELECT payload FROM tasks WHERE project_id=?',(ident,)) if json.loads(r['payload']).get('split')=='eval' and json.loads(r['payload']).get('source_group')}
             for t0 in c.execute('SELECT * FROM tasks WHERE project_id=? ORDER BY external_id',(ident,)):
                 t=dict(t0);payload=json.loads(t['payload'])
                 if fmt=='tasks':
@@ -902,6 +904,7 @@ class Service:
                 if t['status']!='completed' or t['gold_label']:continue
                 if fmt=='eval' and payload['split']!='eval':continue
                 if fmt in ('dpo','sft') and payload['split']!='train':continue
+                if fmt in ('dpo','sft') and payload.get('source_group') and payload.get('source_group') in eval_groups:continue
                 s=one(c,'submissions',t['final_submission_id'])
                 base={'id':t['id'],'external_id':t['external_id'],'project_id':ident,'schema_version':t['version'],
                       'split':payload['split'],'prompt':payload['prompt'],'label':t['final_label'],
@@ -1041,7 +1044,7 @@ class Service:
         items,fmt=self._parse_import(data)
         with self.db.transaction() as c:
             p=one(c,'projects',ident);conf=json.loads(p['config']);rows=[];errors=[]
-            seen=set();fingerprints={}
+            seen=set();fingerprints={};running=self._committed_cents(c,ident);unit=conf['reward_cents']*conf['redundancy']
             for stored in c.execute('SELECT payload FROM tasks WHERE project_id=?',(ident,)):
                 old=json.loads(stored['payload']);fingerprints[self._fingerprint(old)]=old.get('split')
             for i,item in enumerate(items):
@@ -1066,6 +1069,13 @@ class Service:
                     require(split in ('train','eval'),'split 须为 train 或 eval')
                     gold=item.get('gold_label') or None
                     if gold and (gold not in conf['labels'] or p['task_type']=='text'):raise Problem(400,'Gold 标签无效')
+                    if row['status']!='skip':
+                        ids=item.get('attachment_ids') or []
+                        require(isinstance(ids,list) and len(ids)<=8,'附件最多 8 个')
+                        for att in ids:
+                            require(isinstance(att,str) and c.execute('SELECT 1 FROM attachments WHERE id=?',(att,)).fetchone(),'附件不存在')
+                        if running+unit>conf['budget_cents']:raise Problem(400,'超出项目剩余预算')
+                        running+=unit
                 except Problem as exc:
                     row['status']='error';row['messages'].append(exc.message);errors.append(row)
                 rows.append(row)
@@ -1220,7 +1230,7 @@ class Service:
     def quarantine_task(self,user,ident,data):
         role(user,'admin');reason=text(data.get('reason'),'隔离原因',5,1000)
         with self.db.transaction(True) as c:
-            t=one(c,'tasks',ident);require(t['status'] in ('open','adjudication'),'当前状态不能隔离',409)
+            t=one(c,'tasks',ident);require(t['status'] in ('open','adjudication','completed'),'当前状态不能隔离',409)
             c.execute('INSERT OR REPLACE INTO task_holds(task_id,previous_status,created_at) VALUES(?,?,?)',(ident,t['status'],time.time()))
             c.execute("UPDATE tasks SET status='quarantined' WHERE id=?",(ident,))
             audit(c,user['id'],'task.quarantined',ident,{'reason':reason})
@@ -1231,7 +1241,7 @@ class Service:
         with self.db.transaction(True) as c:
             t=one(c,'tasks',ident);require(t['status']=='quarantined','任务不在隔离中',409)
             hold=c.execute('SELECT previous_status FROM task_holds WHERE task_id=?',(ident,)).fetchone()
-            status=hold['previous_status'] if hold and hold['previous_status'] in ('open','adjudication') else 'open'
+            status=hold['previous_status'] if hold and hold['previous_status'] in ('open','adjudication','completed') else 'open'
             c.execute('UPDATE tasks SET status=? WHERE id=?',(status,ident))
             c.execute('DELETE FROM task_holds WHERE task_id=?',(ident,))
             audit(c,user['id'],'task.restored',ident,{'reason':reason,'status':status})
