@@ -22,7 +22,7 @@
 | 密码重置不发信 | 已测 | `test_password_reset_does_not_send_mail_or_reveal_account`。`delivered` 为假。未知邮箱与已知邮箱返回同一句说明。邮件通道未配置。 |
 | 模型辅助保持关闭 | 已测 | `test_model_assist_stays_closed`。`enabled` 为假，响应不包含生成的规则建议。 |
 | `productionReady` | 已测 | `test_health_is_not_production_ready`。版本 `2.0.0`，`productionReady` 为 false，`payouts` 为 `ledger_only`。 |
-| 1.0 服务端回归仍在同一记录中 | 已测 | 领取并发、权限、CSRF、版本冻结、申诉、账本幂等、切分导出、集成契约（本地模拟）和备份恢复仍由 `tests/test_core.py`、`tests/test_http.py`、`tests/test_backup.py` 覆盖，并计入上述 101 项通过（Crowd-Kit 那一项除外）。 |
+| 1.0 服务端回归仍在同一记录中 | 已测 | 领取并发、权限、CSRF、版本冻结、申诉、账本幂等、切分导出、集成契约（本地模拟）和备份恢复仍由 `tests/test_core.py`、`tests/test_http.py`、`tests/test_backup.py` 覆盖，并计入上述 122 项通过（Crowd-Kit 那一项除外）。 |
 
 ## 未测
 
