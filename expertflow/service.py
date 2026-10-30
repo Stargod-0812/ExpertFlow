@@ -9,6 +9,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import secrets
 import statistics
 import sqlite3
@@ -45,6 +46,39 @@ def one(c,table,key):
 
 def projectdict(r):
     x=dict(r);x['config']=json.loads(x['config']);return x
+
+_CSV_FORMULA=tuple('=+-@')
+_SECRET_KEYS={'password','token','csrf','secret','authorization','cookie'}
+
+def _csv_cell(value):
+    if value is None:text_value=''
+    elif isinstance(value,(dict,list)):text_value=json.dumps(value,ensure_ascii=False)
+    else:text_value=str(value)
+    return "'"+text_value if text_value.lstrip().startswith(_CSV_FORMULA) else text_value
+
+def _redact(value):
+    if isinstance(value,dict):
+        return {key:('[redacted]' if str(key).lower() in _SECRET_KEYS else _redact(item)) for key,item in value.items()}
+    if isinstance(value,list):return [_redact(item) for item in value]
+    return value
+
+def _backup_name(value):
+    if not isinstance(value,str):return None
+    value=value.strip()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.sqlite3',value):return None
+    return value
+
+_RULE_LABELS=(
+    ('reward_cents','单份报酬（分）'),
+    ('budget_cents','预算上限（分）'),
+    ('redundancy','独立作业份数'),
+    ('lease_minutes','领取时限（分钟）'),
+    ('min_rationale','最短理由字数'),
+    ('risk','风险等级'),
+    ('labels','允许结论'),
+    ('criteria','评价维度'),
+    ('instructions','作业指引'),
+)
 
 class Service:
     def __init__(self,data_dir:Path,mode='demo'):
@@ -457,6 +491,9 @@ class Service:
             out['assignment']['draft']=json.loads(mine['draft'])
             epoch=self._active_epoch(c,mine['id'])
             if epoch:out['assignment']['lease_epoch']=epoch
+            if mine['state'] in ('expired','released'):
+                archived=c.execute("SELECT 1 FROM draft_archive WHERE assignment_id=? AND content NOT IN ('{}','null','')",(mine['id'],)).fetchone()
+                out['assignment']['recoverable']=bool(out['assignment']['draft']) or bool(archived)
         if include_payload:out['payload']=payload
         if user['role'] in ('admin','reviewer'):
             out.update({'gold_label':t['gold_label'],'final_label':t['final_label'],
@@ -735,8 +772,9 @@ class Service:
                 extra=c.execute("SELECT COALESCE(SUM(amount_cents),0) FROM ledger_adjustments WHERE ledger_id=? AND status='approved'",(row['id'],)).fetchone()[0]
                 row['adjustment_cents']=extra
                 row['net_cents']=row['amount_cents']+extra
+                row['adjustments']=[dict(a) for a in c.execute('SELECT id,amount_cents,status,reason FROM ledger_adjustments WHERE ledger_id=? ORDER BY created_at',(row['id'],))]
             return {'entries':rows,'batches':batches,'currency':'CNY','payment_provider':'none',
-                    'totals':{s:sum(r['amount_cents'] for r in rows if r['status']==s) for s in ('payable','batched','partially_confirmed','externally_paid')},
+                    'totals':{s:sum((r['net_cents'] if s=='payable' else r['amount_cents']) for r in rows if r['status']==s) for s in ('payable','batched','partially_confirmed','externally_paid')},
                     'notice':'此处为应付账本与外部付款核验，不会发起真实转账。部分核验不会显示为全额完成。'}
 
     def create_batch(self,user,data):
@@ -745,6 +783,8 @@ class Service:
         with self.db.transaction(True) as c:
             entries=[one(c,'ledger',x) for x in ids]
             require(all(e['status']=='payable' for e in entries),'部分记录已进入结算批次，请刷新',409)
+            for entry in entries:
+                require(not c.execute("SELECT 1 FROM ledger_adjustments WHERE ledger_id=? AND status='appealed'",(entry['id'],)).fetchone(),'有调整正在申诉，暂不能进入批次',409)
             nets=[self._net_cents(c,e) for e in entries]
             ident=uid('pay_');total=sum(nets)
             c.execute('INSERT INTO payout_batches(id,total_cents,created_by,created_at) VALUES(?,?,?,?)',(ident,total,user['id'],time.time()))
@@ -774,6 +814,7 @@ class Service:
                 paid=self._confirmed_cents(c,ident) or batch['total_cents']
                 return {'ok':True,'idempotent':True,'no_transfer_executed':True,'status':batch['status'],
                         'confirmed_cents':paid,'remaining_cents':max(0,batch['total_cents']-paid)}
+            require(batch['status']!='disputed','批次正在核查，不能登记新的付款凭证',409)
             require(batch['status'] in ('prepared','partially_confirmed'),'批次当前不能确认付款',409)
             require(batch['created_by']!=user['id'],'批次创建人与付款核验人须为不同账号',403)
             require(not c.execute('SELECT 1 FROM payment_evidence WHERE external_ref=? AND batch_id!=?',(ref,ident)).fetchone(),'该凭证已用于另一批次',409)
@@ -1258,7 +1299,7 @@ class Service:
         return {'ok':True,'status':'cancelled'}
 
     def list_adjustments(self,user):
-        role(user,'admin','finance')
+        role(user,'admin','finance','reviewer')
         with self.db.transaction() as c:
             return {'items':[dict(r) for r in c.execute('SELECT a.*,u.name requester_name FROM ledger_adjustments a JOIN users u ON u.id=a.requested_by ORDER BY a.created_at DESC')]}
 
@@ -1284,6 +1325,319 @@ class Service:
             c.execute('UPDATE ledger_adjustments SET status=?,approved_by=?,resolved_at=? WHERE id=?',(decision,user['id'],time.time(),ident))
             audit(c,user['id'],'ledger.adjustment_'+decision,ident,{'note':note})
         return {'ok':True,'status':decision,'base_ledger_unchanged':True}
+
+    def appeal_adjustment(self,user,ident,data):
+        role(user,'expert');reason=text(data.get('reason'),'申诉理由',10,2000)
+        with self.db.transaction(True) as c:
+            row=one(c,'ledger_adjustments',ident)
+            require(row['status']=='approved','只有已批准的调整可以申诉',409)
+            ledger=one(c,'ledger',row['ledger_id'])
+            require(ledger['user_id']==user['id'],'只能申诉自己的报酬调整',403)
+            require(ledger['status']=='payable','已进入批次的应付不能再改净额',409)
+            c.execute("UPDATE ledger_adjustments SET status='appealed' WHERE id=?",(ident,))
+            audit(c,user['id'],'ledger.adjustment_appealed',ident,{'reason':reason})
+            self._notify(c,row['approved_by'] or row['requested_by'],'报酬调整被申诉','申诉期间这笔调整不计入应付净额。',ident)
+        return {'id':ident,'status':'appealed','counts_in_net':False}
+
+    def resolve_adjustment_appeal(self,user,ident,data):
+        role(user,'admin','reviewer');decision=data.get('decision');require(decision in ('upheld','overturned'),'申诉结论无效')
+        note=text(data.get('note'),'处理依据',5,2000)
+        with self.db.transaction(True) as c:
+            row=one(c,'ledger_adjustments',ident)
+            require(row['status']=='appealed','调整申诉不在处理中',409)
+            ledger=one(c,'ledger',row['ledger_id'])
+            require(ledger['status']=='payable','已进入批次的应付不能再改净额',409)
+            require(user['id'] not in (row['requested_by'],row['approved_by'],ledger['user_id']),'处理人不能是申请人、批准人或专家本人',403)
+            status='approved' if decision=='upheld' else 'overturned'
+            c.execute('UPDATE ledger_adjustments SET status=?,resolved_at=? WHERE id=?',(status,time.time(),ident))
+            audit(c,user['id'],'ledger.adjustment_appeal_'+decision,ident,{'note':note})
+        return {'ok':True,'status':status}
+
+    def clone_project(self,user,ident):
+        role(user,'admin')
+        with self.db.transaction(True) as c:
+            p=one(c,'projects',ident);now=time.time();nid=uid('p_')
+            name=(p['name']+' 副本')[:120]
+            c.execute('INSERT INTO projects(id,name,description,domain,task_type,config,created_by,created_at) VALUES(?,?,?,?,?,?,?,?)',
+                      (nid,name,p['description'],p['domain'],p['task_type'],p['config'],user['id'],now))
+            c.execute('INSERT INTO project_versions VALUES(?,?,?,?)',(nid,1,p['config'],now))
+            audit(c,user['id'],'project.cloned',nid,{'source':ident})
+        return {'id':nid,'name':name,'status':'draft','copied_tasks':0}
+
+    def renew_lease(self,user,ident):
+        role(user,'expert')
+        self.expire_due()
+        with self.db.transaction(True) as c:
+            a=one(c,'assignments',ident)
+            require(a['user_id']==user['id'],'无权延长此作业',403)
+            require(a['state']=='claimed','只有作业中的租约可以延长',409)
+            require(a['expires_at']>time.time(),'租约已到期，请重新领取。原稿仍保留。',409)
+            used=c.execute("SELECT COUNT(*) FROM audit WHERE action='assignment.renewed' AND entity_id=?",(ident,)).fetchone()[0]
+            require(used==0,'每份作业只能延长一次',409)
+            t=one(c,'tasks',a['task_id']);conf=json.loads(t['config'])
+            expires=time.time()+conf['lease_minutes']*60
+            c.execute('UPDATE assignments SET expires_at=? WHERE id=?',(expires,ident))
+            audit(c,user['id'],'assignment.renewed',ident,{'expires_at':expires})
+        return {'id':ident,'expires_at':expires,'renewed':True}
+
+    def withdraw_appeal(self,user,ident):
+        role(user,'expert')
+        with self.db.transaction(True) as c:
+            ap=one(c,'appeals',ident)
+            require(ap['user_id']==user['id'],'只能撤回自己的申诉',403)
+            require(ap['status']=='open','申诉已不在可撤回状态',409)
+            c.execute("UPDATE appeals SET status='withdrawn',resolution=?,resolved_at=? WHERE id=?",('专家撤回',time.time(),ident))
+            audit(c,user['id'],'appeal.withdrawn',ident)
+        return {'id':ident,'status':'withdrawn'}
+
+    def audit_export(self,user):
+        role(user,'admin')
+        with self.db.transaction(True) as c:
+            audit(c,user['id'],'audit.exported','audit',{'format':'csv'})
+        rows=self.audit_log(user)
+        output=io.StringIO();writer=csv.writer(output)
+        writer.writerow(['id','time','actor','action','entity','details'])
+        for r in rows:
+            details=_redact(r['details'])
+            writer.writerow([_csv_cell(r['id']),_csv_cell(r['created_at']),_csv_cell(r.get('actor_name') or r.get('actor_id')),_csv_cell(r['action']),_csv_cell(r['entity_id']),_csv_cell(json.dumps(details,ensure_ascii=False))])
+        return '\ufeff'+output.getvalue()
+
+    def recover_assignment(self,user,ident,data):
+        role(user,'expert')
+        require(data.get('accept_terms') is True,'请确认沿用领取时冻结的单价和规则。后来的项目改版不会改这份单价。')
+        with self.db.transaction(True) as c:
+            assignment=one(c,'assignments',ident)
+            require(assignment['user_id']==user['id'],'只能恢复自己的原稿',403)
+            require(assignment['state'] in ('expired','released'),'只有已到期或已释放的作业可以恢复原稿',409)
+            archived=c.execute("SELECT content FROM draft_archive WHERE assignment_id=? AND content NOT IN ('{}','null','') ORDER BY id DESC LIMIT 1",(ident,)).fetchone()
+            preserved=assignment['draft'] if assignment['draft'] not in ('{}','null','') else (archived['content'] if archived else '')
+            require(preserved not in ('','{}','null'),'没有可恢复的原稿',409)
+            previous=self._active_epoch(c,ident)
+            claimed=self._claim(c,user['id'],assignment['task_id'],user['id'])
+            c.execute('UPDATE assignments SET draft=? WHERE id=?',(preserved,ident))
+            reward=one(c,'assignments',ident)['reward_cents']
+            audit(c,user['id'],'assignment.recovered',ident,{'lease_epoch':claimed['lease_epoch'],'previous_epoch':previous,'price_unchanged':True})
+        return {'id':ident,'task_id':assignment['task_id'],'lease_epoch':claimed['lease_epoch'],'previous_epoch':previous,
+                'reward_cents':reward,'price_unchanged':True,'draft_restored':True,
+                'note':'原稿已放入新租约。旧租约代数不能再提交。单价仍是第一次领取时冻结的金额。'}
+
+    def rules_diff(self,user,ident,left,right):
+        left,right=self._rule_version(left),self._rule_version(right)
+        with self.db.transaction() as c:
+            project=one(c,'projects',ident)
+            if user['role']=='expert':
+                owned=c.execute('SELECT 1 FROM assignments a JOIN tasks t ON t.id=a.task_id WHERE t.project_id=? AND a.user_id=?',(ident,user['id'])).fetchone()
+                require(owned,'无权比较此项目的规则',403)
+            else:
+                role(user,'admin','reviewer')
+            versions={row['version']:json.loads(row['config']) for row in c.execute('SELECT version,config FROM project_versions WHERE project_id=?',(ident,))}
+            require(left in versions and right in versions,'规则版本不存在',404)
+            before,after=versions[left],versions[right]
+            changes=[];unchanged=[]
+            for key,label in _RULE_LABELS:
+                if before.get(key)!=after.get(key):changes.append({'field':key,'label':label,'before':before.get(key),'after':after.get(key)})
+                else:unchanged.append(label)
+        return {'project_id':ident,'from':left,'to':right,'changes':changes,'unchanged':unchanged,
+                'note':'只比较规则条款。已经导入的任务仍使用各自冻结的单价和标准，不会因为这份差异被改写。'}
+
+    def _rule_version(self,value):
+        if isinstance(value,str) and value.isdigit():value=int(value)
+        return integer(value,'规则版本',1,10000)
+
+    def import_sample(self,user,ident):
+        role(user,'admin')
+        with self.db.transaction() as c:
+            project=one(c,'projects',ident)
+        row={'external_id':'SAMPLE-1','prompt':'这是一条不会写入任务池的样例题目。','split':'train'}
+        if project['task_type']=='preference':
+            row['response_a']='样例回答甲。';row['response_b']='样例回答乙。'
+        elif project['task_type']=='text':row['prompt']='请写一条不会入库的样例指令。'
+        return {'filename':'expertflow-import-sample.jsonl','content':dumps(row)+'\n','written':0,
+                'note':'样例没有写入任务，也不能当成已经预检通过。'}
+
+    def import_cancel(self,user,ident):
+        role(user,'admin')
+        with self.db.transaction(True) as c:
+            one(c,'projects',ident)
+            count=c.execute('SELECT COUNT(*) FROM tasks WHERE project_id=?',(ident,)).fetchone()[0]
+            audit(c,user['id'],'import.cancelled',ident,{'written':0,'tasks_left':count})
+        return {'written':0,'published':False,'tasks':count,'note':'取消只放弃尚未写入的预检。已经导入的任务不会被删除。'}
+
+    def ledger_export(self,user,start=None,end=None):
+        role(user,'admin','finance','expert','reviewer')
+        def bound(value,label):
+            if value in (None,''):return None
+            try:number=float(value)
+            except (TypeError,ValueError):raise Problem(400,label+'无效')
+            require(number==number and abs(number)!=float('inf'),label+'无效')
+            return number
+        start,end=bound(start,'开始时间'),bound(end,'结束时间')
+        with self.db.transaction() as c:
+            rows=[dict(r) for r in c.execute('''SELECT l.id,l.amount_cents,l.status,l.created_at,p.name project_name
+                FROM ledger l JOIN projects p ON p.id=l.project_id WHERE l.user_id=? ORDER BY l.created_at''',(user['id'],))]
+            kept=[]
+            for row in rows:
+                if start is not None and row['created_at']<start:continue
+                if end is not None and row['created_at']>end:continue
+                extra=c.execute("SELECT COALESCE(SUM(amount_cents),0) FROM ledger_adjustments WHERE ledger_id=? AND status='approved'",(row['id'],)).fetchone()[0]
+                row['adjustment_cents']=extra;row['net_cents']=row['amount_cents']+extra;kept.append(row)
+        output=io.StringIO();writer=csv.writer(output)
+        writer.writerow(['ledger_id','project','base_cents','adjustment_cents','net_cents','status','created_at'])
+        for row in kept:
+            writer.writerow([_csv_cell(row['id']),_csv_cell(row['project_name']),row['amount_cents'],row['adjustment_cents'],row['net_cents'],_csv_cell(row['status']),row['created_at']])
+        return {'body':'\ufeff'+output.getvalue(),'rows':len(kept),'scope':'self',
+                'note':'只导出当前账号自己的应付。不能用这个接口读取其他人的账。'}
+
+    def ledger_detail(self,user,ident):
+        role(user,'admin','finance','expert')
+        with self.db.transaction() as c:
+            entry=one(c,'ledger',ident)
+            require(user['role']!='expert' or entry['user_id']==user['id'],'记录不存在',404)
+            project=one(c,'projects',entry['project_id'])
+            adjustments=[dict(r) for r in c.execute('SELECT id,amount_cents,status,reason,created_at,resolved_at FROM ledger_adjustments WHERE ledger_id=? ORDER BY created_at',(ident,))]
+            extra=sum(r['amount_cents'] for r in adjustments if r['status']=='approved')
+            batch=None
+            if entry['batch_id']:
+                raw=one(c,'payout_batches',entry['batch_id'])
+                confirmed=self._confirmed_cents(c,raw['id'])
+                batch={'id':raw['id'],'status':raw['status'],'total_cents':raw['total_cents'],'confirmed_cents':confirmed,
+                       'remaining_cents':max(0,raw['total_cents']-confirmed),'no_transfer_executed':True}
+                if user['role'] in ('admin','finance'):batch['external_ref']=raw['external_ref']
+            owner=entry['user_id'] if user['role']!='expert' else None
+        return {'id':entry['id'],'project_name':project['name'],'status':entry['status'],'amount_cents':entry['amount_cents'],
+                'adjustment_cents':extra,'net_cents':entry['amount_cents']+extra,'created_at':entry['created_at'],
+                'adjustments':adjustments,'batch':batch,'owner_id':owner,'no_transfer_executed':True,
+                'note':'这是应付时间线。部分核验不是已付清，系统没有转账。'}
+
+    def reopen_feedback(self,user,ident,data):
+        note=text(data.get('note') or data.get('reason'),'重新打开的依据',5,2000)
+        with self.db.transaction(True) as c:
+            row=one(c,'feedback',ident)
+            require(user['role']=='admin' or user['id']==row['user_id'],'只能重新打开自己报告的问题',403)
+            require(row['status']=='resolved','只有已解决的问题可以重新打开',409)
+            previous=row['response'] or ''
+            combined=(previous+'\n' if previous else '')+'重新打开：'+note
+            require(len(combined)<=3000,'原处理记录过长，不能覆盖。请另开一条反馈。',409)
+            c.execute("UPDATE feedback SET status='open',response=?,updated_at=? WHERE id=?",(combined,time.time(),ident))
+            if user['id']!=row['user_id']:self._notify(c,row['user_id'],'问题已重新打开',note,ident)
+            audit(c,user['id'],'feedback.reopened',ident,{'kept_previous':bool(previous)})
+        return {'id':ident,'status':'open','previous_response_kept':True}
+
+    def compare_experiments(self,user,data):
+        role(user,'admin','reviewer')
+        left_id,right_id=data.get('left_id'),data.get('right_id')
+        require(left_id and right_id and left_id!=right_id,'请选择两份不同的实验')
+        with self.db.transaction() as c:
+            left,right=one(c,'experiments',left_id),one(c,'experiments',right_id)
+            require(left['project_id']==right['project_id'],'不同项目的准确率不能相减',409)
+            a,b=json.loads(left['report']),json.loads(right['report'])
+        same=a.get('golden_set_hash')==b.get('golden_set_hash') and a.get('evaluation_size')==b.get('evaluation_size')
+        shared=[]
+        if same:
+            index={item['model']:item for item in b.get('models',[])}
+            for item in a.get('models',[]):
+                other=index.get(item['model'])
+                if not other:continue
+                covered=item.get('coverage')==other.get('coverage')
+                shared.append({'model':item['model'],'accuracy_delta':item['accuracy']-other['accuracy'],
+                               'coverage_left':item['coverage'],'coverage_right':other['coverage'],
+                               'covered_accuracy_delta':(item['accuracy_on_covered']-other['accuracy_on_covered']) if covered and item.get('accuracy_on_covered') is not None and other.get('accuracy_on_covered') is not None else None})
+        return {'comparable':same,'left_id':left_id,'right_id':right_id,'evaluation_size':a.get('evaluation_size') if same else None,
+                'models':shared,'accuracy_delta':None if not same else {item['model']:item['accuracy_delta'] for item in shared},
+                'reason':None if same else '真值快照或分母不同，不能把两个准确率相减当成提升。',
+                'note':'全量准确率使用同一 eval 分母。覆盖率不同时，不计算已覆盖准确率的差值。'}
+
+    def eval_to_feedback(self,user,data):
+        role(user,'admin','reviewer')
+        experiment_id=data.get('experiment_id')
+        model=text(data.get('model'),'模型标识',1,120)
+        external=text(data.get('external_id'),'样本编号',1,120)
+        predicted=text(data.get('label'),'预测标签',1,80)
+        note=text(data.get('note'),'改进说明',5,1000)
+        with self.db.transaction(True) as c:
+            experiment=one(c,'experiments',experiment_id)
+            task=c.execute('SELECT * FROM tasks WHERE project_id=? AND external_id=?',(experiment['project_id'],external)).fetchone()
+            require(task,'评测里没有这个样本编号',404)
+            payload=json.loads(task['payload'])
+            require(payload.get('split')=='eval' and task['status']=='completed' and not task['gold_label'],'只能引用已完成且非 Gold 的 eval 样本',409)
+            require(predicted!=task['final_label'],'预测与验收结论一致，不是失败样本',409)
+            before=c.execute('SELECT COUNT(*) FROM tasks WHERE project_id=?',(experiment['project_id'],)).fetchone()[0]
+            content=f'评测失败样本 {external} · 模型 {model} · 预测 {predicted} · 验收结论 {task["final_label"]}。{note}'
+            ident=uid('f_')
+            c.execute('INSERT INTO feedback(id,user_id,category,content,created_at,updated_at) VALUES(?,?,?,?,?,?)',
+                      (ident,user['id'],'quality',content,time.time(),time.time()))
+            after=c.execute('SELECT COUNT(*) FROM tasks WHERE project_id=?',(experiment['project_id'],)).fetchone()[0]
+            require(after==before,'失败样本不能变成新的训练任务',409)
+            audit(c,user['id'],'eval.feedback_created',ident,{'experiment_id':experiment_id,'external_id':external,'training_task_created':False})
+        return {'id':ident,'copied_prompt':False,'training_task_created':False,'tasks_before':before,'tasks_after':after,'prompt_included':False,
+                'note':'只创建了反馈。eval 原题没有复制进反馈，也没有混回训练集。'}
+
+    def dispute_batch(self,user,ident,data):
+        role(user,'admin','finance')
+        reason=text(data.get('reason'),'核查原因',5,2000)
+        with self.db.transaction(True) as c:
+            batch=one(c,'payout_batches',ident)
+            require(batch['status'] in ('prepared','partially_confirmed'),'当前批次不能标记待核查',409)
+            c.execute("UPDATE payout_batches SET status='disputed' WHERE id=?",(ident,))
+            audit(c,user['id'],'payout.disputed',ident,{'reason':reason})
+        return {'id':ident,'status':'disputed','no_transfer_executed':True,'note':'核查期间不能登记新凭证，也不会转账。'}
+
+    def reconcile_batch(self,user,ident,data):
+        role(user,'admin','finance')
+        note=text(data.get('note'),'核查结论',5,2000)
+        with self.db.transaction(True) as c:
+            batch=one(c,'payout_batches',ident)
+            require(batch['status']=='disputed','批次不在核查中',409)
+            marker=c.execute("SELECT actor_id FROM audit WHERE action='payout.disputed' AND entity_id=? ORDER BY id DESC LIMIT 1",(ident,)).fetchone()
+            require(marker and marker['actor_id']!=user['id'],'核查人不能是标记待核查的同一人',403)
+            confirmed=self._confirmed_cents(c,ident)
+            status='partially_confirmed' if confirmed else 'prepared'
+            require(confirmed<batch['total_cents'],'已覆盖全额的批次不在这里关闭',409)
+            c.execute('UPDATE payout_batches SET status=? WHERE id=?',(status,ident))
+            if confirmed:c.execute("UPDATE ledger SET status='partially_confirmed' WHERE batch_id=?",(ident,))
+            else:c.execute("UPDATE ledger SET status='batched' WHERE batch_id=?",(ident,))
+            audit(c,user['id'],'payout.reconciled',ident,{'status':status,'note':note,'no_transfer_executed':True})
+        return {'id':ident,'status':status,'no_transfer_executed':True,'fully_confirmed':False,
+                'note':'核查结束只恢复凭证登记。没有把批次写成已付清，也没有转账。'}
+
+    def list_backups(self,user):
+        role(user,'admin')
+        folder=self.data_dir/'backups'
+        items=[]
+        if folder.is_dir():
+            for path in sorted(folder.glob('*.sqlite3')):
+                if path.is_file() and _backup_name(path.name):
+                    items.append({'name':path.name,'bytes':path.stat().st_size})
+        return {'items':items,'note':'这里只列出数据目录中的副本。列出不等于已经恢复。'}
+
+    def restore_validate(self,user,data):
+        role(user,'admin')
+        name=_backup_name(str(data.get('filename') or ''))
+        require(name,'只能校验 backups 目录里的 .sqlite3 文件名')
+        folder=(self.data_dir/'backups').resolve()
+        path=(folder/name).resolve()
+        require(path.parent==folder,'路径超出备份目录',403)
+        require(path.is_file(),'找不到这份备份',404)
+        with self.db.transaction() as c:
+            live_projects=c.execute('SELECT COUNT(*) FROM projects').fetchone()[0]
+        try:
+            source=sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)
+            source.row_factory=sqlite3.Row
+        except sqlite3.Error as exc:
+            raise Problem(400,'备份文件无法只读打开') from exc
+        try:
+            version=source.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
+            ledger=source.execute('SELECT COUNT(*),COALESCE(SUM(amount_cents),0) FROM ledger').fetchone()
+            chain=verify_audit(source)
+        except sqlite3.Error as exc:
+            raise Problem(400,'备份缺少可校验的账务或审计表') from exc
+        finally:
+            source.close()
+        with self.db.transaction() as c:
+            require(c.execute('SELECT COUNT(*) FROM projects').fetchone()[0]==live_projects,'校验过程改动了当前库',500)
+        return {'filename':name,'schema_version':version['value'] if version else None,'audit':chain,
+                'ledger_rows':ledger[0],'ledger_cents':ledger[1],'will_overwrite':False,'applied':False,
+                'note':'只读校验。当前工作区没有被这份备份替换。'}
 
     def recruitment_list(self,user=None,public=False):
         with self.db.transaction() as c:

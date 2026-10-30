@@ -203,6 +203,28 @@ class Handler(BaseHTTPRequestHandler):
             elif path=='/api/assist' and method=='POST':result=s.assist_disabled(user)
             elif path=='/api/ops/backup' and method=='POST':
                 role(user,'admin');dest=s.data_dir/'backups'/f'manual-{int(__import__("time").time())}.sqlite3';s.db.backup(dest);result={'ok':True,'path':dest.name,'note':'已在数据目录创建备份，未覆盖现有库。'}
+            elif re.fullmatch(r'/api/projects/[^/]+/clone',path) and method=='POST':result=s.clone_project(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/assignments/[^/]+/renew',path) and method=='POST':result=s.renew_lease(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/appeals/[^/]+/withdraw',path) and method=='POST':result=s.withdraw_appeal(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/ledger/adjustments/[^/]+/appeal',path) and method=='POST':result=s.appeal_adjustment(user,path.split('/')[4],data)
+            elif re.fullmatch(r'/api/ledger/adjustments/[^/]+/resolve-appeal',path) and method=='POST':result=s.resolve_adjustment_appeal(user,path.split('/')[4],data)
+            elif path=='/api/audit/export' and method=='GET':
+                role(user,'admin');self.respond(200,s.audit_export(user),'text/csv; charset=utf-8',{'Content-Disposition':'attachment; filename="expertflow-audit.csv"'});return
+            elif re.fullmatch(r'/api/assignments/[^/]+/recover',path) and method=='POST':result=s.recover_assignment(user,path.split('/')[3],data)
+            elif re.fullmatch(r'/api/projects/[^/]+/rules-diff',path) and method=='GET':result=s.rules_diff(user,path.split('/')[3],query.get('from',['1'])[0],query.get('to',[query.get('from',['1'])[0]])[0])
+            elif re.fullmatch(r'/api/projects/[^/]+/import-sample',path) and method=='GET':result=s.import_sample(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/projects/[^/]+/import-cancel',path) and method=='POST':result=s.import_cancel(user,path.split('/')[3])
+            elif path=='/api/ledger/export' and method=='GET':
+                exported=s.ledger_export(user,query.get('from',[None])[0],query.get('to',[None])[0])
+                self.respond(200,exported['body'],'text/csv; charset=utf-8',{'Content-Disposition':'attachment; filename="expertflow-my-ledger.csv"'});return
+            elif re.fullmatch(r'/api/ledger/entries/[^/]+',path) and method=='GET':result=s.ledger_detail(user,path.split('/')[4])
+            elif re.fullmatch(r'/api/feedback/[^/]+/reopen',path) and method=='POST':result=s.reopen_feedback(user,path.split('/')[3],data)
+            elif path=='/api/experiments/compare' and method=='POST':result=s.compare_experiments(user,data)
+            elif re.fullmatch(r'/api/experiments/[^/]+/feedback',path) and method=='POST':result=s.eval_to_feedback(user,dict(data,experiment_id=path.split('/')[3]))
+            elif re.fullmatch(r'/api/payouts/[^/]+/dispute',path) and method=='POST':result=s.dispute_batch(user,path.split('/')[3],data)
+            elif re.fullmatch(r'/api/payouts/[^/]+/reconcile',path) and method=='POST':result=s.reconcile_batch(user,path.split('/')[3],data)
+            elif path=='/api/ops/backups' and method=='GET':result=s.list_backups(user)
+            elif path=='/api/ops/restore-validate' and method=='POST':result=s.restore_validate(user,data)
             else:raise Problem(404,'接口不存在或方法不支持')
             if idem:s.save_receipt(user,idem,data,result)
             self.respond(200,result)
