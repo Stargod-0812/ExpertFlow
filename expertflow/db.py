@@ -126,6 +126,9 @@ class Database:
             cols=[r[1] for r in c.execute('PRAGMA table_info(datasets)')]
             if cols and 'body' not in cols:
                 c.execute("ALTER TABLE datasets ADD COLUMN body TEXT NOT NULL DEFAULT ''")
+            submission_cols=[r[1] for r in c.execute('PRAGMA table_info(submissions)')]
+            if submission_cols and 'quotes' not in submission_cols:
+                c.execute("ALTER TABLE submissions ADD COLUMN quotes TEXT NOT NULL DEFAULT '[]'")
 
     def connect(self):
         c=sqlite3.connect(self.path,timeout=15,isolation_level=None)

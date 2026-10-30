@@ -91,6 +91,13 @@ class DeliveryTruthTests(unittest.TestCase):
         current = self.s.export_data(self.admin, project, 'jsonl')
         self.assertIn('TR', current)
         self.assertIn('EV', current)
+        labelllm = self.s.export_data(self.admin, project, 'labelllm')
+        self.assertNotIn('TR', labelllm)
+        self.assertNotIn('训练侧', labelllm)
+        self.assertIn('EV', labelllm)
+        tasks = self.s.export_data(self.admin, project, 'tasks')
+        self.assertIn('TR', tasks)
+        self.assertIn('"training_blocked":true', tasks)
 
 
 if __name__ == '__main__':

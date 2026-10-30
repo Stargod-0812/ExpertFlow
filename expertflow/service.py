@@ -56,6 +56,16 @@ def _csv_cell(value):
     else:text_value=str(value)
     return "'"+text_value if text_value.lstrip().startswith(_CSV_FORMULA) else text_value
 
+def _import_suggestion(message):
+    text_value=message or ''
+    if '附件' in text_value: return '先上传附件，把返回的 ID 放进 attachment_ids。'
+    if '预算' in text_value: return '提高预算，或减少任务、份数。'
+    if '相同题目' in text_value or '重复' in text_value: return '改掉重复的题目或候选回答，或删除多余行。'
+    if '回答 A' in text_value: return '补上回答 A 和回答 B。'
+    if 'Gold' in text_value: return 'Gold 标签必须属于项目标签，撰写任务不能带 Gold。'
+    if 'split' in text_value: return 'split 只能是 train 或 eval。'
+    return '按这一行的错误说明改完后再预检。'
+
 def _redact(value):
     if isinstance(value,dict):
         return {key:('[redacted]' if str(key).lower() in _SECRET_KEYS else _redact(item)) for key,item in value.items()}
@@ -581,6 +591,9 @@ class Service:
             require(a['state']=='rework' or a['expires_at']>time.time(),'领取已超时，请重新领取',409)
             self._require_epoch(c,ident,data)
             safe={k:data[k] for k in ('label','rationale','rubric','answer') if k in data}
+            if 'quotes' in data:
+                task=one(c,'tasks',a['task_id'])
+                safe['quotes']=self._normalize_quotes(json.loads(task['payload']), data.get('quotes'))
             c.execute('UPDATE assignments SET draft=? WHERE id=?',(dumps(safe),ident))
         return {'saved_at':time.time()}
 
@@ -626,13 +639,14 @@ class Service:
             answer=text(data.get('answer',''),'撰写答案',0,50000)
             if p['task_type']=='text':require(len(answer)>=10,'撰写任务需至少 10 字答案')
             rubric=data.get('rubric',{});require(isinstance(rubric,dict) and set(rubric)==set(conf['criteria']),'请逐项完成评价维度')
-            require(all(type(v) is int and v in (0,1) for v in rubric.values()),'评价维度只能取 0/1')
+            require(all(type(v) is int and not isinstance(v,bool) and v in (0,1) for v in rubric.values()),'评价维度只能取 0/1')
+            quotes=self._normalize_quotes(json.loads(t['payload']), data.get('quotes') or [])
             others=[r[0] for r in c.execute("SELECT s.label FROM submissions s JOIN assignments a ON a.id=s.assignment_id WHERE a.task_id=? AND a.id!=? AND s.status IN ('pending','accepted') AND s.revision=(SELECT MAX(revision) FROM submissions WHERE assignment_id=a.id)",(t['id'],ident))]
             duplicate=bool(c.execute('SELECT 1 FROM submissions s JOIN assignments a ON a.id=s.assignment_id WHERE a.user_id=? AND a.id!=? AND s.rationale=?',(user['id'],ident,rationale)).fetchone())
             flags=flags_for(t,conf,label,rationale,rubric,time.time()-a['claimed_at'],others,duplicate)
             revision=c.execute('SELECT COALESCE(MAX(revision),0)+1 FROM submissions WHERE assignment_id=?',(ident,)).fetchone()[0]
-            sid=uid('s_');c.execute('INSERT INTO submissions VALUES(?,?,?,?,?,?,?,?,?,?)',
-             (sid,ident,revision,label,rationale,answer,dumps(rubric),dumps(flags),'pending',time.time()))
+            sid=uid('s_');c.execute('INSERT INTO submissions(id,assignment_id,revision,label,rationale,answer,rubric,flags,status,created_at,quotes) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+             (sid,ident,revision,label,rationale,answer,dumps(rubric),dumps(flags),'pending',time.time(),dumps(quotes)))
             c.execute("UPDATE assignments SET state='submitted',draft='{}' WHERE id=?",(ident,))
             audit(c,user['id'],'submission.created',sid,{'revision':revision,'flag_count':len(flags)})
             # Gold status/flags are intentionally not returned to experts.
@@ -650,7 +664,7 @@ class Service:
         query+=' ORDER BY s.created_at DESC'
         results=[]
         for r in c.execute(query,args):
-            x=dict(r);x['rubric']=json.loads(x['rubric'])
+            x=dict(r);x['rubric']=json.loads(x['rubric']);x['quotes']=json.loads(x.get('quotes') or '[]')
             if expert:x.pop('flags')
             else:
                 x['flags']=json.loads(x['flags'])
@@ -795,6 +809,37 @@ class Service:
     def _fingerprint(self,payload):
         return hashlib.sha256(dumps([str(payload.get(k,'')).strip() for k in ('prompt','response_a','response_b','context')]+[payload.get('attachment_ids') or []]).encode()).hexdigest()
 
+    def _eval_groups(self,c,project_id):
+        groups=set()
+        for row in c.execute('SELECT payload FROM tasks WHERE project_id=?',(project_id,)):
+            payload=json.loads(row['payload'])
+            if payload.get('split')=='eval' and payload.get('source_group'):
+                groups.add(payload['source_group'])
+        return groups
+
+    def _training_held(self,payload,eval_groups):
+        group=payload.get('source_group') or ''
+        return bool(payload.get('split')=='train' and group and group in eval_groups)
+
+    def _normalize_quotes(self,payload,quotes):
+        if quotes is None:return []
+        require(isinstance(quotes,list) and len(quotes)<=8,'引用最多 8 处')
+        normalized=[]
+        for item in quotes:
+            require(isinstance(item,dict),'引用格式无效')
+            source=item.get('source')
+            require(source in ('prompt','context','response_a','response_b'),'引用来源无效')
+            start,end=item.get('start'),item.get('end')
+            require(type(start) is int and type(end) is int and not isinstance(start,bool) and not isinstance(end,bool),'引用位置必须是整数')
+            body=str(payload.get(source) or '')
+            require(0<=start<end<=len(body) and end-start<=240,'引用必须是当前内容里不超过 240 字的片段')
+            digest=hashlib.sha256(body[start:end].encode()).hexdigest()
+            sent=item.get('sha256')
+            if sent is not None:
+                require(sent==digest,'引用片段与当前内容不一致',409)
+            normalized.append({'source':source,'start':start,'end':end,'sha256':digest})
+        return normalized
+
     def _net_cents(self,c,entry):
         extra=c.execute("SELECT COALESCE(SUM(amount_cents),0) FROM ledger_adjustments WHERE ledger_id=? AND status='approved'",(entry['id'],)).fetchone()[0]
         net=entry['amount_cents']+extra
@@ -934,12 +979,14 @@ class Service:
         require(fmt in ('jsonl','dpo','sft','eval','labelllm','tasks'),'导出格式无效')
         with self.db.transaction() as c:
             p=one(c,'projects',ident);rows=[]
-            eval_groups={json.loads(r['payload']).get('source_group') for r in c.execute('SELECT payload FROM tasks WHERE project_id=?',(ident,)) if json.loads(r['payload']).get('split')=='eval' and json.loads(r['payload']).get('source_group')}
+            eval_groups=self._eval_groups(c,ident)
             for t0 in c.execute('SELECT * FROM tasks WHERE project_id=? ORDER BY external_id',(ident,)):
                 t=dict(t0);payload=json.loads(t['payload'])
+                held=self._training_held(payload, eval_groups)
                 if fmt=='tasks':
-                    rows.append({'external_id':t['external_id'],**payload,'gold_label':t['gold_label']});continue
+                    rows.append({'external_id':t['external_id'],**payload,'gold_label':t['gold_label'],'training_blocked':held});continue
                 if fmt=='labelllm':
+                    if held:continue
                     from .integrations import labelllm_export_row
                     rows.append(labelllm_export_row(t,payload));continue
                 if t['status']!='completed' or t['gold_label']:continue
@@ -1080,12 +1127,13 @@ class Service:
             return {'state':a['state'],'draft':current,'archive':[{'id':h['id'],'reason':h['reason'],'created_at':h['created_at'],'content':json.loads(h['content'])} for h in history],
                     'note':'到期或释放后的原稿只读保留。恢复内容不会恢复已经失效的作业权。'}
 
-    def preview_import(self,user,ident,data):
+    def _preview_rows(self,user,ident,data):
         role(user,'admin')
         items,fmt=self._parse_import(data)
         with self.db.transaction() as c:
             p=one(c,'projects',ident);conf=json.loads(p['config']);rows=[];errors=[]
             seen=set();fingerprints={};running=self._committed_cents(c,ident);unit=conf['reward_cents']*conf['redundancy']
+            eval_groups=self._eval_groups(c,ident);file_eval=set()
             for stored in c.execute('SELECT payload FROM tasks WHERE project_id=?',(ident,)):
                 old=json.loads(stored['payload']);fingerprints[self._fingerprint(old)]=old.get('split')
             for i,item in enumerate(items):
@@ -1117,11 +1165,32 @@ class Service:
                             require(isinstance(att,str) and c.execute('SELECT 1 FROM attachments WHERE id=?',(att,)).fetchone(),'附件不存在')
                         if running+unit>conf['budget_cents']:raise Problem(400,'超出项目剩余预算')
                         running+=unit
+                    group=str(item.get('source_group') or '').strip()
+                    if split=='eval' and group:file_eval.add(group)
+                    if row['status']=='ready' and split=='train' and group and group in (eval_groups|file_eval):
+                        row['messages'].append('该来源组已有 eval，训练导出和 LabelLLM 桥接不会带出这一行')
                 except Problem as exc:
                     row['status']='error';row['messages'].append(exc.message);errors.append(row)
                 rows.append(row)
         summary={'rows':len(rows),'errors':len(errors),'ready':sum(r['status']=='ready' for r in rows),'skipped':sum(r['status']=='skip' for r in rows),'format':fmt}
+        return summary,rows
+
+    def preview_import(self,user,ident,data):
+        summary,rows=self._preview_rows(user,ident,data)
         return {'summary':summary,'rows':rows[:100],'truncated':len(rows)>100,'will_publish':False}
+
+    def import_error_report(self,user,ident,data):
+        summary,rows=self._preview_rows(user,ident,data)
+        errors=[row for row in rows if row['status']=='error']
+        output=io.StringIO();writer=csv.writer(output)
+        writer.writerow(['index','external_id','message','suggestion'])
+        for row in errors:
+            message='；'.join(row.get('messages') or [])
+            writer.writerow([row['index'],_csv_cell(row.get('external_id') or ''),_csv_cell(message),_csv_cell(_import_suggestion(message))])
+        return {'filename':'import-errors.csv','csv':'\ufeff'+output.getvalue(),'errors':len(errors),
+                'preview_rows':min(100,summary['rows']),'truncated_preview':summary['rows']>100,
+                'includes_source_text':False,'will_publish':False,
+                'note':'报告含全部错误行，不含题目原文。预检列表仍只展示前 100 行。'}
 
     def _parse_import(self,data):
         items=data.get('items')

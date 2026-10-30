@@ -225,6 +225,7 @@ class Handler(BaseHTTPRequestHandler):
             elif re.fullmatch(r'/api/payouts/[^/]+/reconcile',path) and method=='POST':result=s.reconcile_batch(user,path.split('/')[3],data)
             elif path=='/api/ops/backups' and method=='GET':result=s.list_backups(user)
             elif path=='/api/ops/restore-validate' and method=='POST':result=s.restore_validate(user,data)
+            elif re.fullmatch(r'/api/projects/[^/]+/import-errors',path) and method=='POST':result=s.import_error_report(user,path.split('/')[3],data)
             else:raise Problem(404,'接口不存在或方法不支持')
             if idem:s.save_receipt(user,idem,data,result)
             self.respond(200,result)

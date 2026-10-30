@@ -6,7 +6,7 @@ Chromium and an explicit Python binding carries fetch to the real loopback HTTP
 server. It does NOT modify or disable browser policies. Backend HTTP security is
 separately exercised by tests/test_http.py. Evidence records the chosen mode.
 """
-import argparse,http.cookiejar,json,shutil,sys,tempfile,threading,urllib.error,urllib.request
+import argparse,http.cookiejar,json,re,shutil,sys,tempfile,threading,urllib.error,urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from expertflow.service import Service
@@ -58,6 +58,7 @@ def main():
     for i in range(3):page.locator(f'input[name="rubric_{i}"][value="1"]').check()
     rationale='回答 A 明确要求服务端幂等键、唯一约束与事务，能够防止并发请求产生重复账本。';page.locator('#f-rationale').fill(rationale);page.locator('[data-action="save-draft"]').click();expect(page.locator('#save-status')).to_contain_text('已保存');shot('03-workbench.png');tid=page.evaluate('location.hash').split('/')[-1]
     route('assignments');page.locator('tr').filter(has_text='BROWSER-001').locator('a').click();expect(page.locator('#f-rationale')).to_have_value(rationale);report['steps'].append('save-and-reopen-draft')
+    page.locator('[data-action="compare-layout"]').click();expect(page.locator('.answer-grid')).to_have_class(re.compile(r'stacked'));expect(page.locator('.answer-card[data-letter="a"]')).to_be_attached();expect(page.locator('.answer-card[data-letter="b"]')).to_be_attached();expect(page.locator('.answer-card[data-letter="b"]')).to_be_visible();page.locator('[data-action="quote-evidence"][data-id="response_a"]').click();expect(page.locator('#f-rationale')).to_contain_text('幂等键');report['steps'].append('compare-layout-and-evidence-quote')
     page.locator('#work-form button[type="submit"]').click();expect(page.locator('#work-form')).not_to_be_visible();report['steps'].append('submit-work')
     switch('reviewer');route('quality');page.locator('.review-card').filter(has_text='BROWSER-001').locator('a[href^="#reviews/"]').click();expect(page.locator('#f-decision')).to_be_visible();assert page.locator('#f-decision').input_value()=='';page.locator('#f-note').fill('已核对幂等键与事务边界，结论和证据满足验收条件。');page.locator('#f-decision').select_option('accepted');page.locator('[data-action="review-submit"]').click();expect(page.locator('.page h1')).to_have_text('质量中心');report['steps'].append('review-and-ledger-generation')
     admin=service.user('admin');final=service.task_detail(admin,tid);assert final['status']=='completed';assert 'chosen' in service.export_data(admin,pid,'dpo')

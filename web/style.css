@@ -783,6 +783,9 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: au
 .prompt { font-size: 16px; line-height: 26px; white-space: pre-wrap; }
 .prose { white-space: pre-wrap; }
 .answer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 16px 0; }
+.answer-grid.stacked { grid-template-columns: minmax(0, 1fr); }
+.answer-grid.focus-a .answer-card[data-letter="b"] { display: none; }
+.answer-grid.focus-b .answer-card[data-letter="a"] { display: none; }
 .answer-card {
   min-width: 0;
   padding: 16px;
