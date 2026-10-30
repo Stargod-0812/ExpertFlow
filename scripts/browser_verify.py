@@ -46,7 +46,7 @@ def main():
     if args.render_bridge:attach(page,base)
     else:page.goto(base)
     page.wait_for_selector('[data-action="demo-login"]');shot('01-login.png');page.locator('[data-action="demo-login"][data-id="admin"]').click();expect(page.locator('.page h1')).to_have_text('工作总览');shot('02-overview.png')
-    for r in ['projects','experts','quality','settlement','analytics','feedback','integrations','audit','help','account']:
+    for r in ['projects','experts','quality','settlement','analytics','feedback','integrations','audit','help','account','applications','recruitment','jobs','settings','notifications']:
      route(r)
      assert not page.evaluate('document.documentElement.scrollWidth>innerWidth'),r+' overflow'
      if r in ['experts','quality','settlement','analytics']:shot(r+'.png')
@@ -68,6 +68,9 @@ def main():
     for name in ['g1','g2','g3']:page.locator(f'input[name="{name}"][value="1"]').check()
     modal_submit();report['steps'].append('qualification-exam');switch('admin');route('experts');page.locator('[data-action="application"]').click();assert page.locator('#f-decision').input_value()=='';page.locator('#f-note').fill('已核实申请背景，允许参加通用评测项目。');page.locator('#f-decision').select_option('approved');modal_submit();report['steps'].append('approve-expert-application')
     route('projects');page.locator('a[href="#project/'+pid+'"]').first.click();page.wait_for_timeout(160);page.locator('[data-action="config"]').click();page.locator('#f-reward').fill('7');modal_submit();expect(page.locator('.page')).to_contain_text('规则 v2');report['steps'].append('versioned-rule-update')
+    page.evaluate('(p)=>location.hash="projects/"+p+"/imports/new"', pid);page.wait_for_timeout(200);expect(page.locator('.page h1')).to_have_text('导入预检');page.locator('#f-content').fill(json.dumps({'external_id':'PREVIEW-001','prompt':'预检不应先公开','response_a':'甲','response_b':'乙'},ensure_ascii=False));page.locator('[data-action="import-preview"]').click();expect(page.locator('#import-preview-result')).to_contain_text('预检没有写入任务');report['steps'].append('import-preview-does-not-publish')
+    route('recruitment');page.locator('#f-title').fill('浏览器招募');page.locator('#f-body').fill('只公开岗位要求，不包含任何项目样本或标准答案。');page.locator('[data-action="recruit-save"][data-id="published"]').click();expect(page.locator('.page')).to_contain_text('浏览器招募');report['steps'].append('publish-recruitment')
+    route('jobs');expect(page.locator('.page h1')).to_have_text('后台作业');route('settings');expect(page.locator('[data-action="health-check"]')).to_be_visible();page.locator('[data-action="health-check"]').click();expect(page.locator('#modal')).to_contain_text('productionReady');page.locator('[data-action="close-modal"]').click();report['steps'].append('settings-health-not-production')
     # Narrow viewport checks include all non-empty operator pages.
     page.set_viewport_size({'width':390,'height':844})
     for r in ['overview','projects','quality','settlement','analytics','experts','integrations']:

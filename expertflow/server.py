@@ -189,6 +189,7 @@ class Handler(BaseHTTPRequestHandler):
                 ident,action=path.split('/')[3:5]
                 result=s.quarantine_task(user,ident,data) if action=='quarantine' else s.restore_task(user,ident,data) if action=='restore' else s.cancel_task(user,ident,data)
             elif re.fullmatch(r'/api/assignments/[^/]+/drafts',path) and method=='GET':result=s.draft_history(user,path.split('/')[3])
+            elif path=='/api/ledger/adjustments' and method=='GET':result=s.list_adjustments(user)
             elif path=='/api/ledger/adjustments' and method=='POST':result=s.request_adjustment(user,data)
             elif re.fullmatch(r'/api/ledger/adjustments/[^/]+',path) and method=='POST':result=s.approve_adjustment(user,path.split('/')[4],data)
             elif path=='/api/recruitment' and method=='GET':result=s.recruitment_list(user)

@@ -308,6 +308,7 @@ class Service:
                     items=labelllm_import(content)
                 else:raise ValueError('不支持的导入格式')
             except (ValueError,KeyError,TypeError) as exc:raise Problem(400,'导入格式错误：'+str(exc)[:200]) from exc
+            if isinstance(data.get('mapping'),dict):items=self._apply_mapping(items,data['mapping'])
         require(isinstance(items,list) and 1<=len(items)<=500,'每批导入 1–500 条任务')
         with self.db.transaction(True) as c:
             p=one(c,'projects',ident);require(p['status']!='closed','已归档项目不能导入')
@@ -1189,6 +1190,11 @@ class Service:
             c.execute("UPDATE tasks SET status='cancelled' WHERE id=?",(ident,))
             audit(c,user['id'],'task.cancelled',ident,{'reason':reason})
         return {'ok':True,'status':'cancelled'}
+
+    def list_adjustments(self,user):
+        role(user,'admin','finance')
+        with self.db.transaction() as c:
+            return {'items':[dict(r) for r in c.execute('SELECT a.*,u.name requester_name FROM ledger_adjustments a JOIN users u ON u.id=a.requested_by ORDER BY a.created_at DESC')]}
 
     def request_adjustment(self,user,data):
         role(user,'admin','finance')

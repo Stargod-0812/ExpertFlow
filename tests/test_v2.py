@@ -143,6 +143,16 @@ class V2Tests(unittest.TestCase):
             'content': '编号,问题,甲,乙\nM-1,映射后的题目,回答甲,回答乙\n'})
         self.assertEqual(mapped['summary']['ready'], 1)
         self.assertEqual(mapped['rows'][0]['external_id'], 'M-1')
+        committed = self.s.import_tasks(self.admin, project, {
+            'format': 'csv',
+            'mapping': {'external_id': '编号', 'prompt': '问题', 'response_a': '甲', 'response_b': '乙'},
+            'content': '编号,问题,甲,乙\nM-9,映射后的题目,回答甲,回答乙\n'})
+        self.assertEqual(committed['created'], 1)
+        self.assertEqual(self.s.project_detail(self.admin, project)['stats']['tasks'], 1)
+
+    def test_adjustment_list_is_scoped_to_finance_roles(self):
+        self.assertEqual(self.s.list_adjustments(self.finance)['items'], [])
+        self.problem(403, self.s.list_adjustments, self.e1)
 
     def test_dataset_freeze_excludes_gold_and_can_be_revoked_without_rewrite(self):
         project = self.project()
