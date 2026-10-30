@@ -1,0 +1,32 @@
+[
+  {
+    "model": "baseline",
+    "external_id": "CODE-001",
+    "label": "A"
+  },
+  {
+    "model": "baseline",
+    "external_id": "CODE-002",
+    "label": "A"
+  },
+  {
+    "model": "baseline",
+    "external_id": "CODE-003",
+    "label": "A"
+  },
+  {
+    "model": "candidate",
+    "external_id": "CODE-001",
+    "label": "A"
+  },
+  {
+    "model": "candidate",
+    "external_id": "CODE-002",
+    "label": "B"
+  },
+  {
+    "model": "candidate",
+    "external_id": "CODE-003",
+    "label": "A"
+  }
+]

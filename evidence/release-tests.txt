@@ -1,0 +1,96 @@
+test_archive_tampering_rejected (test_backup.BackupTests.test_archive_tampering_rejected) ... ok
+test_existing_destination_never_overwritten (test_backup.BackupTests.test_existing_destination_never_overwritten) ... ok
+test_path_traversal_refused (test_backup.BackupTests.test_path_traversal_refused) ... ok
+test_snapshot_restore_and_sessions_removed (test_backup.BackupTests.test_snapshot_restore_and_sessions_removed) ... ok
+test_abandoned_rework_reclaims_slot_without_deleting_history (test_core.CoreTests.test_abandoned_rework_reclaims_slot_without_deleting_history) ... ok
+test_appeal_requires_independent_reviewer (test_core.CoreTests.test_appeal_requires_independent_reviewer) ... ok
+test_attachment_magic_and_access (test_core.CoreTests.test_attachment_magic_and_access) ... ok
+test_audit_detects_mutation (test_core.CoreTests.test_audit_detects_mutation) ... ok
+test_batch_cancellation_releases_items (test_core.CoreTests.test_batch_cancellation_releases_items) ... ok
+test_batch_two_person_confirmation_and_retry (test_core.CoreTests.test_batch_two_person_confirmation_and_retry) ... ok
+test_claim_concurrency_last_slot (test_core.CoreTests.test_claim_concurrency_last_slot) ... ok
+test_claim_qualification (test_core.CoreTests.test_claim_qualification) ... ok
+test_claim_retry_is_idempotent (test_core.CoreTests.test_claim_retry_is_idempotent) ... ok
+test_config_input_and_cents_validation (test_core.CoreTests.test_config_input_and_cents_validation) ... ok
+test_csv_import (test_core.CoreTests.test_csv_import) ... ok
+test_disagreement_requires_adjudication (test_core.CoreTests.test_disagreement_requires_adjudication) ... ok
+test_dpo_excludes_ties (test_core.CoreTests.test_dpo_excludes_ties) ... ok
+test_draft_persists_and_expert_isolation (test_core.CoreTests.test_draft_persists_and_expert_isolation) ... ok
+test_eval_never_exported_to_training (test_core.CoreTests.test_eval_never_exported_to_training) ... ok
+test_exact_duplicate_cross_split_rejected (test_core.CoreTests.test_exact_duplicate_cross_split_rejected) ... ok
+test_exam_no_answer_keys_and_attempt_limit (test_core.CoreTests.test_exam_no_answer_keys_and_attempt_limit) ... ok
+test_expiry_reclaims_capacity (test_core.CoreTests.test_expiry_reclaims_capacity) ... ok
+test_failed_login_throttles (test_core.CoreTests.test_failed_login_throttles) ... ok
+test_feedback_round_trip_and_authorization (test_core.CoreTests.test_feedback_round_trip_and_authorization) ... ok
+test_finance_cannot_view_task_or_expert_network (test_core.CoreTests.test_finance_cannot_view_task_or_expert_network) ... ok
+test_gold_never_exported_as_final_data (test_core.CoreTests.test_gold_never_exported_as_final_data) ... ok
+test_import_budget_and_duplicate_guard (test_core.CoreTests.test_import_budget_and_duplicate_guard) ... ok
+test_import_transaction_rolls_back_on_bad_row (test_core.CoreTests.test_import_transaction_rolls_back_on_bad_row) ... ok
+test_labelllm_multi_turn_refused (test_core.CoreTests.test_labelllm_multi_turn_refused) ... ok
+test_labelllm_schema_round_trip (test_core.CoreTests.test_labelllm_schema_round_trip) ... ok
+test_ledger_expert_scope (test_core.CoreTests.test_ledger_expert_scope) ... ok
+test_local_mode_no_demo_accounts (test_core.CoreTests.test_local_mode_no_demo_accounts) ... ok
+test_mode_mixing_and_incomplete_bootstrap_rejected (test_core.CoreTests.test_mode_mixing_and_incomplete_bootstrap_rejected) ... ok
+test_native_majority_tie_and_dedupe (test_core.CoreTests.test_native_majority_tie_and_dedupe) ... ok
+test_non_admin_cannot_create_project (test_core.CoreTests.test_non_admin_cannot_create_project) ... ok
+test_optional_crowdkit_runtime (test_core.CoreTests.test_optional_crowdkit_runtime) ... skipped 'Optional Crowd-Kit runtime not installed; no upstream-runtime claim.'
+test_outbox_opt_in_and_no_prompt_or_review_note (test_core.CoreTests.test_outbox_opt_in_and_no_prompt_or_review_note) ... ok
+test_password_change_revokes_sessions (test_core.CoreTests.test_password_change_revokes_sessions) ... ok
+test_password_hash_and_login (test_core.CoreTests.test_password_hash_and_login) ... ok
+test_pause_stops_new_claim_not_existing_submission (test_core.CoreTests.test_pause_stops_new_claim_not_existing_submission) ... ok
+test_prediction_duplicate_rejected (test_core.CoreTests.test_prediction_duplicate_rejected) ... ok
+test_prediction_missing_counts_against_full_accuracy (test_core.CoreTests.test_prediction_missing_counts_against_full_accuracy) ... ok
+test_reclaim_never_cancels_accepted_work (test_core.CoreTests.test_reclaim_never_cancels_accepted_work) ... ok
+test_registration_needs_review_and_domain_exam (test_core.CoreTests.test_registration_needs_review_and_domain_exam) ... ok
+test_release_then_reclaim (test_core.CoreTests.test_release_then_reclaim) ... ok
+test_review_replay_cannot_duplicate_ledger (test_core.CoreTests.test_review_replay_cannot_duplicate_ledger) ... ok
+test_rework_preserves_history (test_core.CoreTests.test_rework_preserves_history) ... ok
+test_seed_and_restart_are_idempotent (test_core.CoreTests.test_seed_and_restart_are_idempotent) ... ok
+test_submit_replay_blocked_and_no_ledger_before_acceptance (test_core.CoreTests.test_submit_replay_blocked_and_no_ledger_before_acceptance) ... ok
+test_suspend_revokes_session_and_releases_claim (test_core.CoreTests.test_suspend_revokes_session_and_releases_claim) ... ok
+test_task_versions_and_reward_snapshot (test_core.CoreTests.test_task_versions_and_reward_snapshot) ... ok
+test_text_sft_export (test_core.CoreTests.test_text_sft_export) ... ok
+test_cross_origin_rejected (test_http.HTTPTests.test_cross_origin_rejected) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/feedback HTTP/1.1" 403 -
+ok
+test_csv_download_real_content_type (test_http.HTTPTests.test_csv_download_real_content_type) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "GET /api/payouts/export HTTP/1.1" 200 -
+ok
+test_dns_rebinding_host_rejected (test_http.HTTPTests.test_dns_rebinding_host_rejected) ... ok
+test_expert_cannot_download_ledger (test_http.HTTPTests.test_expert_cannot_download_ledger) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "GET /api/payouts/export HTTP/1.1" 403 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "GET /api/experts HTTP/1.1" 403 -
+ok
+test_invalid_json_nonfinite_rejected (test_http.HTTPTests.test_invalid_json_nonfinite_rejected) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/projects HTTP/1.1" 400 -
+ok
+test_login_cookie_security_and_csrf (test_http.HTTPTests.test_login_cookie_security_and_csrf) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/projects HTTP/1.1" 403 -
+ok
+test_logout_revokes_session (test_http.HTTPTests.test_logout_revokes_session) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "GET /api/me HTTP/1.1" 401 -
+ok
+test_non_json_write_denied (test_http.HTTPTests.test_non_json_write_denied) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/feedback HTTP/1.1" 415 -
+ok
+test_private_api_requires_session (test_http.HTTPTests.test_private_api_requires_session) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "GET /api/projects HTTP/1.1" 401 -
+ok
+test_public_health_production_flag (test_http.HTTPTests.test_public_health_production_flag) ... ok
+test_same_origin_allowed (test_http.HTTPTests.test_same_origin_allowed) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "POST /api/feedback HTTP/1.1" 200 -
+ok
+test_static_path_allowlist_and_csp (test_http.HTTPTests.test_static_path_allowlist_and_csp) ... 127.0.0.1 - - [27/Oct/2026 22:25:36] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:25:36] "GET /../expertflow/service.py HTTP/1.1" 404 -
+ok
+test_embedded_credentials_refused (test_http.IntegrationContractTests.test_embedded_credentials_refused) ... ok
+test_external_sync_requires_opt_in (test_http.IntegrationContractTests.test_external_sync_requires_opt_in) ... ok
+test_redirect_is_not_followed (test_http.IntegrationContractTests.test_redirect_is_not_followed) ... ok
+test_remote_http_refused (test_http.IntegrationContractTests.test_remote_http_refused) ... ok
+test_score_auth_method_endpoint_payload_contract (test_http.IntegrationContractTests.test_score_auth_method_endpoint_payload_contract) ... ok
+
+----------------------------------------------------------------------
+Ran 69 tests in 3.608s
+
+OK (skipped=1)
+Python: 3.13.5 Platform: Linux-6.18.55-x86_64-with-glibc2.41

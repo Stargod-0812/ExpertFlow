@@ -1,0 +1,43 @@
+{
+  "product": "ExpertFlow",
+  "version": "1.0.0",
+  "date": "2026-10-28",
+  "timezone": "Asia/Singapore",
+  "environment": {
+    "system": "Linux",
+    "python": "3.13.5"
+  },
+  "unit_tests": {
+    "total": 69,
+    "passed": 68,
+    "skipped": 1,
+    "failed": 0,
+    "skipped_reason": "Optional Crowd-Kit package not installed",
+    "evidence": "unit-tests.txt"
+  },
+  "browser": {
+    "passed": true,
+    "steps": 39,
+    "page_errors": [],
+    "transport": "chromium DOM + real local HTTP transport binding",
+    "real_database": true,
+    "native_browser_network_verified": false,
+    "evidence": "browser-report.json"
+  },
+  "integrations": {
+    "LabelLLM": "file schema adapter; upstream deployment unverified",
+    "Crowd-Kit": "optional MajorityVote adapter; runtime test skipped",
+    "Langfuse": "HTTP adapter contract tested against local mock; live service unverified"
+  },
+  "production_ready": false,
+  "real_payments_executed": false,
+  "not_verified": [
+    "macOS runtime",
+    "Windows runtime",
+    "Python 3.10 runtime",
+    "Docker runtime",
+    "live third-party services",
+    "public multi-user deployment",
+    "large-scale load/security audit"
+  ]
+}

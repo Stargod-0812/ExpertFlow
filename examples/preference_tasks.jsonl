@@ -1,0 +1,3 @@
+{"external_id": "PREF-001", "prompt": "HTTP 重试时如何避免同一笔作业报酬重复入账？", "response_a": "使用稳定幂等键、唯一约束和数据库事务。", "response_b": "隐藏前端按钮即可。", "split": "train"}
+{"external_id": "PREF-002", "prompt": "训练样本与独立评测样本应该怎样管理？", "response_a": "固定切分和版本，检查重复样本并保持独立评测。", "response_b": "全部混合在一起，分数会更高。", "split": "eval"}
+{"external_id": "PREF-GOLD-001", "prompt": "任务名额并发领取要在哪里保证？", "response_a": "数据库事务内原子检查和占用。", "response_b": "只依靠网页上的倒计时。", "split": "train", "gold_label": "A"}

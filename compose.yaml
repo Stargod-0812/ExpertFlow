@@ -1,0 +1,19 @@
+services:
+  expertflow:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - expertflow_data:/app/data
+    environment:
+      EXPERTFLOW_ALLOW_EXTERNAL_SYNC: "0"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+volumes:
+  expertflow_data:

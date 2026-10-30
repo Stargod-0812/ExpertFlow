@@ -1,0 +1,2 @@
+external_id,prompt,split
+RUBRIC-001,10 个样本 8 个通过，通过率 80%。判断推导是否正确。,train

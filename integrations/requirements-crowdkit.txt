@@ -1,0 +1,2 @@
+# Optional only. The standalone core has no pip dependencies.
+crowd-kit==1.4.2

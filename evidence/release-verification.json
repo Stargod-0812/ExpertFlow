@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "checked_at": "2026-10-27T22:25:32.931817+00:00",
+  "source": "fresh extraction of release ZIP",
+  "zip_crc_valid": true,
+  "steps": [
+    "Extracted source: 69 tests, 68 pass, 1 optional skip; Python and JavaScript syntax checks pass",
+    "Demo startup: HTTP health, 7 accounts, 4 projects, 30 tasks, authenticated write",
+    "Demo restart: data persists; seed projects not duplicated",
+    "Local startup: random administrator password, no demo switching, empty projects, normal login"
+  ],
+  "passed": true,
+  "excluded_runtime_and_secret_files": true
+}

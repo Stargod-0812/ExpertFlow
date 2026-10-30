@@ -1,0 +1,138 @@
+127.0.0.1 - - [27/Oct/2026 22:22:36] "GET /api/bootstrap HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:36] "GET /api/me HTTP/1.1" 401 -
+127.0.0.1 - - [27/Oct/2026 22:22:37] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:37] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:37] "GET /api/dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:37] "GET /api/projects HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:37] "GET /api/experts HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:37] "GET /api/reviews HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:38] "GET /api/ledger HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:38] "GET /api/analytics HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:38] "GET /api/experiments HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:38] "GET /api/projects HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:38] "GET /api/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:38] "GET /api/integrations HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:39] "GET /api/audit HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:39] "GET /api/projects HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:40] "POST /api/projects HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:40] "GET /api/projects/p_3bd12e8f1af4f411 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:40] "POST /api/projects/p_3bd12e8f1af4f411/tasks HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:40] "GET /api/projects/p_3bd12e8f1af4f411 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:40] "POST /api/projects/p_3bd12e8f1af4f411/status HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:40] "GET /api/projects/p_3bd12e8f1af4f411 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:40] "POST /api/projects/p_3bd12e8f1af4f411/assign HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:40] "GET /api/projects/p_3bd12e8f1af4f411 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:41] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:41] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:41] "GET /api/dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:41] "GET /api/assignments HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:41] "GET /api/tasks/t_0f29227d6cf37e94 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:41] "POST /api/assignments/a_f62f25585d381479/draft HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:41] "GET /api/assignments HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:42] "GET /api/tasks/t_0f29227d6cf37e94 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:42] "POST /api/assignments/a_f62f25585d381479/submit HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:42] "GET /api/tasks/t_0f29227d6cf37e94 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:42] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:42] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:42] "GET /api/dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:42] "GET /api/reviews HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:42] "GET /api/tasks/t_0f29227d6cf37e94 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:42] "POST /api/submissions/s_507d6bdf6ed7d284/review HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:43] "GET /api/reviews HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:43] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:43] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:43] "GET /api/dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:43] "GET /api/ledger HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:43] "POST /api/payouts HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:43] "GET /api/ledger HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:44] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:44] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:44] "GET /api/dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:44] "GET /api/ledger HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:44] "POST /api/payouts/pay_be3e7a39842a214c/confirm HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:44] "GET /api/ledger HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:44] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:44] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:44] "GET /api/dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:45] "GET /api/qualification HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:45] "POST /api/qualification HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:45] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:45] "GET /api/qualification HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:45] "POST /api/auth/demo HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:45] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:46] "GET /api/dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:46] "GET /api/experts HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:46] "POST /api/applications/application_demo/review HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:46] "GET /api/experts HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:46] "GET /api/projects HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:46] "GET /api/projects/p_3bd12e8f1af4f411 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:47] "POST /api/projects/p_3bd12e8f1af4f411/config HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:47] "GET /api/projects/p_3bd12e8f1af4f411 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:47] "GET /api/dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:47] "GET /api/projects HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:47] "GET /api/reviews HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:47] "GET /api/ledger HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:48] "GET /api/analytics HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:48] "GET /api/experiments HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:48] "GET /api/projects HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:48] "GET /api/experts HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:48] "GET /api/integrations HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 22:22:48] "GET /api/dashboard HTTP/1.1" 200 -
+{
+  "mode": "chromium DOM + real local HTTP transport binding",
+  "steps": [
+    "view:projects",
+    "view:experts",
+    "view:quality",
+    "view:settlement",
+    "view:analytics",
+    "view:feedback",
+    "view:integrations",
+    "view:audit",
+    "view:help",
+    "view:account",
+    "view:projects",
+    "create-project",
+    "import-and-publish",
+    "assign-to-qualified-expert",
+    "view:assignments",
+    "view:assignments",
+    "save-and-reopen-draft",
+    "submit-work",
+    "view:quality",
+    "review-and-ledger-generation",
+    "view:settlement",
+    "prepare-payment-batch",
+    "view:settlement",
+    "independent-receipt-confirmation-no-transfer",
+    "view:qualification",
+    "qualification-exam",
+    "view:experts",
+    "approve-expert-application",
+    "view:projects",
+    "versioned-rule-update",
+    "view:overview",
+    "view:projects",
+    "view:quality",
+    "view:settlement",
+    "view:analytics",
+    "view:experts",
+    "view:integrations",
+    "view:overview",
+    "responsive-390px-navigation"
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "01-login.png",
+    "02-overview.png",
+    "experts.png",
+    "quality.png",
+    "settlement.png",
+    "analytics.png",
+    "03-workbench.png",
+    "04-mobile-overview.png"
+  ],
+  "passed": true,
+  "task_completed": true,
+  "external_payments_executed": false
+}

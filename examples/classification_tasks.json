@@ -1,0 +1,12 @@
+[
+  {
+    "external_id": "CLASS-001",
+    "prompt": "商品损坏，申请换货。",
+    "split": "train"
+  },
+  {
+    "external_id": "CLASS-002",
+    "prompt": "包裹何时到达？",
+    "split": "eval"
+  }
+]
