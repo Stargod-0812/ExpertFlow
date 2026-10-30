@@ -1,0 +1,1961 @@
+[
+  {
+    "id": "WP-00",
+    "title": "建立基线与需求追踪",
+    "gate": "G0",
+    "depends_on": [],
+    "owned_paths": [
+      "baseline/",
+      "artifacts/baseline/",
+      "specs/"
+    ],
+    "scope": "原包只读，复跑旧测试；确认所有action/contract/state链接；记录缺陷与修正预期。",
+    "deliverables": [
+      "BASELINE_REPORT.md",
+      "基线SHA256",
+      "保留/改变行为清单",
+      "计划验证结果"
+    ],
+    "required_evidence": [
+      "实际测试stdout与环境",
+      "对已知清稿缺陷的新增失败用例"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-027",
+      "ADR-029"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": []
+  },
+  {
+    "id": "WP-01",
+    "title": "仓库、依赖与持续集成骨架",
+    "gate": "G0",
+    "depends_on": [
+      "WP-00"
+    ],
+    "owned_paths": [
+      "apps/web/",
+      "services/api/",
+      "infra/",
+      "scripts/"
+    ],
+    "scope": "模块化单体；锁依赖、typecheck、跨数据库CI；启动空workspace，不能先造假首页。",
+    "deliverables": [
+      "lockfiles+SBOM",
+      "本地启动入口",
+      "CI pipeline",
+      "真实health接口"
+    ],
+    "required_evidence": [
+      "全新checkout安装构建启动日志",
+      "无演示数据的登录页"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-021",
+      "ADR-028"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": []
+  },
+  {
+    "id": "WP-02",
+    "title": "设计系统与状态组件",
+    "gate": "G1",
+    "depends_on": [
+      "WP-01"
+    ],
+    "owned_paths": [
+      "apps/web/src/design-system/",
+      "stories/"
+    ],
+    "scope": "tokens、类型层级、buttons/forms/tables/dialog/panel、所有交互状态与键盘。",
+    "deliverables": [
+      "组件目录",
+      "tokens生成",
+      "状态gallery",
+      "视觉截图基线"
+    ],
+    "required_evidence": [
+      "对比度脚本",
+      "键盘/读屏记录",
+      "1440与390截图"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-006",
+      "ADR-007",
+      "ADR-026"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": []
+  },
+  {
+    "id": "WP-03",
+    "title": "身份、授权、导航和角色投影",
+    "gate": "G1",
+    "depends_on": [
+      "WP-01",
+      "WP-02"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/identity/",
+      "apps/web/src/app/",
+      "apps/web/src/features/auth/"
+    ],
+    "scope": "真实登录、邀请、恢复、会话、capability+scope；demo路由隔离；读模型不回泄漏字段。",
+    "deliverables": [
+      "账号与会话API",
+      "角色壳",
+      "能力动作投影",
+      "CSRF/越权测试"
+    ],
+    "required_evidence": [
+      "同一人换视图仍不能自审",
+      "local/team访问demo端点失败",
+      "真实浏览器Cookie验证"
+    ],
+    "screen_ids": [
+      "P01",
+      "P05",
+      "P32",
+      "P33"
+    ],
+    "decision_ids": [
+      "ADR-003",
+      "ADR-033"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.GLOBAL.NAV",
+      "ACT.GLOBAL.SEARCH",
+      "ACT.GLOBAL.ROLE_VIEW",
+      "ACT.GLOBAL.NOTIFICATIONS",
+      "ACT.GLOBAL.NOTIFICATION_READ",
+      "ACT.GLOBAL.FILTER",
+      "ACT.GLOBAL.CLEAR_FILTERS",
+      "ACT.GLOBAL.SORT",
+      "ACT.GLOBAL.PAGE",
+      "ACT.GLOBAL.SELECT_ROW",
+      "ACT.GLOBAL.SELECT_PAGE",
+      "ACT.GLOBAL.SELECT_ALL_MATCHING",
+      "ACT.GLOBAL.SAVE_VIEW",
+      "ACT.GLOBAL.CLOSE_PANEL",
+      "ACT.GLOBAL.CANCEL",
+      "ACT.GLOBAL.RETRY",
+      "ACT.GLOBAL.HELP",
+      "ACT.GLOBAL.LOGOUT",
+      "ACT.GLOBAL.COPY_ID",
+      "ACT.GLOBAL.REVEAL_ADVANCED",
+      "ACT.AUTH.LOGIN",
+      "ACT.AUTH.RESET_REQUEST",
+      "ACT.AUTH.RESET_CONFIRM",
+      "ACT.AUTH.DEMO",
+      "ACT.HOME.CONTINUE",
+      "ACT.HOME.RESOLVE_BLOCKER",
+      "ACT.ACCOUNT.SAVE",
+      "ACT.ACCOUNT.PASSWORD",
+      "ACT.ACCOUNT.REVOKE_SESSION",
+      "ACT.ACCOUNT.DATA_REQUEST",
+      "ACT.AUTH.ACCEPT_INVITATION"
+    ],
+    "acceptance_ids": [
+      "AT.GLOBAL.NAV.OK",
+      "AT.GLOBAL.NAV.GUARD",
+      "AT.GLOBAL.NAV.RECOVERY",
+      "AT.GLOBAL.SEARCH.OK",
+      "AT.GLOBAL.SEARCH.GUARD",
+      "AT.GLOBAL.SEARCH.RECOVERY",
+      "AT.GLOBAL.ROLE_VIEW.OK",
+      "AT.GLOBAL.ROLE_VIEW.GUARD",
+      "AT.GLOBAL.ROLE_VIEW.RECOVERY",
+      "AT.GLOBAL.NOTIFICATIONS.OK",
+      "AT.GLOBAL.NOTIFICATIONS.GUARD",
+      "AT.GLOBAL.NOTIFICATIONS.RECOVERY",
+      "AT.GLOBAL.NOTIFICATION_READ.OK",
+      "AT.GLOBAL.NOTIFICATION_READ.GUARD",
+      "AT.GLOBAL.NOTIFICATION_READ.RECOVERY",
+      "AT.GLOBAL.FILTER.OK",
+      "AT.GLOBAL.FILTER.GUARD",
+      "AT.GLOBAL.FILTER.RECOVERY",
+      "AT.GLOBAL.CLEAR_FILTERS.OK",
+      "AT.GLOBAL.CLEAR_FILTERS.GUARD",
+      "AT.GLOBAL.CLEAR_FILTERS.RECOVERY",
+      "AT.GLOBAL.SORT.OK",
+      "AT.GLOBAL.SORT.GUARD",
+      "AT.GLOBAL.SORT.RECOVERY",
+      "AT.GLOBAL.PAGE.OK",
+      "AT.GLOBAL.PAGE.GUARD",
+      "AT.GLOBAL.PAGE.RECOVERY",
+      "AT.GLOBAL.SELECT_ROW.OK",
+      "AT.GLOBAL.SELECT_ROW.GUARD",
+      "AT.GLOBAL.SELECT_ROW.RECOVERY",
+      "AT.GLOBAL.SELECT_PAGE.OK",
+      "AT.GLOBAL.SELECT_PAGE.GUARD",
+      "AT.GLOBAL.SELECT_PAGE.RECOVERY",
+      "AT.GLOBAL.SELECT_ALL_MATCHING.OK",
+      "AT.GLOBAL.SELECT_ALL_MATCHING.GUARD",
+      "AT.GLOBAL.SELECT_ALL_MATCHING.RECOVERY",
+      "AT.GLOBAL.SAVE_VIEW.OK",
+      "AT.GLOBAL.SAVE_VIEW.GUARD",
+      "AT.GLOBAL.SAVE_VIEW.RECOVERY",
+      "AT.GLOBAL.CLOSE_PANEL.OK",
+      "AT.GLOBAL.CLOSE_PANEL.GUARD",
+      "AT.GLOBAL.CLOSE_PANEL.RECOVERY",
+      "AT.GLOBAL.CANCEL.OK",
+      "AT.GLOBAL.CANCEL.GUARD",
+      "AT.GLOBAL.CANCEL.RECOVERY",
+      "AT.GLOBAL.RETRY.OK",
+      "AT.GLOBAL.RETRY.GUARD",
+      "AT.GLOBAL.RETRY.RECOVERY",
+      "AT.GLOBAL.HELP.OK",
+      "AT.GLOBAL.HELP.GUARD",
+      "AT.GLOBAL.HELP.RECOVERY",
+      "AT.GLOBAL.LOGOUT.OK",
+      "AT.GLOBAL.LOGOUT.GUARD",
+      "AT.GLOBAL.LOGOUT.RECOVERY",
+      "AT.GLOBAL.COPY_ID.OK",
+      "AT.GLOBAL.COPY_ID.GUARD",
+      "AT.GLOBAL.COPY_ID.RECOVERY",
+      "AT.GLOBAL.REVEAL_ADVANCED.OK",
+      "AT.GLOBAL.REVEAL_ADVANCED.GUARD",
+      "AT.GLOBAL.REVEAL_ADVANCED.RECOVERY",
+      "AT.AUTH.LOGIN.OK",
+      "AT.AUTH.LOGIN.GUARD",
+      "AT.AUTH.LOGIN.RECOVERY",
+      "AT.AUTH.RESET_REQUEST.OK",
+      "AT.AUTH.RESET_REQUEST.GUARD",
+      "AT.AUTH.RESET_REQUEST.RECOVERY",
+      "AT.AUTH.RESET_CONFIRM.OK",
+      "AT.AUTH.RESET_CONFIRM.GUARD",
+      "AT.AUTH.RESET_CONFIRM.RECOVERY",
+      "AT.AUTH.DEMO.OK",
+      "AT.AUTH.DEMO.GUARD",
+      "AT.AUTH.DEMO.RECOVERY",
+      "AT.HOME.CONTINUE.OK",
+      "AT.HOME.CONTINUE.GUARD",
+      "AT.HOME.CONTINUE.RECOVERY",
+      "AT.HOME.RESOLVE_BLOCKER.OK",
+      "AT.HOME.RESOLVE_BLOCKER.GUARD",
+      "AT.HOME.RESOLVE_BLOCKER.RECOVERY",
+      "AT.ACCOUNT.SAVE.OK",
+      "AT.ACCOUNT.SAVE.GUARD",
+      "AT.ACCOUNT.SAVE.RECOVERY",
+      "AT.ACCOUNT.PASSWORD.OK",
+      "AT.ACCOUNT.PASSWORD.GUARD",
+      "AT.ACCOUNT.PASSWORD.RECOVERY",
+      "AT.ACCOUNT.REVOKE_SESSION.OK",
+      "AT.ACCOUNT.REVOKE_SESSION.GUARD",
+      "AT.ACCOUNT.REVOKE_SESSION.RECOVERY",
+      "AT.ACCOUNT.DATA_REQUEST.OK",
+      "AT.ACCOUNT.DATA_REQUEST.GUARD",
+      "AT.ACCOUNT.DATA_REQUEST.RECOVERY",
+      "AT.AUTH.ACCEPT_INVITATION.OK",
+      "AT.AUTH.ACCEPT_INVITATION.GUARD",
+      "AT.AUTH.ACCEPT_INVITATION.RECOVERY",
+      "XC-008",
+      "XC-049",
+      "XC-050",
+      "XC-067"
+    ]
+  },
+  {
+    "id": "WP-04",
+    "title": "领域数据、事务与命令内核",
+    "gate": "G1",
+    "depends_on": [
+      "WP-01"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/",
+      "services/api/expertflow/application/",
+      "services/api/expertflow/migrations/"
+    ],
+    "scope": "值对象、schema、锁顺序、版本CAS、幂等回执、审计/outbox原子性；实体所有权验证。",
+    "deliverables": [
+      "迁移DDL/ERD",
+      "实际OpenAPI",
+      "生成TS client",
+      "约束与性质测试"
+    ],
+    "required_evidence": [
+      "SQLite与PG同组反例通过",
+      "事务中断注入无半完成",
+      "同键异载荷409"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-010",
+      "ADR-018",
+      "ADR-020"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": [
+      "XC-010"
+    ]
+  },
+  {
+    "id": "WP-05",
+    "title": "可靠作业队列与运行进度",
+    "gate": "G1",
+    "depends_on": [
+      "WP-03",
+      "WP-04"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/workers/",
+      "apps/web/src/features/jobs/"
+    ],
+    "scope": "DB队列、心跳、checkpoint、取消、重试、死信；用户作业中心。",
+    "deliverables": [
+      "Job状态机",
+      "worker CLI",
+      "作业详情页",
+      "重启恢复"
+    ],
+    "required_evidence": [
+      "kill worker后恢复原作业且无重复副作用",
+      "取消临界区拒绝"
+    ],
+    "screen_ids": [
+      "P36"
+    ],
+    "decision_ids": [
+      "ADR-022"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.JOB.RETRY",
+      "ACT.JOB.CANCEL",
+      "ACT.JOB.DOWNLOAD_RESULT",
+      "ACT.JOB.ERROR_DETAILS"
+    ],
+    "acceptance_ids": [
+      "AT.JOB.RETRY.OK",
+      "AT.JOB.RETRY.GUARD",
+      "AT.JOB.RETRY.RECOVERY",
+      "AT.JOB.CANCEL.OK",
+      "AT.JOB.CANCEL.GUARD",
+      "AT.JOB.CANCEL.RECOVERY",
+      "AT.JOB.DOWNLOAD_RESULT.OK",
+      "AT.JOB.DOWNLOAD_RESULT.GUARD",
+      "AT.JOB.DOWNLOAD_RESULT.RECOVERY",
+      "AT.JOB.ERROR_DETAILS.OK",
+      "AT.JOB.ERROR_DETAILS.GUARD",
+      "AT.JOB.ERROR_DETAILS.RECOVERY",
+      "XC-052",
+      "XC-053"
+    ]
+  },
+  {
+    "id": "WP-06",
+    "title": "项目与冻结规则",
+    "gate": "G2",
+    "depends_on": [
+      "WP-02",
+      "WP-03",
+      "WP-04"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/projects/",
+      "apps/web/src/features/projects/"
+    ],
+    "scope": "四模板创建向导、草稿、预览、规则diff、预算与发布检查、暂停/归档。",
+    "deliverables": [
+      "项目读写",
+      "RuleVersion",
+      "发布preflight",
+      "模板预览"
+    ],
+    "required_evidence": [
+      "新规则不影响旧作业价格与标准",
+      "缺预算无法发布",
+      "新建返回保留步骤"
+    ],
+    "screen_ids": [
+      "P06",
+      "P07",
+      "P09",
+      "P10"
+    ],
+    "decision_ids": [
+      "ADR-004",
+      "ADR-010"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.PROJECT.NEW",
+      "ACT.PROJECT.OPEN",
+      "ACT.PROJECT.CLONE",
+      "ACT.PROJECT.TEMPLATE",
+      "ACT.PROJECT.SAVE_DRAFT",
+      "ACT.PROJECT.PREVIEW",
+      "ACT.PROJECT.AI_PROPOSE",
+      "ACT.PROJECT.NEXT_STEP",
+      "ACT.PROJECT.PUBLISH",
+      "ACT.PROJECT.PAUSE",
+      "ACT.PROJECT.RESUME",
+      "ACT.PROJECT.ARCHIVE",
+      "ACT.RULES.EDIT",
+      "ACT.RULES.DIFF",
+      "ACT.RULES.PUBLISH",
+      "ACT.RULES.GUIDE",
+      "ACT.PROJECT.PREV_STEP"
+    ],
+    "acceptance_ids": [
+      "AT.PROJECT.NEW.OK",
+      "AT.PROJECT.NEW.GUARD",
+      "AT.PROJECT.NEW.RECOVERY",
+      "AT.PROJECT.OPEN.OK",
+      "AT.PROJECT.OPEN.GUARD",
+      "AT.PROJECT.OPEN.RECOVERY",
+      "AT.PROJECT.CLONE.OK",
+      "AT.PROJECT.CLONE.GUARD",
+      "AT.PROJECT.CLONE.RECOVERY",
+      "AT.PROJECT.TEMPLATE.OK",
+      "AT.PROJECT.TEMPLATE.GUARD",
+      "AT.PROJECT.TEMPLATE.RECOVERY",
+      "AT.PROJECT.SAVE_DRAFT.OK",
+      "AT.PROJECT.SAVE_DRAFT.GUARD",
+      "AT.PROJECT.SAVE_DRAFT.RECOVERY",
+      "AT.PROJECT.PREVIEW.OK",
+      "AT.PROJECT.PREVIEW.GUARD",
+      "AT.PROJECT.PREVIEW.RECOVERY",
+      "AT.PROJECT.AI_PROPOSE.OK",
+      "AT.PROJECT.AI_PROPOSE.GUARD",
+      "AT.PROJECT.AI_PROPOSE.RECOVERY",
+      "AT.PROJECT.NEXT_STEP.OK",
+      "AT.PROJECT.NEXT_STEP.GUARD",
+      "AT.PROJECT.NEXT_STEP.RECOVERY",
+      "AT.PROJECT.PUBLISH.OK",
+      "AT.PROJECT.PUBLISH.GUARD",
+      "AT.PROJECT.PUBLISH.RECOVERY",
+      "AT.PROJECT.PAUSE.OK",
+      "AT.PROJECT.PAUSE.GUARD",
+      "AT.PROJECT.PAUSE.RECOVERY",
+      "AT.PROJECT.RESUME.OK",
+      "AT.PROJECT.RESUME.GUARD",
+      "AT.PROJECT.RESUME.RECOVERY",
+      "AT.PROJECT.ARCHIVE.OK",
+      "AT.PROJECT.ARCHIVE.GUARD",
+      "AT.PROJECT.ARCHIVE.RECOVERY",
+      "AT.RULES.EDIT.OK",
+      "AT.RULES.EDIT.GUARD",
+      "AT.RULES.EDIT.RECOVERY",
+      "AT.RULES.DIFF.OK",
+      "AT.RULES.DIFF.GUARD",
+      "AT.RULES.DIFF.RECOVERY",
+      "AT.RULES.PUBLISH.OK",
+      "AT.RULES.PUBLISH.GUARD",
+      "AT.RULES.PUBLISH.RECOVERY",
+      "AT.RULES.GUIDE.OK",
+      "AT.RULES.GUIDE.GUARD",
+      "AT.RULES.GUIDE.RECOVERY",
+      "AT.PROJECT.PREV_STEP.OK",
+      "AT.PROJECT.PREV_STEP.GUARD",
+      "AT.PROJECT.PREV_STEP.RECOVERY",
+      "XC-019"
+    ]
+  },
+  {
+    "id": "WP-07",
+    "title": "上传、导入与字段映射",
+    "gate": "G2",
+    "depends_on": [
+      "WP-03",
+      "WP-04",
+      "WP-05",
+      "WP-06"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/imports/",
+      "services/api/expertflow/infrastructure/attachments/",
+      "apps/web/src/features/imports/"
+    ],
+    "scope": "流式上传/隔离/扫描、四类parser、逐行预检、附件视觉关联、staging原子公开。",
+    "deliverables": [
+      "导入页面",
+      "样例文件",
+      "安全下载",
+      "错误报告",
+      "导入manifest"
+    ],
+    "required_evidence": [
+      "恶意文件/zipbomb/坏行/重复ID测试",
+      "上传中断恢复",
+      "不要求手填附件ID"
+    ],
+    "screen_ids": [
+      "P08"
+    ],
+    "decision_ids": [
+      "ADR-023",
+      "ADR-024"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.IMPORT.UPLOAD",
+      "ACT.IMPORT.MAP",
+      "ACT.IMPORT.ATTACH_BIND",
+      "ACT.IMPORT.VALIDATE",
+      "ACT.IMPORT.ERROR_REPORT",
+      "ACT.IMPORT.COMMIT",
+      "ACT.IMPORT.CANCEL",
+      "ACT.IMPORT.SAMPLE"
+    ],
+    "acceptance_ids": [
+      "AT.IMPORT.UPLOAD.OK",
+      "AT.IMPORT.UPLOAD.GUARD",
+      "AT.IMPORT.UPLOAD.RECOVERY",
+      "AT.IMPORT.MAP.OK",
+      "AT.IMPORT.MAP.GUARD",
+      "AT.IMPORT.MAP.RECOVERY",
+      "AT.IMPORT.ATTACH_BIND.OK",
+      "AT.IMPORT.ATTACH_BIND.GUARD",
+      "AT.IMPORT.ATTACH_BIND.RECOVERY",
+      "AT.IMPORT.VALIDATE.OK",
+      "AT.IMPORT.VALIDATE.GUARD",
+      "AT.IMPORT.VALIDATE.RECOVERY",
+      "AT.IMPORT.ERROR_REPORT.OK",
+      "AT.IMPORT.ERROR_REPORT.GUARD",
+      "AT.IMPORT.ERROR_REPORT.RECOVERY",
+      "AT.IMPORT.COMMIT.OK",
+      "AT.IMPORT.COMMIT.GUARD",
+      "AT.IMPORT.COMMIT.RECOVERY",
+      "AT.IMPORT.CANCEL.OK",
+      "AT.IMPORT.CANCEL.GUARD",
+      "AT.IMPORT.CANCEL.RECOVERY",
+      "AT.IMPORT.SAMPLE.OK",
+      "AT.IMPORT.SAMPLE.GUARD",
+      "AT.IMPORT.SAMPLE.RECOVERY",
+      "XC-030",
+      "XC-031",
+      "XC-032"
+    ]
+  },
+  {
+    "id": "WP-08",
+    "title": "专家招募、入驻与材料管理",
+    "gate": "G2",
+    "depends_on": [
+      "WP-03",
+      "WP-04",
+      "WP-05",
+      "WP-07"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/experts/",
+      "apps/web/src/features/experts/",
+      "apps/web/src/features/recruitment/"
+    ],
+    "scope": "公开招募、申请可恢复、邮箱/线下验证区分、准入无默认、资料分权、停用恢复。",
+    "deliverables": [
+      "公开招募页",
+      "申请进度",
+      "审核队列",
+      "专家档案"
+    ],
+    "required_evidence": [
+      "关闭招募不丢旧申请",
+      "未准入不能领取",
+      "审核材料不对普通reviewer泄漏"
+    ],
+    "screen_ids": [
+      "P02",
+      "P03",
+      "P16",
+      "P17",
+      "P18",
+      "P35"
+    ],
+    "decision_ids": [
+      "ADR-016",
+      "ADR-033",
+      "ADR-034"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.APPLICATION.SAVE",
+      "ACT.APPLICATION.EMAIL_VERIFY",
+      "ACT.APPLICATION.UPLOAD",
+      "ACT.APPLICATION.SUBMIT",
+      "ACT.APPLICATION.SUPPLEMENT",
+      "ACT.APPLICATION.WITHDRAW",
+      "ACT.APPLICATION.QUALIFICATION_OPEN",
+      "ACT.EXPERT.INVITE",
+      "ACT.EXPERT.OPEN",
+      "ACT.EXPERT.RECRUIT",
+      "ACT.EXPERT.PROFILE_SAVE",
+      "ACT.EXPERT.CREDENTIAL_REVIEW",
+      "ACT.EXPERT.CALIBRATE",
+      "ACT.EXPERT.SUSPEND",
+      "ACT.EXPERT.RESTORE",
+      "ACT.ADMISSION.SUBMIT",
+      "ACT.ADMISSION.REQUEST_INFO",
+      "ACT.ADMISSION.SELECT_DECISION",
+      "ACT.RECRUITMENT.SAVE",
+      "ACT.RECRUITMENT.PUBLISH",
+      "ACT.RECRUITMENT.PAUSE",
+      "ACT.RECRUITMENT.APPLY",
+      "ACT.AUTH.REGISTER",
+      "ACT.AUTH.RESEND_EMAIL"
+    ],
+    "acceptance_ids": [
+      "AT.APPLICATION.SAVE.OK",
+      "AT.APPLICATION.SAVE.GUARD",
+      "AT.APPLICATION.SAVE.RECOVERY",
+      "AT.APPLICATION.EMAIL_VERIFY.OK",
+      "AT.APPLICATION.EMAIL_VERIFY.GUARD",
+      "AT.APPLICATION.EMAIL_VERIFY.RECOVERY",
+      "AT.APPLICATION.UPLOAD.OK",
+      "AT.APPLICATION.UPLOAD.GUARD",
+      "AT.APPLICATION.UPLOAD.RECOVERY",
+      "AT.APPLICATION.SUBMIT.OK",
+      "AT.APPLICATION.SUBMIT.GUARD",
+      "AT.APPLICATION.SUBMIT.RECOVERY",
+      "AT.APPLICATION.SUPPLEMENT.OK",
+      "AT.APPLICATION.SUPPLEMENT.GUARD",
+      "AT.APPLICATION.SUPPLEMENT.RECOVERY",
+      "AT.APPLICATION.WITHDRAW.OK",
+      "AT.APPLICATION.WITHDRAW.GUARD",
+      "AT.APPLICATION.WITHDRAW.RECOVERY",
+      "AT.APPLICATION.QUALIFICATION_OPEN.OK",
+      "AT.APPLICATION.QUALIFICATION_OPEN.GUARD",
+      "AT.APPLICATION.QUALIFICATION_OPEN.RECOVERY",
+      "AT.EXPERT.INVITE.OK",
+      "AT.EXPERT.INVITE.GUARD",
+      "AT.EXPERT.INVITE.RECOVERY",
+      "AT.EXPERT.OPEN.OK",
+      "AT.EXPERT.OPEN.GUARD",
+      "AT.EXPERT.OPEN.RECOVERY",
+      "AT.EXPERT.RECRUIT.OK",
+      "AT.EXPERT.RECRUIT.GUARD",
+      "AT.EXPERT.RECRUIT.RECOVERY",
+      "AT.EXPERT.PROFILE_SAVE.OK",
+      "AT.EXPERT.PROFILE_SAVE.GUARD",
+      "AT.EXPERT.PROFILE_SAVE.RECOVERY",
+      "AT.EXPERT.CREDENTIAL_REVIEW.OK",
+      "AT.EXPERT.CREDENTIAL_REVIEW.GUARD",
+      "AT.EXPERT.CREDENTIAL_REVIEW.RECOVERY",
+      "AT.EXPERT.CALIBRATE.OK",
+      "AT.EXPERT.CALIBRATE.GUARD",
+      "AT.EXPERT.CALIBRATE.RECOVERY",
+      "AT.EXPERT.SUSPEND.OK",
+      "AT.EXPERT.SUSPEND.GUARD",
+      "AT.EXPERT.SUSPEND.RECOVERY",
+      "AT.EXPERT.RESTORE.OK",
+      "AT.EXPERT.RESTORE.GUARD",
+      "AT.EXPERT.RESTORE.RECOVERY",
+      "AT.ADMISSION.SUBMIT.OK",
+      "AT.ADMISSION.SUBMIT.GUARD",
+      "AT.ADMISSION.SUBMIT.RECOVERY",
+      "AT.ADMISSION.REQUEST_INFO.OK",
+      "AT.ADMISSION.REQUEST_INFO.GUARD",
+      "AT.ADMISSION.REQUEST_INFO.RECOVERY",
+      "AT.ADMISSION.SELECT_DECISION.OK",
+      "AT.ADMISSION.SELECT_DECISION.GUARD",
+      "AT.ADMISSION.SELECT_DECISION.RECOVERY",
+      "AT.RECRUITMENT.SAVE.OK",
+      "AT.RECRUITMENT.SAVE.GUARD",
+      "AT.RECRUITMENT.SAVE.RECOVERY",
+      "AT.RECRUITMENT.PUBLISH.OK",
+      "AT.RECRUITMENT.PUBLISH.GUARD",
+      "AT.RECRUITMENT.PUBLISH.RECOVERY",
+      "AT.RECRUITMENT.PAUSE.OK",
+      "AT.RECRUITMENT.PAUSE.GUARD",
+      "AT.RECRUITMENT.PAUSE.RECOVERY",
+      "AT.RECRUITMENT.APPLY.OK",
+      "AT.RECRUITMENT.APPLY.GUARD",
+      "AT.RECRUITMENT.APPLY.RECOVERY",
+      "AT.AUTH.REGISTER.OK",
+      "AT.AUTH.REGISTER.GUARD",
+      "AT.AUTH.REGISTER.RECOVERY",
+      "AT.AUTH.RESEND_EMAIL.OK",
+      "AT.AUTH.RESEND_EMAIL.GUARD",
+      "AT.AUTH.RESEND_EMAIL.RECOVERY",
+      "XC-051"
+    ]
+  },
+  {
+    "id": "WP-09",
+    "title": "资格测验、校准与 Gold 题库",
+    "gate": "G2",
+    "depends_on": [
+      "WP-06",
+      "WP-08"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/qualifications/",
+      "apps/web/src/features/qualifications/"
+    ],
+    "scope": "题库完整编辑/导入/独立试跑/版本/退役/重评；attempt、冷却、有效期与Gold隔离。",
+    "deliverables": [
+      "题库与测验全路径",
+      "受控正式样本fixture",
+      "资格生命周期"
+    ],
+    "required_evidence": [
+      "直接API请求拿不到答案",
+      "改标准不改历史",
+      "错误题重评可追溯"
+    ],
+    "screen_ids": [
+      "P04",
+      "P37"
+    ],
+    "decision_ids": [
+      "ADR-017",
+      "ADR-034"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.EXAM.START",
+      "ACT.EXAM.SAVE",
+      "ACT.EXAM.SUBMIT",
+      "ACT.EXAM.RETAKE",
+      "ACT.REFERENCE.SAVE",
+      "ACT.REFERENCE.IMPORT",
+      "ACT.REFERENCE.PREVIEW",
+      "ACT.REFERENCE.PILOT",
+      "ACT.REFERENCE.PUBLISH",
+      "ACT.REFERENCE.RETIRE",
+      "ACT.REFERENCE.REEVALUATE"
+    ],
+    "acceptance_ids": [
+      "AT.EXAM.START.OK",
+      "AT.EXAM.START.GUARD",
+      "AT.EXAM.START.RECOVERY",
+      "AT.EXAM.SAVE.OK",
+      "AT.EXAM.SAVE.GUARD",
+      "AT.EXAM.SAVE.RECOVERY",
+      "AT.EXAM.SUBMIT.OK",
+      "AT.EXAM.SUBMIT.GUARD",
+      "AT.EXAM.SUBMIT.RECOVERY",
+      "AT.EXAM.RETAKE.OK",
+      "AT.EXAM.RETAKE.GUARD",
+      "AT.EXAM.RETAKE.RECOVERY",
+      "AT.REFERENCE.SAVE.OK",
+      "AT.REFERENCE.SAVE.GUARD",
+      "AT.REFERENCE.SAVE.RECOVERY",
+      "AT.REFERENCE.IMPORT.OK",
+      "AT.REFERENCE.IMPORT.GUARD",
+      "AT.REFERENCE.IMPORT.RECOVERY",
+      "AT.REFERENCE.PREVIEW.OK",
+      "AT.REFERENCE.PREVIEW.GUARD",
+      "AT.REFERENCE.PREVIEW.RECOVERY",
+      "AT.REFERENCE.PILOT.OK",
+      "AT.REFERENCE.PILOT.GUARD",
+      "AT.REFERENCE.PILOT.RECOVERY",
+      "AT.REFERENCE.PUBLISH.OK",
+      "AT.REFERENCE.PUBLISH.GUARD",
+      "AT.REFERENCE.PUBLISH.RECOVERY",
+      "AT.REFERENCE.RETIRE.OK",
+      "AT.REFERENCE.RETIRE.GUARD",
+      "AT.REFERENCE.RETIRE.RECOVERY",
+      "AT.REFERENCE.REEVALUATE.OK",
+      "AT.REFERENCE.REEVALUATE.GUARD",
+      "AT.REFERENCE.REEVALUATE.RECOVERY",
+      "XC-034",
+      "XC-035"
+    ]
+  },
+  {
+    "id": "WP-10",
+    "title": "分配、领取与预算预留",
+    "gate": "G3",
+    "depends_on": [
+      "WP-04",
+      "WP-06",
+      "WP-08",
+      "WP-09"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/assignments/",
+      "apps/web/src/features/allocation/"
+    ],
+    "scope": "硬资格、容量、低样本解释、选择快照、同人唯一、最后名额竞争与原子预算。",
+    "deliverables": [
+      "任务池",
+      "匹配预览",
+      "可领任务",
+      "claim/recover/release"
+    ],
+    "required_evidence": [
+      "并发100次抢1名额仅1成功",
+      "不超预算",
+      "新专家不被精确假分排除"
+    ],
+    "screen_ids": [
+      "P11",
+      "P12",
+      "P13"
+    ],
+    "decision_ids": [
+      "ADR-009",
+      "ADR-014",
+      "ADR-018"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.TASK.OPEN",
+      "ACT.TASK.ALLOCATION_OPEN",
+      "ACT.TASK.QUARANTINE",
+      "ACT.TASK.CANCEL",
+      "ACT.MATCH.PREVIEW",
+      "ACT.MATCH.ASSIGN",
+      "ACT.MATCH.EXPLAIN",
+      "ACT.ASSIGNMENT.CLAIM",
+      "ACT.TASK.PREVIEW",
+      "ACT.TASK.RECLAIM",
+      "ACT.TASK.ELIGIBILITY",
+      "ACT.TASK.RESTORE"
+    ],
+    "acceptance_ids": [
+      "AT.TASK.OPEN.OK",
+      "AT.TASK.OPEN.GUARD",
+      "AT.TASK.OPEN.RECOVERY",
+      "AT.TASK.ALLOCATION_OPEN.OK",
+      "AT.TASK.ALLOCATION_OPEN.GUARD",
+      "AT.TASK.ALLOCATION_OPEN.RECOVERY",
+      "AT.TASK.QUARANTINE.OK",
+      "AT.TASK.QUARANTINE.GUARD",
+      "AT.TASK.QUARANTINE.RECOVERY",
+      "AT.TASK.CANCEL.OK",
+      "AT.TASK.CANCEL.GUARD",
+      "AT.TASK.CANCEL.RECOVERY",
+      "AT.MATCH.PREVIEW.OK",
+      "AT.MATCH.PREVIEW.GUARD",
+      "AT.MATCH.PREVIEW.RECOVERY",
+      "AT.MATCH.ASSIGN.OK",
+      "AT.MATCH.ASSIGN.GUARD",
+      "AT.MATCH.ASSIGN.RECOVERY",
+      "AT.MATCH.EXPLAIN.OK",
+      "AT.MATCH.EXPLAIN.GUARD",
+      "AT.MATCH.EXPLAIN.RECOVERY",
+      "AT.ASSIGNMENT.CLAIM.OK",
+      "AT.ASSIGNMENT.CLAIM.GUARD",
+      "AT.ASSIGNMENT.CLAIM.RECOVERY",
+      "AT.TASK.PREVIEW.OK",
+      "AT.TASK.PREVIEW.GUARD",
+      "AT.TASK.PREVIEW.RECOVERY",
+      "AT.TASK.RECLAIM.OK",
+      "AT.TASK.RECLAIM.GUARD",
+      "AT.TASK.RECLAIM.RECOVERY",
+      "AT.TASK.ELIGIBILITY.OK",
+      "AT.TASK.ELIGIBILITY.GUARD",
+      "AT.TASK.ELIGIBILITY.RECOVERY",
+      "AT.TASK.RESTORE.OK",
+      "AT.TASK.RESTORE.GUARD",
+      "AT.TASK.RESTORE.RECOVERY",
+      "XC-001",
+      "XC-002",
+      "XC-003",
+      "XC-007",
+      "XC-029",
+      "XC-060"
+    ]
+  },
+  {
+    "id": "WP-11",
+    "title": "专家专注工作台与四类编辑器",
+    "gate": "G3",
+    "depends_on": [
+      "WP-02",
+      "WP-07",
+      "WP-10"
+    ],
+    "owned_paths": [
+      "apps/web/src/features/workbench/",
+      "services/api/expertflow/domain/submissions/"
+    ],
+    "scope": "四模板同一schema渲染；稳定A/B盲映射、草稿CAS、IME、断网/会话/到期恢复、明确提交。",
+    "deliverables": [
+      "完整作业台",
+      "草稿恢复",
+      "证据引用",
+      "附件关联",
+      "提交历史"
+    ],
+    "required_evidence": [
+      "四类真实浏览器提交",
+      "迟到save回执不覆盖新输入",
+      "过期不清稿",
+      "刷新后映射稳定"
+    ],
+    "screen_ids": [
+      "P14",
+      "P15"
+    ],
+    "decision_ids": [
+      "ADR-005",
+      "ADR-008",
+      "ADR-009",
+      "ADR-015"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.WORK.SELECT_JUDGMENT",
+      "ACT.WORK.ADD_EVIDENCE",
+      "ACT.WORK.SAVE",
+      "ACT.WORK.SUBMIT",
+      "ACT.WORK.SUBMIT_NEXT",
+      "ACT.WORK.RELEASE",
+      "ACT.WORK.RENEW",
+      "ACT.WORK.RECOVER",
+      "ACT.WORK.AI_ASSIST",
+      "ACT.WORK.COMPARE_LAYOUT",
+      "ACT.SUBMISSION.REVISE",
+      "ACT.SUBMISSION.DIFF",
+      "ACT.APPEAL.OPEN",
+      "ACT.WORK.RUBRIC",
+      "ACT.WORK.EDIT_ANSWER",
+      "ACT.WORK.EDIT_REASON",
+      "ACT.WORK.ATTACHMENT",
+      "ACT.WORK.REMOVE_ATTACHMENT"
+    ],
+    "acceptance_ids": [
+      "AT.WORK.SELECT_JUDGMENT.OK",
+      "AT.WORK.SELECT_JUDGMENT.GUARD",
+      "AT.WORK.SELECT_JUDGMENT.RECOVERY",
+      "AT.WORK.ADD_EVIDENCE.OK",
+      "AT.WORK.ADD_EVIDENCE.GUARD",
+      "AT.WORK.ADD_EVIDENCE.RECOVERY",
+      "AT.WORK.SAVE.OK",
+      "AT.WORK.SAVE.GUARD",
+      "AT.WORK.SAVE.RECOVERY",
+      "AT.WORK.SUBMIT.OK",
+      "AT.WORK.SUBMIT.GUARD",
+      "AT.WORK.SUBMIT.RECOVERY",
+      "AT.WORK.SUBMIT_NEXT.OK",
+      "AT.WORK.SUBMIT_NEXT.GUARD",
+      "AT.WORK.SUBMIT_NEXT.RECOVERY",
+      "AT.WORK.RELEASE.OK",
+      "AT.WORK.RELEASE.GUARD",
+      "AT.WORK.RELEASE.RECOVERY",
+      "AT.WORK.RENEW.OK",
+      "AT.WORK.RENEW.GUARD",
+      "AT.WORK.RENEW.RECOVERY",
+      "AT.WORK.RECOVER.OK",
+      "AT.WORK.RECOVER.GUARD",
+      "AT.WORK.RECOVER.RECOVERY",
+      "AT.WORK.AI_ASSIST.OK",
+      "AT.WORK.AI_ASSIST.GUARD",
+      "AT.WORK.AI_ASSIST.RECOVERY",
+      "AT.WORK.COMPARE_LAYOUT.OK",
+      "AT.WORK.COMPARE_LAYOUT.GUARD",
+      "AT.WORK.COMPARE_LAYOUT.RECOVERY",
+      "AT.SUBMISSION.REVISE.OK",
+      "AT.SUBMISSION.REVISE.GUARD",
+      "AT.SUBMISSION.REVISE.RECOVERY",
+      "AT.SUBMISSION.DIFF.OK",
+      "AT.SUBMISSION.DIFF.GUARD",
+      "AT.SUBMISSION.DIFF.RECOVERY",
+      "AT.APPEAL.OPEN.OK",
+      "AT.APPEAL.OPEN.GUARD",
+      "AT.APPEAL.OPEN.RECOVERY",
+      "AT.WORK.RUBRIC.OK",
+      "AT.WORK.RUBRIC.GUARD",
+      "AT.WORK.RUBRIC.RECOVERY",
+      "AT.WORK.EDIT_ANSWER.OK",
+      "AT.WORK.EDIT_ANSWER.GUARD",
+      "AT.WORK.EDIT_ANSWER.RECOVERY",
+      "AT.WORK.EDIT_REASON.OK",
+      "AT.WORK.EDIT_REASON.GUARD",
+      "AT.WORK.EDIT_REASON.RECOVERY",
+      "AT.WORK.ATTACHMENT.OK",
+      "AT.WORK.ATTACHMENT.GUARD",
+      "AT.WORK.ATTACHMENT.RECOVERY",
+      "AT.WORK.REMOVE_ATTACHMENT.OK",
+      "AT.WORK.REMOVE_ATTACHMENT.GUARD",
+      "AT.WORK.REMOVE_ATTACHMENT.RECOVERY",
+      "XC-004",
+      "XC-005",
+      "XC-006",
+      "XC-009",
+      "XC-036",
+      "XC-037"
+    ]
+  },
+  {
+    "id": "WP-12",
+    "title": "审核队列与劳动验收",
+    "gate": "G4",
+    "depends_on": [
+      "WP-05",
+      "WP-09",
+      "WP-11"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/quality/",
+      "apps/web/src/features/review/"
+    ],
+    "scope": "Gold/结构风险提示、无默认判断、独立审核锁、规则定位返工、验收原子应付事件。",
+    "deliverables": [
+      "审核工作台",
+      "返工与diff",
+      "基础应付契约",
+      "风险队列"
+    ],
+    "required_evidence": [
+      "禁止自审",
+      "返工有可执行定位",
+      "accept+账本+outbox中断全回滚"
+    ],
+    "screen_ids": [
+      "P19",
+      "P20"
+    ],
+    "decision_ids": [
+      "ADR-011",
+      "ADR-012"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.REVIEW.CLAIM",
+      "ACT.QUALITY.FILTER_RISK",
+      "ACT.QUALITY.AGGREGATE",
+      "ACT.REVIEW.SELECT_DECISION",
+      "ACT.REVIEW.ADD_ISSUE",
+      "ACT.REVIEW.SUBMIT",
+      "ACT.REVIEW.RELEASE"
+    ],
+    "acceptance_ids": [
+      "AT.REVIEW.CLAIM.OK",
+      "AT.REVIEW.CLAIM.GUARD",
+      "AT.REVIEW.CLAIM.RECOVERY",
+      "AT.QUALITY.FILTER_RISK.OK",
+      "AT.QUALITY.FILTER_RISK.GUARD",
+      "AT.QUALITY.FILTER_RISK.RECOVERY",
+      "AT.QUALITY.AGGREGATE.OK",
+      "AT.QUALITY.AGGREGATE.GUARD",
+      "AT.QUALITY.AGGREGATE.RECOVERY",
+      "AT.REVIEW.SELECT_DECISION.OK",
+      "AT.REVIEW.SELECT_DECISION.GUARD",
+      "AT.REVIEW.SELECT_DECISION.RECOVERY",
+      "AT.REVIEW.ADD_ISSUE.OK",
+      "AT.REVIEW.ADD_ISSUE.GUARD",
+      "AT.REVIEW.ADD_ISSUE.RECOVERY",
+      "AT.REVIEW.SUBMIT.OK",
+      "AT.REVIEW.SUBMIT.GUARD",
+      "AT.REVIEW.SUBMIT.RECOVERY",
+      "AT.REVIEW.RELEASE.OK",
+      "AT.REVIEW.RELEASE.GUARD",
+      "AT.REVIEW.RELEASE.RECOVERY",
+      "XC-011",
+      "XC-012",
+      "XC-013"
+    ]
+  },
+  {
+    "id": "WP-13",
+    "title": "分歧裁决与申诉闭环",
+    "gate": "G4",
+    "depends_on": [
+      "WP-12"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/adjudication/",
+      "apps/web/src/features/appeals/"
+    ],
+    "scope": "独立裁决、规则缺陷升级、申诉冻结与独立改判、隔离解除与下游影响。",
+    "deliverables": [
+      "裁决/申诉工作台",
+      "独立性检查",
+      "更正事件",
+      "受影响数据标记"
+    ],
+    "required_evidence": [
+      "少数合格意见不扣款",
+      "原审核不能复核申诉",
+      "改判仅补一次应付"
+    ],
+    "screen_ids": [
+      "P21",
+      "P22"
+    ],
+    "decision_ids": [
+      "ADR-012",
+      "ADR-034"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.ADJUDICATION.CLAIM",
+      "ACT.ADJUDICATION.RESOLVE",
+      "ACT.ADJUDICATION.ESCALATE",
+      "ACT.ADJUDICATION.REOPEN",
+      "ACT.APPEAL.SUBMIT",
+      "ACT.APPEAL.CLAIM",
+      "ACT.APPEAL.DECIDE",
+      "ACT.APPEAL.WITHDRAW"
+    ],
+    "acceptance_ids": [
+      "AT.ADJUDICATION.CLAIM.OK",
+      "AT.ADJUDICATION.CLAIM.GUARD",
+      "AT.ADJUDICATION.CLAIM.RECOVERY",
+      "AT.ADJUDICATION.RESOLVE.OK",
+      "AT.ADJUDICATION.RESOLVE.GUARD",
+      "AT.ADJUDICATION.RESOLVE.RECOVERY",
+      "AT.ADJUDICATION.ESCALATE.OK",
+      "AT.ADJUDICATION.ESCALATE.GUARD",
+      "AT.ADJUDICATION.ESCALATE.RECOVERY",
+      "AT.ADJUDICATION.REOPEN.OK",
+      "AT.ADJUDICATION.REOPEN.GUARD",
+      "AT.ADJUDICATION.REOPEN.RECOVERY",
+      "AT.APPEAL.SUBMIT.OK",
+      "AT.APPEAL.SUBMIT.GUARD",
+      "AT.APPEAL.SUBMIT.RECOVERY",
+      "AT.APPEAL.CLAIM.OK",
+      "AT.APPEAL.CLAIM.GUARD",
+      "AT.APPEAL.CLAIM.RECOVERY",
+      "AT.APPEAL.DECIDE.OK",
+      "AT.APPEAL.DECIDE.GUARD",
+      "AT.APPEAL.DECIDE.RECOVERY",
+      "AT.APPEAL.WITHDRAW.OK",
+      "AT.APPEAL.WITHDRAW.GUARD",
+      "AT.APPEAL.WITHDRAW.RECOVERY",
+      "XC-014",
+      "XC-015",
+      "XC-016",
+      "XC-017"
+    ]
+  },
+  {
+    "id": "WP-14",
+    "title": "应付账本、预算和报酬可解释性",
+    "gate": "G5",
+    "depends_on": [
+      "WP-12",
+      "WP-13"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/finance/",
+      "apps/web/src/features/earnings/"
+    ],
+    "scope": "基础应付唯一、追加调整、每币种账务、个人收入、收款资料版本、不得混淆已付。",
+    "deliverables": [
+      "个人报酬",
+      "应付列表",
+      "预算余额派生",
+      "调整批准"
+    ],
+    "required_evidence": [
+      "重复验收不重复记账",
+      "负调整必须独立批准",
+      "个人看不到他人凭证"
+    ],
+    "screen_ids": [
+      "P23",
+      "P24"
+    ],
+    "decision_ids": [
+      "ADR-019",
+      "ADR-020"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.EARNINGS.DETAIL",
+      "ACT.EARNINGS.EXPORT",
+      "ACT.EARNINGS.QUESTION",
+      "ACT.FINANCE.PREVIEW_BATCH",
+      "ACT.FINANCE.CREATE_BATCH",
+      "ACT.FINANCE.ADJUST",
+      "ACT.FINANCE.EXPORT",
+      "ACT.EARNINGS.PAYEE_PROFILE"
+    ],
+    "acceptance_ids": [
+      "AT.EARNINGS.DETAIL.OK",
+      "AT.EARNINGS.DETAIL.GUARD",
+      "AT.EARNINGS.DETAIL.RECOVERY",
+      "AT.EARNINGS.EXPORT.OK",
+      "AT.EARNINGS.EXPORT.GUARD",
+      "AT.EARNINGS.EXPORT.RECOVERY",
+      "AT.EARNINGS.QUESTION.OK",
+      "AT.EARNINGS.QUESTION.GUARD",
+      "AT.EARNINGS.QUESTION.RECOVERY",
+      "AT.FINANCE.PREVIEW_BATCH.OK",
+      "AT.FINANCE.PREVIEW_BATCH.GUARD",
+      "AT.FINANCE.PREVIEW_BATCH.RECOVERY",
+      "AT.FINANCE.CREATE_BATCH.OK",
+      "AT.FINANCE.CREATE_BATCH.GUARD",
+      "AT.FINANCE.CREATE_BATCH.RECOVERY",
+      "AT.FINANCE.ADJUST.OK",
+      "AT.FINANCE.ADJUST.GUARD",
+      "AT.FINANCE.ADJUST.RECOVERY",
+      "AT.FINANCE.EXPORT.OK",
+      "AT.FINANCE.EXPORT.GUARD",
+      "AT.FINANCE.EXPORT.RECOVERY",
+      "AT.EARNINGS.PAYEE_PROFILE.OK",
+      "AT.EARNINGS.PAYEE_PROFILE.GUARD",
+      "AT.EARNINGS.PAYEE_PROFILE.RECOVERY",
+      "XC-027",
+      "XC-028"
+    ]
+  },
+  {
+    "id": "WP-15",
+    "title": "批次、外部凭证与异常对账",
+    "gate": "G5",
+    "depends_on": [
+      "WP-14"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/payments/",
+      "apps/web/src/features/finance/"
+    ],
+    "scope": "批次previewhash、双人核验、凭证命名空间/多项分摊、部分付款、未知状态、对账恢复。",
+    "deliverables": [
+      "付款批次",
+      "部分付款明细",
+      "对账关闭路径",
+      "金融安全矩阵"
+    ],
+    "required_evidence": [
+      "换角色仍不能自核验",
+      "凭证累计不超总额",
+      "部分付款不显示全额",
+      "未知不自动再付"
+    ],
+    "screen_ids": [
+      "P25"
+    ],
+    "decision_ids": [
+      "ADR-019",
+      "ADR-020"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.FINANCE.ADD_EVIDENCE",
+      "ACT.FINANCE.CONFIRM_EVIDENCE",
+      "ACT.FINANCE.DISPUTE",
+      "ACT.FINANCE.CANCEL_BATCH",
+      "ACT.FINANCE.APPROVE_ADJUSTMENT",
+      "ACT.FINANCE.VERIFY_PAYEE",
+      "ACT.FINANCE.RECONCILE"
+    ],
+    "acceptance_ids": [
+      "AT.FINANCE.ADD_EVIDENCE.OK",
+      "AT.FINANCE.ADD_EVIDENCE.GUARD",
+      "AT.FINANCE.ADD_EVIDENCE.RECOVERY",
+      "AT.FINANCE.CONFIRM_EVIDENCE.OK",
+      "AT.FINANCE.CONFIRM_EVIDENCE.GUARD",
+      "AT.FINANCE.CONFIRM_EVIDENCE.RECOVERY",
+      "AT.FINANCE.DISPUTE.OK",
+      "AT.FINANCE.DISPUTE.GUARD",
+      "AT.FINANCE.DISPUTE.RECOVERY",
+      "AT.FINANCE.CANCEL_BATCH.OK",
+      "AT.FINANCE.CANCEL_BATCH.GUARD",
+      "AT.FINANCE.CANCEL_BATCH.RECOVERY",
+      "AT.FINANCE.APPROVE_ADJUSTMENT.OK",
+      "AT.FINANCE.APPROVE_ADJUSTMENT.GUARD",
+      "AT.FINANCE.APPROVE_ADJUSTMENT.RECOVERY",
+      "AT.FINANCE.VERIFY_PAYEE.OK",
+      "AT.FINANCE.VERIFY_PAYEE.GUARD",
+      "AT.FINANCE.VERIFY_PAYEE.RECOVERY",
+      "AT.FINANCE.RECONCILE.OK",
+      "AT.FINANCE.RECONCILE.GUARD",
+      "AT.FINANCE.RECONCILE.RECOVERY",
+      "XC-020",
+      "XC-021",
+      "XC-022",
+      "XC-023",
+      "XC-024",
+      "XC-025",
+      "XC-026",
+      "XC-069"
+    ]
+  },
+  {
+    "id": "WP-16",
+    "title": "数据集、谱系、冻结与导出",
+    "gate": "G6",
+    "depends_on": [
+      "WP-07",
+      "WP-13",
+      "WP-14"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/datasets/",
+      "apps/web/src/features/datasets/"
+    ],
+    "scope": "按来源组隔离、Gold排除、版本manifest、四模板导出、撤销影响与下载授权。",
+    "deliverables": [
+      "冻结数据集",
+      "训练/评测导出",
+      "导出manifest",
+      "污染报告"
+    ],
+    "required_evidence": [
+      "跨split强阻塞",
+      "两次同快照hash相同",
+      "TIE/NEITHER不乱入二元偏好"
+    ],
+    "screen_ids": [
+      "P26"
+    ],
+    "decision_ids": [
+      "ADR-024"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.DATASET.PRECHECK",
+      "ACT.DATASET.FREEZE",
+      "ACT.DATASET.EXPORT",
+      "ACT.DATASET.REVOKE"
+    ],
+    "acceptance_ids": [
+      "AT.DATASET.PRECHECK.OK",
+      "AT.DATASET.PRECHECK.GUARD",
+      "AT.DATASET.PRECHECK.RECOVERY",
+      "AT.DATASET.FREEZE.OK",
+      "AT.DATASET.FREEZE.GUARD",
+      "AT.DATASET.FREEZE.RECOVERY",
+      "AT.DATASET.EXPORT.OK",
+      "AT.DATASET.EXPORT.GUARD",
+      "AT.DATASET.EXPORT.RECOVERY",
+      "AT.DATASET.REVOKE.OK",
+      "AT.DATASET.REVOKE.GUARD",
+      "AT.DATASET.REVOKE.RECOVERY",
+      "XC-033",
+      "XC-038",
+      "XC-039",
+      "XC-040"
+    ]
+  },
+  {
+    "id": "WP-17",
+    "title": "预测导入、评测与行动分析",
+    "gate": "G6",
+    "depends_on": [
+      "WP-16"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/domain/evaluation/",
+      "services/api/expertflow/domain/analytics/",
+      "apps/web/src/features/insights/"
+    ],
+    "scope": "预测源标记、固定评价器、缺失分母、逐样本对比、指标下钻和规则改进闭环。",
+    "deliverables": [
+      "评测页",
+      "质量/成本指标词典",
+      "对比报告",
+      "下钻样本"
+    ],
+    "required_evidence": [
+      "合成不标online",
+      "漏答不移出分母",
+      "旧规则与模型版本可复验"
+    ],
+    "screen_ids": [
+      "P27",
+      "P28"
+    ],
+    "decision_ids": [
+      "ADR-015",
+      "ADR-025"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.EVAL.IMPORT_PREDICTIONS",
+      "ACT.EVAL.RUN",
+      "ACT.EVAL.COMPARE",
+      "ACT.EVAL.TO_FEEDBACK",
+      "ACT.ANALYTICS.DRILLDOWN",
+      "ACT.ANALYTICS.COMPARE_COHORT",
+      "ACT.ANALYTICS.EXPORT",
+      "ACT.EVAL.GENERATE_PREDICTIONS"
+    ],
+    "acceptance_ids": [
+      "AT.EVAL.IMPORT_PREDICTIONS.OK",
+      "AT.EVAL.IMPORT_PREDICTIONS.GUARD",
+      "AT.EVAL.IMPORT_PREDICTIONS.RECOVERY",
+      "AT.EVAL.RUN.OK",
+      "AT.EVAL.RUN.GUARD",
+      "AT.EVAL.RUN.RECOVERY",
+      "AT.EVAL.COMPARE.OK",
+      "AT.EVAL.COMPARE.GUARD",
+      "AT.EVAL.COMPARE.RECOVERY",
+      "AT.EVAL.TO_FEEDBACK.OK",
+      "AT.EVAL.TO_FEEDBACK.GUARD",
+      "AT.EVAL.TO_FEEDBACK.RECOVERY",
+      "AT.ANALYTICS.DRILLDOWN.OK",
+      "AT.ANALYTICS.DRILLDOWN.GUARD",
+      "AT.ANALYTICS.DRILLDOWN.RECOVERY",
+      "AT.ANALYTICS.COMPARE_COHORT.OK",
+      "AT.ANALYTICS.COMPARE_COHORT.GUARD",
+      "AT.ANALYTICS.COMPARE_COHORT.RECOVERY",
+      "AT.ANALYTICS.EXPORT.OK",
+      "AT.ANALYTICS.EXPORT.GUARD",
+      "AT.ANALYTICS.EXPORT.RECOVERY",
+      "AT.EVAL.GENERATE_PREDICTIONS.OK",
+      "AT.EVAL.GENERATE_PREDICTIONS.GUARD",
+      "AT.EVAL.GENERATE_PREDICTIONS.RECOVERY",
+      "XC-041",
+      "XC-042"
+    ]
+  },
+  {
+    "id": "WP-18",
+    "title": "反馈、通知、帮助与个人体验",
+    "gate": "G6",
+    "depends_on": [
+      "WP-03",
+      "WP-11",
+      "WP-13",
+      "WP-15"
+    ],
+    "owned_paths": [
+      "apps/web/src/features/feedback/",
+      "apps/web/src/features/help/",
+      "services/api/expertflow/domain/notifications/"
+    ],
+    "scope": "上下文反馈分流、耐久通知、可选演练、账号设置、统一文案和敏感内容最小化。",
+    "deliverables": [
+      "反馈工单",
+      "通知中心",
+      "按角色帮助",
+      "状态文案表"
+    ],
+    "required_evidence": [
+      "已读不改变任务完成",
+      "反馈不自动附整份敏感材料",
+      "核心流程无强制导览"
+    ],
+    "screen_ids": [
+      "P29",
+      "P34"
+    ],
+    "decision_ids": [
+      "ADR-032"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.FEEDBACK.CREATE",
+      "ACT.FEEDBACK.RESPOND",
+      "ACT.FEEDBACK.REOPEN",
+      "ACT.HELP.SEARCH",
+      "ACT.HELP.TOUR"
+    ],
+    "acceptance_ids": [
+      "AT.FEEDBACK.CREATE.OK",
+      "AT.FEEDBACK.CREATE.GUARD",
+      "AT.FEEDBACK.CREATE.RECOVERY",
+      "AT.FEEDBACK.RESPOND.OK",
+      "AT.FEEDBACK.RESPOND.GUARD",
+      "AT.FEEDBACK.RESPOND.RECOVERY",
+      "AT.FEEDBACK.REOPEN.OK",
+      "AT.FEEDBACK.REOPEN.GUARD",
+      "AT.FEEDBACK.REOPEN.RECOVERY",
+      "AT.HELP.SEARCH.OK",
+      "AT.HELP.SEARCH.GUARD",
+      "AT.HELP.SEARCH.RECOVERY",
+      "AT.HELP.TOUR.OK",
+      "AT.HELP.TOUR.GUARD",
+      "AT.HELP.TOUR.RECOVERY"
+    ]
+  },
+  {
+    "id": "WP-19",
+    "title": "三个上游适配器真实验证",
+    "gate": "G7",
+    "depends_on": [
+      "WP-05",
+      "WP-13",
+      "WP-16",
+      "WP-17"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/infrastructure/adapters/",
+      "tests/integration/upstream/"
+    ],
+    "scope": "LabelLLM无损互通、Crowd-Kit真库、Langfuse真实写回读；锁版本、权限和失败。",
+    "deliverables": [
+      "adapter manifest",
+      "许可证记录",
+      "契约与真实证据分层",
+      "未通过项"
+    ],
+    "required_evidence": [
+      "上游导出导回字段对照",
+      "真实库运行",
+      "真实score回读；无环境标blocked而非pass"
+    ],
+    "screen_ids": [
+      "P30"
+    ],
+    "decision_ids": [
+      "ADR-001",
+      "ADR-013",
+      "ADR-031"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.INTEGRATION.CONFIGURE",
+      "ACT.INTEGRATION.VERIFY",
+      "ACT.INTEGRATION.ENABLE",
+      "ACT.INTEGRATION.DISABLE",
+      "ACT.INTEGRATION.RETRY",
+      "ACT.INTEGRATION.REVOKE"
+    ],
+    "acceptance_ids": [
+      "AT.INTEGRATION.CONFIGURE.OK",
+      "AT.INTEGRATION.CONFIGURE.GUARD",
+      "AT.INTEGRATION.CONFIGURE.RECOVERY",
+      "AT.INTEGRATION.VERIFY.OK",
+      "AT.INTEGRATION.VERIFY.GUARD",
+      "AT.INTEGRATION.VERIFY.RECOVERY",
+      "AT.INTEGRATION.ENABLE.OK",
+      "AT.INTEGRATION.ENABLE.GUARD",
+      "AT.INTEGRATION.ENABLE.RECOVERY",
+      "AT.INTEGRATION.DISABLE.OK",
+      "AT.INTEGRATION.DISABLE.GUARD",
+      "AT.INTEGRATION.DISABLE.RECOVERY",
+      "AT.INTEGRATION.RETRY.OK",
+      "AT.INTEGRATION.RETRY.GUARD",
+      "AT.INTEGRATION.RETRY.RECOVERY",
+      "AT.INTEGRATION.REVOKE.OK",
+      "AT.INTEGRATION.REVOKE.GUARD",
+      "AT.INTEGRATION.REVOKE.RECOVERY",
+      "XC-044",
+      "XC-045",
+      "XC-046",
+      "XC-047",
+      "XC-048"
+    ]
+  },
+  {
+    "id": "WP-20",
+    "title": "可选模型/邮件与外发治理",
+    "gate": "G7",
+    "depends_on": [
+      "WP-05",
+      "WP-08",
+      "WP-17",
+      "WP-19"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/infrastructure/providers/"
+    ],
+    "scope": "真实邮件邀请/恢复、受控模型生成和人工辅助、外发字段/成本/曝光/SSRF控制。",
+    "deliverables": [
+      "provider设置",
+      "合成连接测试",
+      "真实调用记录",
+      "预算与撤权"
+    ],
+    "required_evidence": [
+      "无密钥可完成核心",
+      "独立eval禁辅助",
+      "撤权后outbox停止",
+      "真实邮件可消费一次链接"
+    ],
+    "screen_ids": [
+      "P30"
+    ],
+    "decision_ids": [
+      "ADR-015",
+      "ADR-031",
+      "ADR-033"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": [
+      "XC-043"
+    ]
+  },
+  {
+    "id": "WP-21",
+    "title": "安全审计、备份和运营工具",
+    "gate": "G7",
+    "depends_on": [
+      "WP-03",
+      "WP-04",
+      "WP-05",
+      "WP-15"
+    ],
+    "owned_paths": [
+      "services/api/expertflow/infrastructure/security/",
+      "scripts/ops/",
+      "apps/web/src/features/operations/"
+    ],
+    "scope": "安全反例、上传防护、备份/恢复演练、健康诊断、审计锚边界、留存与删除请求。",
+    "deliverables": [
+      "安全报告",
+      "doctor",
+      "备份restore",
+      "故障手册",
+      "审计查询"
+    ],
+    "required_evidence": [
+      "真实空机恢复核对账目/文件hash",
+      "失败注入",
+      "未授权count/文件/导出均拒绝"
+    ],
+    "screen_ids": [
+      "P31",
+      "P32"
+    ],
+    "decision_ids": [
+      "ADR-021",
+      "ADR-023",
+      "ADR-033"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [
+      "ACT.AUDIT.SEARCH",
+      "ACT.AUDIT.VERIFY",
+      "ACT.AUDIT.EXPORT",
+      "ACT.TEAM.INVITE",
+      "ACT.TEAM.ROLE_CHANGE",
+      "ACT.SETTINGS.POLICY_SAVE",
+      "ACT.OPS.HEALTH",
+      "ACT.OPS.BACKUP",
+      "ACT.OPS.RESTORE_VALIDATE",
+      "ACT.OPS.RESTORE_COMMIT"
+    ],
+    "acceptance_ids": [
+      "AT.AUDIT.SEARCH.OK",
+      "AT.AUDIT.SEARCH.GUARD",
+      "AT.AUDIT.SEARCH.RECOVERY",
+      "AT.AUDIT.VERIFY.OK",
+      "AT.AUDIT.VERIFY.GUARD",
+      "AT.AUDIT.VERIFY.RECOVERY",
+      "AT.AUDIT.EXPORT.OK",
+      "AT.AUDIT.EXPORT.GUARD",
+      "AT.AUDIT.EXPORT.RECOVERY",
+      "AT.TEAM.INVITE.OK",
+      "AT.TEAM.INVITE.GUARD",
+      "AT.TEAM.INVITE.RECOVERY",
+      "AT.TEAM.ROLE_CHANGE.OK",
+      "AT.TEAM.ROLE_CHANGE.GUARD",
+      "AT.TEAM.ROLE_CHANGE.RECOVERY",
+      "AT.SETTINGS.POLICY_SAVE.OK",
+      "AT.SETTINGS.POLICY_SAVE.GUARD",
+      "AT.SETTINGS.POLICY_SAVE.RECOVERY",
+      "AT.OPS.HEALTH.OK",
+      "AT.OPS.HEALTH.GUARD",
+      "AT.OPS.HEALTH.RECOVERY",
+      "AT.OPS.BACKUP.OK",
+      "AT.OPS.BACKUP.GUARD",
+      "AT.OPS.BACKUP.RECOVERY",
+      "AT.OPS.RESTORE_VALIDATE.OK",
+      "AT.OPS.RESTORE_VALIDATE.GUARD",
+      "AT.OPS.RESTORE_VALIDATE.RECOVERY",
+      "AT.OPS.RESTORE_COMMIT.OK",
+      "AT.OPS.RESTORE_COMMIT.GUARD",
+      "AT.OPS.RESTORE_COMMIT.RECOVERY",
+      "XC-054",
+      "XC-065",
+      "XC-068"
+    ]
+  },
+  {
+    "id": "WP-22",
+    "title": "原版数据迁移与回退",
+    "gate": "G7",
+    "depends_on": [
+      "WP-04",
+      "WP-15",
+      "WP-16",
+      "WP-21"
+    ],
+    "owned_paths": [
+      "scripts/migrate_v1.py",
+      "tests/migrations/"
+    ],
+    "scope": "只读审计旧库，新库迁移，原ID/金额/文件/审计对账，旧凭据兼容，停写切换。",
+    "deliverables": [
+      "dry-run报告",
+      "migration manifest",
+      "版本守卫",
+      "有新写入后的回退说明"
+    ],
+    "required_evidence": [
+      "旧样例库与构造边界库均迁移成功",
+      "重跑幂等",
+      "旧代码拒写新schema"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-029"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": [
+      "XC-055",
+      "XC-056"
+    ]
+  },
+  {
+    "id": "WP-23",
+    "title": "原生浏览器全链路与可访问性",
+    "gate": "G8",
+    "depends_on": [
+      "WP-11",
+      "WP-13",
+      "WP-15",
+      "WP-17",
+      "WP-18",
+      "WP-21"
+    ],
+    "owned_paths": [
+      "tests/e2e/",
+      "tests/a11y/",
+      "artifacts/verification/browser/"
+    ],
+    "scope": "真实HTTP无桥接，所有角色/四模板/失败链路；桌面/移动/缩放/读屏/键盘。",
+    "deliverables": [
+      "Playwright套件",
+      "原生网络证据",
+      "视觉review",
+      "严重缺陷修复"
+    ],
+    "required_evidence": [
+      "多context独立cookie",
+      "37页happy截图+关键状态",
+      "完整keyboard路径",
+      "无严重console error"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-026",
+      "ADR-030"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": [
+      "XC-018",
+      "XC-057",
+      "XC-058",
+      "XC-059",
+      "XC-066"
+    ]
+  },
+  {
+    "id": "WP-24",
+    "title": "容量、可靠性与故障压测",
+    "gate": "G8",
+    "depends_on": [
+      "WP-10",
+      "WP-15",
+      "WP-17",
+      "WP-21"
+    ],
+    "owned_paths": [
+      "tests/load/",
+      "tests/faults/",
+      "artifacts/verification/performance/"
+    ],
+    "scope": "规定数据规模、并发、写入与队列负载；断电/重启/磁盘满/外部超时恢复。",
+    "deliverables": [
+      "负载脚本",
+      "原始分布",
+      "容量报告",
+      "索引与锁分析"
+    ],
+    "required_evidence": [
+      "p95及失败率原件",
+      "竞争反例",
+      "预算/账本守恒",
+      "恢复不重复外发"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-018",
+      "ADR-021",
+      "ADR-022"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": [
+      "XC-061"
+    ]
+  },
+  {
+    "id": "WP-25",
+    "title": "可用性与视觉对比验证",
+    "gate": "G8",
+    "depends_on": [
+      "WP-23"
+    ],
+    "owned_paths": [
+      "research/usability/",
+      "artifacts/verification/benchmark/"
+    ],
+    "scope": "招募真实角色测试，随机交叉可比任务，审美盲评；没账号记未测。",
+    "deliverables": [
+      "任务脚本",
+      "原始匿名记录",
+      "问题分级",
+      "迭代前后对比"
+    ],
+    "required_evidence": [
+      "成功率优先",
+      "时间与操作数",
+      "视觉评分原始表",
+      "重大反例处理"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-006",
+      "ADR-030"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": [
+      "XC-064"
+    ]
+  },
+  {
+    "id": "WP-26",
+    "title": "多平台打包、团队部署与升级",
+    "gate": "G8",
+    "depends_on": [
+      "WP-19",
+      "WP-20",
+      "WP-21",
+      "WP-22",
+      "WP-23",
+      "WP-24"
+    ],
+    "owned_paths": [
+      "scripts/release/",
+      "infra/",
+      "dist/"
+    ],
+    "scope": "预构建前端+本地启动器，原生CI打包，team Compose与HTTPS/PG/worker，升级/卸载数据保留。",
+    "deliverables": [
+      "Mac/Win/Linux分平台产物",
+      "team部署包",
+      "哈希/SBOM",
+      "START_HERE"
+    ],
+    "required_evidence": [
+      "每个平台实机启动/持久化/升级",
+      "无Node运行依赖",
+      "无签名如实标注"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-021",
+      "ADR-028",
+      "ADR-029"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": [
+      "XC-062"
+    ]
+  },
+  {
+    "id": "WP-27",
+    "title": "文档、动作与证据收口",
+    "gate": "G8",
+    "depends_on": [
+      "WP-18",
+      "WP-19",
+      "WP-20",
+      "WP-21",
+      "WP-22",
+      "WP-23",
+      "WP-24"
+    ],
+    "owned_paths": [
+      "docs/",
+      "specs/",
+      "artifacts/verification/"
+    ],
+    "scope": "代码中的每个动作ID与规格一致；PR更新ADR；实际API/schema/截图回填；能力矩阵含未通过项。",
+    "deliverables": [
+      "决策库",
+      "生成文档站",
+      "动作覆盖报告",
+      "最终验收矩阵"
+    ],
+    "required_evidence": [
+      "无孤立按钮/命令/用例",
+      "证据文件存在且匹配版本",
+      "文档搜索/链接/移动阅读正常"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-027",
+      "ADR-031"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": [
+      "XC-070"
+    ]
+  },
+  {
+    "id": "WP-28",
+    "title": "干净环境最终发布验收",
+    "gate": "G8",
+    "depends_on": [
+      "WP-25",
+      "WP-26",
+      "WP-27"
+    ],
+    "owned_paths": [
+      "artifacts/release/",
+      "CHANGELOG.md"
+    ],
+    "scope": "从最终压缩包在干净环境运行，不依赖开发目录；全部核心门槛过后才能标核心完整。",
+    "deliverables": [
+      "单一ZIP+源码+安装产物",
+      "已完成/blocked矩阵",
+      "迁移/回退说明",
+      "签名/检查和"
+    ],
+    "required_evidence": [
+      "发布包重装全链路",
+      "核心无mock/无TODO",
+      "真实用户比较未完成则不宣称超过竞品"
+    ],
+    "screen_ids": [],
+    "decision_ids": [
+      "ADR-027",
+      "ADR-030"
+    ],
+    "status": "planned_not_implemented",
+    "completion_rule": "代码、文档、权限/失败路径、自动化测试及原始证据同时通过；不得只提交静态界面或mock成功。",
+    "action_ids": [],
+    "acceptance_ids": [
+      "XC-063"
+    ]
+  }
+]

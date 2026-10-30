@@ -36,13 +36,19 @@ def main():
     try:server=Server(('0.0.0.0' if args.container else '127.0.0.1',args.port),service)
     except OSError as exc:raise SystemExit(f'端口 {args.port} 无法使用：{exc}。用 --port 8766 更换。')
     url=f'http://127.0.0.1:{args.port}'
-    print(f'\nExpertFlow 1.0.0\n地址: {url}\n模式: {args.mode}\n数据: {data.resolve()}\n',flush=True)
+    print(f'\nExpertFlow 2.0.0\n地址: {url}\n模式: {args.mode}\n数据: {data.resolve()}\n',flush=True)
     if args.mode=='demo':print(f'演示账号可在登录页直接选择。统一密码: {DEMO_PASSWORD}\n所有种子数据为合成，不会发起真实付款。',flush=True)
     else:print(f'初始账号见: {data.resolve()}/bootstrap-credentials.txt',flush=True)
     print('本地单实例应用；未通过公网生产部署验收。按 Ctrl+C 停止。\n',flush=True)
+    stop=threading.Event()
+    def pump():
+        while not stop.wait(1):
+            try:service.pump_jobs()
+            except Exception:pass
+    threading.Thread(target=pump,daemon=True).start()
     if args.open:threading.Timer(0.7,lambda:webbrowser.open(url)).start()
     try:server.serve_forever()
     except KeyboardInterrupt:print('\n已停止，数据已保存。')
-    finally:server.server_close()
+    finally:stop.set();server.server_close()
 
 if __name__=='__main__':main()

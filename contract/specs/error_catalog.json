@@ -1,0 +1,1182 @@
+[
+  {
+    "code": "ADJUDICATION_TAKEN",
+    "http_status": 409,
+    "user_message": "此任务已由其他人领取裁决",
+    "recovery_action": "返回队列或等待释放",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ADJUSTMENT_INVALID",
+    "http_status": 422,
+    "user_message": "这项账务调整不符合规则",
+    "recovery_action": "检查金额、原因与原始分录",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ALLOCATION_OVERFLOW",
+    "http_status": 409,
+    "user_message": "凭证分配金额超过可用余额",
+    "recovery_action": "调整分摊并重新预览",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "AMOUNT_CHANGED",
+    "http_status": 409,
+    "user_message": "金额在预览后发生变化",
+    "recovery_action": "重新核对最新明细",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "AMOUNT_MISMATCH",
+    "http_status": 409,
+    "user_message": "凭证与付款项金额不匹配",
+    "recovery_action": "检查差额与是否部分付款",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ANCHOR_UNAVAILABLE",
+    "http_status": 409,
+    "user_message": "当前缺少外部审计锚",
+    "recovery_action": "可检查本地链，但不能证明未被整体重写",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "APPEAL_DEADLINE",
+    "http_status": 409,
+    "user_message": "已超过本项目的常规申诉期限",
+    "recovery_action": "查看绝对截止与例外联系渠道",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "APPEAL_EXISTS",
+    "http_status": 409,
+    "user_message": "这份提交已有申诉",
+    "recovery_action": "打开现有申诉，避免重复创建",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "APPEAL_TAKEN",
+    "http_status": 409,
+    "user_message": "申诉已有独立复核人处理",
+    "recovery_action": "查看进度或返回队列",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "APPLICATION_ALREADY_APPROVED",
+    "http_status": 409,
+    "user_message": "申请已批准，不能按未决申请撤回",
+    "recovery_action": "使用账号或资格变更流程",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "APPLICATION_LOCKED",
+    "http_status": 409,
+    "user_message": "申请当前不能编辑",
+    "recovery_action": "查看审核状态或等待补充材料请求",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ASSISTANCE_FORBIDDEN",
+    "http_status": 403,
+    "user_message": "此任务不允许模型辅助",
+    "recovery_action": "继续独立完成，查看冻结规则",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ATTACHMENT_NOT_ALLOWED",
+    "http_status": 409,
+    "user_message": "该位置不允许此类附件",
+    "recovery_action": "查看允许用途和格式",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ATTEMPT_CLOSED",
+    "http_status": 409,
+    "user_message": "本次测验已结束",
+    "recovery_action": "查看结果与复测条件",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ATTEMPT_LIMIT",
+    "http_status": 409,
+    "user_message": "已达到本阶段测验次数上限",
+    "recovery_action": "查看复测政策或联系负责人",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "AUTH_FAILED",
+    "http_status": 503,
+    "user_message": "外部服务未接受当前凭据",
+    "recovery_action": "由有权限的人重新配置并验证连接",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "AUTH_INVALID",
+    "http_status": 401,
+    "user_message": "无法使用这些登录信息",
+    "recovery_action": "检查输入或使用账号恢复",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "AUTH_REVOKED",
+    "http_status": 403,
+    "user_message": "这项授权已撤销",
+    "recovery_action": "停止外发，重新取得有效授权",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "BACKUP_INVALID",
+    "http_status": 422,
+    "user_message": "备份校验未通过",
+    "recovery_action": "保留原环境并选择完整有效备份",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "BUDGET_EXCEEDED",
+    "http_status": 409,
+    "user_message": "可用预算不足以承担本次工作",
+    "recovery_action": "减少分配或申请增加预算",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "CAMPAIGN_CLOSED",
+    "http_status": 409,
+    "user_message": "此招募已停止接受申请",
+    "recovery_action": "现有申请仍可查看进度",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "CAPACITY_FULL",
+    "http_status": 409,
+    "user_message": "当前活动作业已达到上限",
+    "recovery_action": "先完成或释放现有工作",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "COMMAND_UNKNOWN",
+    "http_status": 409,
+    "user_message": "该操作不在当前版本支持范围",
+    "recovery_action": "刷新版本信息或联系管理员",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "COMMIT_IN_PROGRESS",
+    "http_status": 409,
+    "user_message": "任务正在完成不可中断的提交",
+    "recovery_action": "等待并查询最终回执，不重复操作",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "CONFIG_INVALID",
+    "http_status": 422,
+    "user_message": "配置中有需要修正的字段",
+    "recovery_action": "按字段提示修复后重新预览",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "CONFLICT_OF_INTEREST",
+    "http_status": 409,
+    "user_message": "你参与了相关工作，不能承担此独立决定",
+    "recovery_action": "交给无冲突且有资格的成员",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "CONTACT_UNVERIFIED",
+    "http_status": 409,
+    "user_message": "联系方式尚未完成验证",
+    "recovery_action": "完成验证或授权的线下认证流程",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "CONTRACT_MISMATCH",
+    "http_status": 409,
+    "user_message": "目标服务的接口与适配器不匹配",
+    "recovery_action": "停止该能力并检查实际版本",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "COOLDOWN",
+    "http_status": 409,
+    "user_message": "尚未到允许再次尝试的时间",
+    "recovery_action": "查看服务器给出的绝对时间",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "COST_LIMIT",
+    "http_status": 409,
+    "user_message": "本次调用将超过已授权成本",
+    "recovery_action": "缩小范围或经授权提高预算",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "CURRENCY_MISMATCH",
+    "http_status": 409,
+    "user_message": "金额币种不一致",
+    "recovery_action": "按同一币种重新选择与核对",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "DATASET_NOT_FROZEN",
+    "http_status": 409,
+    "user_message": "数据集尚未冻结",
+    "recovery_action": "先完成预检并冻结版本",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "DATASET_REVOKED",
+    "http_status": 409,
+    "user_message": "这个数据版本已被撤销使用",
+    "recovery_action": "查看原因并选择有效版本",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "DATA_LEAKAGE",
+    "http_status": 409,
+    "user_message": "数据用途或来源切分存在冲突",
+    "recovery_action": "定位冲突来源组并修复，不直接忽略",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "DATA_NOT_READY",
+    "http_status": 409,
+    "user_message": "当前数据尚未满足发布条件",
+    "recovery_action": "查看导入、扫描或质量阻塞",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "DEMO_DISABLED",
+    "http_status": 404,
+    "user_message": "当前环境不开放演示身份",
+    "recovery_action": "使用真实账号登录",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "DISCLOSURE_MISSING",
+    "http_status": 422,
+    "user_message": "公开说明缺少必要信息",
+    "recovery_action": "补齐工作条件、报酬口径与数据用途",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "EGRESS_NOT_AUTHORIZED",
+    "http_status": 403,
+    "user_message": "尚未授权这次数据外发",
+    "recovery_action": "查看目的、字段和目标后按权限授权",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ENDPOINT_BLOCKED",
+    "http_status": 409,
+    "user_message": "目标地址不在允许的连接范围",
+    "recovery_action": "检查地址；自托管例外需管理员明确配置",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ENGINE_UNAVAILABLE",
+    "http_status": 503,
+    "user_message": "所选聚合引擎当前不可用",
+    "recovery_action": "选择明确标记的可用引擎或完成安装验证",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ENTRY_ALREADY_BATCHED",
+    "http_status": 409,
+    "user_message": "部分应付已经加入其他有效批次",
+    "recovery_action": "刷新选择并查看原批次",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "EVALUATOR_UNAVAILABLE",
+    "http_status": 503,
+    "user_message": "所选评价器当前不可用",
+    "recovery_action": "选择已验证的评价方法，不生成替代假分数",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "EVIDENCE_MISSING",
+    "http_status": 422,
+    "user_message": "缺少完成此决定所需的证据",
+    "recovery_action": "补充具体证据后再提交",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "FIELD_FORBIDDEN",
+    "http_status": 403,
+    "user_message": "当前身份不能修改这个字段",
+    "recovery_action": "保留其他编辑，移除越权字段",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "FIELD_INVALID",
+    "http_status": 422,
+    "user_message": "有字段未通过校验",
+    "recovery_action": "定位字段并修复，原输入保留",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "FILE_NOT_READY",
+    "http_status": 409,
+    "user_message": "文件仍在上传或安全检查",
+    "recovery_action": "等待真实处理结果，失败可重新上传",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "FILE_TOO_LARGE",
+    "http_status": 413,
+    "user_message": "文件超过当前允许大小",
+    "recovery_action": "查看限制，拆分文件或申请提高配置",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "FILE_TYPE_BLOCKED",
+    "http_status": 422,
+    "user_message": "此文件类型不受支持",
+    "recovery_action": "换用允许的安全格式",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "FORMAT_UNSUPPORTED",
+    "http_status": 422,
+    "user_message": "目标格式无法表达这类数据",
+    "recovery_action": "选择无损格式或查看不兼容字段",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "IDEMPOTENCY_MISMATCH",
+    "http_status": 409,
+    "user_message": "同一操作编号对应了不同内容",
+    "recovery_action": "保留原回执，发起明确的新业务操作前重新确认",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "IDENTITY_MISMATCH",
+    "http_status": 409,
+    "user_message": "当前身份与邀请受众不匹配",
+    "recovery_action": "使用受邀身份验证后继续",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "IMMUTABLE_REFERENCE",
+    "http_status": 409,
+    "user_message": "该附件已被正式版本引用",
+    "recovery_action": "只能解除可编辑草稿引用，保留历史证据",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "INDEPENDENCE_REQUIRED",
+    "http_status": 409,
+    "user_message": "缺少独立试跑或复核证据",
+    "recovery_action": "安排未参与原工作的人完成验证",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "INSUFFICIENT_DATA",
+    "http_status": 409,
+    "user_message": "当前样本不足以支持这项估计",
+    "recovery_action": "查看样本量与重叠缺口，不展示伪精确结论",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "INVITATION_EXPIRED",
+    "http_status": 409,
+    "user_message": "邀请已过期",
+    "recovery_action": "请有权限的人重新发出邀请",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "INVITATION_INVALID",
+    "http_status": 422,
+    "user_message": "该邀请无法使用",
+    "recovery_action": "检查完整链接或申请新的邀请",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "INVITATION_USED",
+    "http_status": 409,
+    "user_message": "该邀请已被使用",
+    "recovery_action": "使用已有账号登录；异常情况联系管理员",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "KEY_UNAVAILABLE",
+    "http_status": 503,
+    "user_message": "当前无法使用所需加密密钥",
+    "recovery_action": "停止相关操作并恢复受控密钥访问",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "LAST_OWNER",
+    "http_status": 409,
+    "user_message": "不能移除最后一位组织负责人",
+    "recovery_action": "先安排另一位有效负责人",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "LEASE_EXPIRED",
+    "http_status": 409,
+    "user_message": "本次作业权限已到期",
+    "recovery_action": "已保存稿保留，重新领取需再次检查条件",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "LEASE_REPLACED",
+    "http_status": 409,
+    "user_message": "本次作业授权已被更新",
+    "recovery_action": "保留可保留内容并重新打开当前有效作业",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "MAINTENANCE_REQUIRED",
+    "http_status": 409,
+    "user_message": "这项操作需要维护与停写窗口",
+    "recovery_action": "先完成备份和维护授权",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "MAPPING_AMBIGUOUS",
+    "http_status": 422,
+    "user_message": "字段对应关系还不明确",
+    "recovery_action": "在预览中手动确认这些列",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "MATERIAL_NOT_READY",
+    "http_status": 409,
+    "user_message": "必要材料尚未完成处理",
+    "recovery_action": "查看缺失、上传或扫描状态",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "NOT_CANCELLABLE",
+    "http_status": 409,
+    "user_message": "当前阶段不能取消",
+    "recovery_action": "查看已执行范围与后续结果",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "NOT_FOUND",
+    "http_status": 404,
+    "user_message": "无法找到或访问该记录",
+    "recovery_action": "检查链接与访问范围",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "NOT_RETRYABLE",
+    "http_status": 409,
+    "user_message": "此失败不能直接重试",
+    "recovery_action": "先修复列出的前置条件或新建合法任务",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "OPEN_APPEAL",
+    "http_status": 409,
+    "user_message": "这份提交正处于申诉处理中",
+    "recovery_action": "先完成或撤回申诉，再进行冲突操作",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "OWNER_MISSING",
+    "http_status": 422,
+    "user_message": "缺少该问题的责任人",
+    "recovery_action": "指定具备相应权限的处理人",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PASSWORD_POLICY",
+    "http_status": 422,
+    "user_message": "新密码未满足安全要求",
+    "recovery_action": "按公开要求设置，不在提示中回显密码",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PAYEE_CHANGED",
+    "http_status": 409,
+    "user_message": "收款资料在预览后发生变化",
+    "recovery_action": "暂停当前操作并核对有效资料版本",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PAYEE_UNVERIFIED",
+    "http_status": 409,
+    "user_message": "收款资料尚未完成所需核验",
+    "recovery_action": "按明确方法完成验证后再建批次",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PAYLOAD_CHANGED",
+    "http_status": 409,
+    "user_message": "待投递内容与原事件不一致",
+    "recovery_action": "保留原事件，使用明确的新版本流程",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PAYMENT_ALREADY_CONFIRMED",
+    "http_status": 409,
+    "user_message": "该明细已有核验付款事实",
+    "recovery_action": "查看原凭证，不能按未付项目取消",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PAYMENT_UNKNOWN",
+    "http_status": 409,
+    "user_message": "付款事实尚未核实",
+    "recovery_action": "进入异常对账，不自动再次付款",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PILOT_REQUIRED",
+    "http_status": 409,
+    "user_message": "题库尚未完成独立试跑",
+    "recovery_action": "先试跑并处理分歧后再发布",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "POLICY_BLOCKED",
+    "http_status": 409,
+    "user_message": "当前组织政策不允许此操作",
+    "recovery_action": "查看具体政策和可修复条件",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "POLICY_INVALID",
+    "http_status": 422,
+    "user_message": "政策组合存在冲突",
+    "recovery_action": "修复冲突后重新查看影响范围",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PREDICTION_KEYS_INVALID",
+    "http_status": 422,
+    "user_message": "模型输出的样本编号无法正确对应",
+    "recovery_action": "修复重复、未知或缺失样本映射",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PREFLIGHT_STALE",
+    "http_status": 409,
+    "user_message": "预检依据已变化或过期",
+    "recovery_action": "重新预检后再确认",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PREVIEW_NOT_AVAILABLE",
+    "http_status": 409,
+    "user_message": "当前操作尚不能生成有效预览",
+    "recovery_action": "补齐目标对象或必要条件",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PREVIEW_STALE",
+    "http_status": 409,
+    "user_message": "这份操作预览已不再有效",
+    "recovery_action": "重新核对最新对象与金额",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PROJECT_PAUSED",
+    "http_status": 409,
+    "user_message": "项目已暂停新工作",
+    "recovery_action": "已有作业按冻结规则继续；等待恢复供给",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "PROVIDER_DISABLED",
+    "http_status": 503,
+    "user_message": "相关外部服务尚未启用",
+    "recovery_action": "可继续人工流程，或由管理员完成验证",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "QUALIFICATION_MISSING",
+    "http_status": 422,
+    "user_message": "尚未满足领取此任务的资格",
+    "recovery_action": "查看缺少的准入、领域或项目校准",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "QUERY_INVALID",
+    "http_status": 422,
+    "user_message": "查询条件不在支持范围",
+    "recovery_action": "调整已标记的筛选或排序",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "RATE_LIMITED",
+    "http_status": 429,
+    "user_message": "请求过于频繁",
+    "recovery_action": "按给出的重试时间再试，不重复连点",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "REASON_REQUIRED",
+    "http_status": 409,
+    "user_message": "需要说明这项决定的理由",
+    "recovery_action": "补充对应规则、证据或原因",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "REAUTH_REQUIRED",
+    "http_status": 403,
+    "user_message": "此敏感操作需要再次验证身份",
+    "recovery_action": "完成验证后回到原操作",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "RECEIPT_NOT_FOUND",
+    "http_status": 409,
+    "user_message": "尚未找到该操作的最终回执",
+    "recovery_action": "核对原操作编号，按恢复协议重发原命令",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "REFERENCE_ALREADY_EXISTS",
+    "http_status": 409,
+    "user_message": "该外部凭证已有登记",
+    "recovery_action": "打开现有凭证并核对分摊，不新建副本",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "REFERENCE_DUPLICATE",
+    "http_status": 409,
+    "user_message": "该凭证关联会造成重复记账",
+    "recovery_action": "查看已核验范围并修正关联",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "REFERENCE_LEAK_RISK",
+    "http_status": 409,
+    "user_message": "参考题存在曝光或数据用途风险",
+    "recovery_action": "隔离并复核来源和使用范围",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "RENEWAL_LIMIT",
+    "http_status": 409,
+    "user_message": "已达到约定的续期限制",
+    "recovery_action": "保存已完成内容并按政策处理剩余工作",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "REVIEW_TAKEN",
+    "http_status": 409,
+    "user_message": "这份作业已被其他审核员领取",
+    "recovery_action": "返回队列或等待释放",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "REVISION_DEADLINE",
+    "http_status": 409,
+    "user_message": "已超过本轮返工期限",
+    "recovery_action": "保留历史，查看允许的例外处理",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "REVISION_LIMIT",
+    "http_status": 409,
+    "user_message": "已达到约定的返工次数",
+    "recovery_action": "按规则进入最终决定或新工作约定",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "ROLE_GRANT_FORBIDDEN",
+    "http_status": 403,
+    "user_message": "你不能授予所选能力或范围",
+    "recovery_action": "选择你有权授予的最小范围",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "SCOPE_FORBIDDEN",
+    "http_status": 403,
+    "user_message": "当前访问范围不允许此操作",
+    "recovery_action": "使用有权限的入口；敏感对象不透露是否存在",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": "对象级scope可用404隐藏存在性；操作能力级403，不让状态码推断敏感记录。"
+  },
+  {
+    "code": "SECRET_INVALID",
+    "http_status": 422,
+    "user_message": "凭据格式或存储引用无效",
+    "recovery_action": "重新配置，界面不会回显秘密内容",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "SELF_APPEAL_REVIEW",
+    "http_status": 403,
+    "user_message": "不能复核自己作出的原决定",
+    "recovery_action": "安排独立复核人",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "SELF_CONFIRM",
+    "http_status": 403,
+    "user_message": "这项核验需要独立人员",
+    "recovery_action": "由非准备人、非登记者且非自身收款人核验",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "SELF_REVIEW",
+    "http_status": 403,
+    "user_message": "不能审核自己的作业",
+    "recovery_action": "返回独立审核队列",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "SESSION_EXPIRED",
+    "http_status": 401,
+    "user_message": "登录已过期",
+    "recovery_action": "重新登录后恢复有权的工作；未保存内容先保留",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "SHARE_FORBIDDEN",
+    "http_status": 403,
+    "user_message": "当前无权共享此视图或内容",
+    "recovery_action": "保持私人视图或申请明确授权",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "SLOT_FULL",
+    "http_status": 409,
+    "user_message": "这项任务的名额已被领取",
+    "recovery_action": "保留详情，查看其他可领任务",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "STATE_CONFLICT",
+    "http_status": 409,
+    "user_message": "记录状态已发生变化",
+    "recovery_action": "查看当前状态后选择合法下一步",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "STORAGE_FULL",
+    "http_status": 503,
+    "user_message": "当前存储空间不足，尚未保存成功",
+    "recovery_action": "保留输入并通知管理员；不要清除原始数据",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "TERMS_CHANGED",
+    "http_status": 409,
+    "user_message": "新的工作约定与旧稿不一致",
+    "recovery_action": "查看差异后决定是否重新领取",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "TOKEN_EXPIRED",
+    "http_status": 409,
+    "user_message": "验证链接已过期",
+    "recovery_action": "重新申请对应验证或恢复链接",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "TOKEN_USED",
+    "http_status": 409,
+    "user_message": "验证链接已被使用",
+    "recovery_action": "查看当前状态，不重复消费",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "UNRESOLVED_QUALITY",
+    "http_status": 409,
+    "user_message": "仍有未解决的质量问题",
+    "recovery_action": "先完成审核、裁决或隔离处理",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "UNRESOLVED_WORK",
+    "http_status": 409,
+    "user_message": "仍有需要交接的工作",
+    "recovery_action": "明确现有作业处理方案后继续",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "UNSETTLED_HANDOVER",
+    "http_status": 409,
+    "user_message": "未结事项尚未指定后续责任",
+    "recovery_action": "先完成交接，不删除债务或记录",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "VERIFICATION_EXPIRED",
+    "http_status": 409,
+    "user_message": "连接验证已过期或不适用于当前配置",
+    "recovery_action": "重新使用合成数据验证真实目标",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "VERSION_CONFLICT",
+    "http_status": 409,
+    "user_message": "此记录已有新的版本",
+    "recovery_action": "对照差异后合并，保留当前输入",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "VERSION_INCOMPATIBLE",
+    "http_status": 409,
+    "user_message": "该版本不能安全读取或写入当前数据",
+    "recovery_action": "使用兼容版本或经过验证的迁移路径",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  },
+  {
+    "code": "WORK_EXISTS",
+    "http_status": 409,
+    "user_message": "已有实际劳动，不能按未开始任务取消",
+    "recovery_action": "使用暂停、交接或受控质量流程",
+    "display": "字段错误就近；阻塞影响用常驻状态；财务异常有耐久记录；不只Toast",
+    "privacy": "资源不存在/无权的外显响应统一；不泄漏账号、secret或Gold",
+    "retry_policy": "未知资金结果禁止自动重付；其他按原命令同键恢复，先确认前置条件；429服从Retry-After",
+    "status_note": ""
+  }
+]

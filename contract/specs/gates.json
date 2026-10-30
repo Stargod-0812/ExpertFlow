@@ -1,0 +1,103 @@
+[
+  {
+    "id": "G0",
+    "name": "事实与契约可执行",
+    "work_packages": [
+      "WP-00",
+      "WP-01"
+    ],
+    "exit_condition": "旧版测试复跑；scope/动作/命令/字段/不变量校验；无实施代码冒充结果",
+    "status": "not_executed"
+  },
+  {
+    "id": "G1",
+    "name": "可信基础",
+    "work_packages": [
+      "WP-02",
+      "WP-03",
+      "WP-04",
+      "WP-05"
+    ],
+    "exit_condition": "真实身份+事务+队列+组件；最小多角色垂直链可写真实库",
+    "status": "not_executed"
+  },
+  {
+    "id": "G2",
+    "name": "可建立真实工作",
+    "work_packages": [
+      "WP-06",
+      "WP-07",
+      "WP-08",
+      "WP-09"
+    ],
+    "exit_condition": "运营可招募/审核/配置/导入/维护题库；无手填内部ID",
+    "status": "not_executed"
+  },
+  {
+    "id": "G3",
+    "name": "专家可持续作业",
+    "work_packages": [
+      "WP-10",
+      "WP-11"
+    ],
+    "exit_condition": "四模板领取/保存/提交；断网/过期恢复与并发不变量",
+    "status": "not_executed"
+  },
+  {
+    "id": "G4",
+    "name": "质量有责任闭环",
+    "work_packages": [
+      "WP-12",
+      "WP-13"
+    ],
+    "exit_condition": "独立审核/返工/仲裁/申诉；劳动和结论分开",
+    "status": "not_executed"
+  },
+  {
+    "id": "G5",
+    "name": "账务能对账",
+    "work_packages": [
+      "WP-14",
+      "WP-15"
+    ],
+    "exit_condition": "准确应付、部分付款与异常对账；无模拟转账承诺",
+    "status": "not_executed"
+  },
+  {
+    "id": "G6",
+    "name": "数据可交付可复验",
+    "work_packages": [
+      "WP-16",
+      "WP-17",
+      "WP-18"
+    ],
+    "exit_condition": "冻结谱系、评测分母、反馈与帮助齐备",
+    "status": "not_executed"
+  },
+  {
+    "id": "G7",
+    "name": "真实运行与接入",
+    "work_packages": [
+      "WP-19",
+      "WP-20",
+      "WP-21",
+      "WP-22"
+    ],
+    "exit_condition": "上游、provider逐项真实验证或明确blocked；核心运行/安全/迁移全部通过",
+    "status": "not_executed"
+  },
+  {
+    "id": "G8",
+    "name": "发行与体验验收",
+    "work_packages": [
+      "WP-23",
+      "WP-24",
+      "WP-25",
+      "WP-26",
+      "WP-27",
+      "WP-28"
+    ],
+    "exit_condition": "干净包启动/实机浏览器/性能/可访问；优越声明必须有真实比较证据",
+    "status": "not_executed"
+  }
+]

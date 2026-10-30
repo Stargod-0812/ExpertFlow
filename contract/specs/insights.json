@@ -1,0 +1,186 @@
+[
+  {
+    "id": "INS-01",
+    "claim": "最有效的首页直接恢复工作上下文。",
+    "rationale_and_counterexample": "专家打开平台通常已有任务；首页应先展示“继续第 8 题，草稿已保存”，再给可领任务。运营优先看到交付阻塞。反例：组织负责人只看经营情况，其默认视图可配置为分析，但不能改变所有角色的首页。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-002",
+      "ADR-032"
+    ]
+  },
+  {
+    "id": "INS-02",
+    "claim": "相同数据应服务不同责任，而非迫使所有人共享同一页面。",
+    "rationale_and_counterexample": "专家需要题目和标准；审核员需要证据与版本；财务需要应付来源和付款事实。底层对象统一，读模型分离。反例：多职能运营需要上下文跳转，提供保留筛选的深链接而非新造多个重复实体。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-001",
+      "ADR-003",
+      "ADR-033"
+    ]
+  },
+  {
+    "id": "INS-03",
+    "claim": "专业分歧可能是任务标准有问题。",
+    "rationale_and_counterexample": "任务质量、专家劳动质量和模型答案质量分开记录。不能把少数意见等同无效劳动；观察某规则版本的复审、分歧和改判分布，必要时暂停新任务。反例：明确标准答案题出现无依据错误，应触发复核而非为错误制造“多元观点”。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-012",
+      "ADR-017",
+      "ADR-034"
+    ]
+  },
+  {
+    "id": "INS-04",
+    "claim": "信息越复杂，越应减少需要人记忆的中间步骤。",
+    "rationale_and_counterexample": "字段映射可视化、审核原文与理由同屏、返工定位到证据片段、报酬能追到验收。反例：把所有信息铺满同一屏会增加搜索成本，细节使用可恢复的侧栏和按需展开。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-005",
+      "ADR-006",
+      "ADR-016",
+      "ADR-023",
+      "ADR-026",
+      "ADR-032"
+    ]
+  },
+  {
+    "id": "INS-05",
+    "claim": "可靠反馈比动画更能降低操作不安。",
+    "rationale_and_counterexample": "“已保存至服务器 · 14:32”必须对应实际回执；不能把按钮变绿当保存完成。反例：每个按键都等待网络会破坏输入连续性；采用本地编辑与异步确认的分层状态。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-006",
+      "ADR-008",
+      "ADR-018",
+      "ADR-026",
+      "ADR-031"
+    ]
+  },
+  {
+    "id": "INS-06",
+    "claim": "可恢复的失败应与正常路径同等设计。",
+    "rationale_and_counterexample": "未完成上传、过期租约、无效映射、重复请求和会话失效都保留用户劳动。反例：已经撤销权限的用户不能以保留劳动为由继续读取任务；只保留允许保留的自有草稿与操作回执。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-005",
+      "ADR-008",
+      "ADR-009",
+      "ADR-018",
+      "ADR-022",
+      "ADR-023",
+      "ADR-029",
+      "ADR-033"
+    ]
+  },
+  {
+    "id": "INS-07",
+    "claim": "多数表决只是证据压缩。",
+    "rationale_and_counterexample": "使用聚合算法减少逐条排查，不让它自动决定工资或事实真值。反例：已校准且误差可接受的低风险任务，可按版本化政策自动接受；必须另行通过随机审计和非劣验证，首版不默认启用。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-012",
+      "ADR-013"
+    ]
+  },
+  {
+    "id": "INS-08",
+    "claim": "冷启动专家需要证据机会。",
+    "rationale_and_counterexample": "资格通过后先给限量、明确质量要求的任务；排序把“样本少”与“表现差”分开。反例：高风险项目不能为了供给公平放松硬资格；冷启动试作必须属于其可授权范围。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-013",
+      "ADR-014"
+    ]
+  },
+  {
+    "id": "INS-09",
+    "claim": "质量标准既约束专家，也约束审核员。",
+    "rationale_and_counterexample": "返工必须指出哪条规则、哪个片段、怎么修；审核分歧与改判也进入质量治理。反例：不能将“审核员一致”当正确，仍需独立金标或裁决证据。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-010",
+      "ADR-011",
+      "ADR-017",
+      "ADR-034"
+    ]
+  },
+  {
+    "id": "INS-10",
+    "claim": "付款状态要比任务状态更保守。",
+    "rationale_and_counterexample": "验收、应付、批次、凭证核验和真实资金状态各有事实。反例：页面不应把内部账务字段原样丢给专家，用“已验收，预计于某日处理”并提供详情。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-019",
+      "ADR-020"
+    ]
+  },
+  {
+    "id": "INS-11",
+    "claim": "模型辅助会改变测量对象。",
+    "rationale_and_counterexample": "在独立评测中先展示模型建议会污染人的判断；在 SFT 编辑中可有显式来源的草稿辅助。反例：目标本来就是评估人机协作时可以开启，但必须标记 assistance_policy、曝光和版本，不能与独立人工集混用。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-015"
+    ]
+  },
+  {
+    "id": "INS-12",
+    "claim": "同一套代码不意味着同一可靠性承诺。",
+    "rationale_and_counterexample": "SQLite 本地体验和 PostgreSQL 团队运行共享领域测试，但并发、锁与运维分别验收。反例：本地用户不应承担团队部署的完整依赖；产物隐藏基础设施差异。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-021",
+      "ADR-022",
+      "ADR-028",
+      "ADR-031"
+    ]
+  },
+  {
+    "id": "INS-13",
+    "claim": "“可撤销”应说清撤销的对象。",
+    "rationale_and_counterexample": "撤销筛选、撤销草稿变更和账目冲正是不同动作。财务更正新增记录，不能删除已经发生的事件。反例：对未发布草稿可以真正删除，避免积累无意义版本。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-003",
+      "ADR-010",
+      "ADR-020",
+      "ADR-029"
+    ]
+  },
+  {
+    "id": "INS-14",
+    "claim": "有用的分析必须能进入行动。",
+    "rationale_and_counterexample": "分歧升高可以定位规则版本并派人查样本；逾期集中可以调整分配。每个图表定义下一步和样本口径。反例：探索性分析允许暂时无动作，但放在分析页，不占工作台首屏。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-002",
+      "ADR-025"
+    ]
+  },
+  {
+    "id": "INS-15",
+    "claim": "简单产品需要强内部约束。",
+    "rationale_and_counterexample": "对外只展示三步发布，内部仍要完成权限、快照、预算、扫描和回执。反例：强行隐藏所有控制会让高级运营失去能力，所以设置清晰的“高级选项”，保留可复用模板。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-001",
+      "ADR-004",
+      "ADR-007",
+      "ADR-027",
+      "ADR-028"
+    ]
+  },
+  {
+    "id": "INS-16",
+    "claim": "质量回流要能证明改动改善了哪一段。",
+    "rationale_and_counterexample": "规则版本、专家训练、匹配策略和模型版本分开实验。导出数据并不证明模型变好了。反例：早期数据不足时先展示流程跑通和错误分布，不强做统计显著结论。",
+    "status": "design_hypothesis_unvalidated",
+    "decision_ids": [
+      "ADR-024",
+      "ADR-025",
+      "ADR-030"
+    ]
+  }
+]

@@ -1,0 +1,608 @@
+[
+  {
+    "entity": "Application",
+    "states": [
+      "draft",
+      "needs_info",
+      "submitted",
+      "approved",
+      "rejected",
+      "withdrawn"
+    ],
+    "transitions": [
+      {
+        "from": "draft",
+        "to": "submitted",
+        "command_or_event": "CMD.APPLICATION_SUBMIT",
+        "guard": "验证联系方式+材料已就绪+明确声明",
+        "effects": "冻结申请版本"
+      },
+      {
+        "from": "needs_info",
+        "to": "submitted",
+        "command_or_event": "CMD.APPLICATION_SUBMIT",
+        "guard": "按要求补齐且版本匹配",
+        "effects": "新版本提交，旧版保留"
+      },
+      {
+        "from": "submitted",
+        "to": "needs_info",
+        "command_or_event": "CMD.APPLICATION_REQUEST_INFO",
+        "guard": "独立受权审核",
+        "effects": "明确缺失项和通知"
+      },
+      {
+        "from": "submitted",
+        "to": "approved",
+        "command_or_event": "CMD.APPLICATION_DECIDE",
+        "guard": "decision=approve，准入证据有效",
+        "effects": "批准成员准入，不自动全领域作业"
+      },
+      {
+        "from": "submitted",
+        "to": "rejected",
+        "command_or_event": "CMD.APPLICATION_DECIDE",
+        "guard": "decision=reject，具体理由",
+        "effects": "通知申诉/重新申请政策"
+      },
+      {
+        "from": "draft|needs_info|submitted",
+        "to": "withdrawn",
+        "command_or_event": "CMD.APPLICATION_WITHDRAW",
+        "guard": "本人且未批准",
+        "effects": "终止待审，保留必要记录"
+      }
+    ],
+    "notes": "重新申请创建关联申请，不覆盖旧决定。"
+  },
+  {
+    "entity": "QualificationAttempt",
+    "states": [
+      "available",
+      "in_progress",
+      "submitted",
+      "passed",
+      "failed",
+      "expired"
+    ],
+    "transitions": [
+      {
+        "from": "available",
+        "to": "in_progress",
+        "command_or_event": "CMD.EXAM_START",
+        "guard": "题库已发布+次数/冷却满足",
+        "effects": "固化题目/截止/评分政策"
+      },
+      {
+        "from": "in_progress",
+        "to": "submitted",
+        "command_or_event": "CMD.EXAM_SUBMIT",
+        "guard": "正确attempt及版本、未过期",
+        "effects": "冻结答案，排评分"
+      },
+      {
+        "from": "submitted",
+        "to": "passed",
+        "command_or_event": "qualification.scored",
+        "guard": "达到冻结规则",
+        "effects": "追加资格证据"
+      },
+      {
+        "from": "submitted",
+        "to": "failed",
+        "command_or_event": "qualification.scored",
+        "guard": "未达冻结规则",
+        "effects": "公布状态与复测条件，不泄漏正式答案"
+      },
+      {
+        "from": "in_progress",
+        "to": "expired",
+        "command_or_event": "qualification.clock_expired",
+        "guard": "server_now>=deadline",
+        "effects": "保留已答草稿"
+      },
+      {
+        "from": "failed|expired",
+        "to": "available",
+        "command_or_event": "CMD.EXAM_RETAKE",
+        "guard": "冷却/次数政策允许",
+        "effects": "创建新的attempt关联，原attempt不改"
+      }
+    ],
+    "notes": "上行最后一条是新attempt的投影变化，不修改原attempt终态；错误参考题通过重评事件更正证据。"
+  },
+  {
+    "entity": "ReferenceLibraryVersion",
+    "states": [
+      "draft",
+      "piloting",
+      "ready",
+      "published",
+      "retired"
+    ],
+    "transitions": [
+      {
+        "from": "draft",
+        "to": "piloting",
+        "command_or_event": "CMD.REFERENCE_PILOT",
+        "guard": "题目/标准完整，独立试跑者",
+        "effects": "冻结试跑输入，创建有偿试跑"
+      },
+      {
+        "from": "piloting",
+        "to": "ready",
+        "command_or_event": "reference.pilot_completed",
+        "guard": "达标且争议已解决",
+        "effects": "保存试跑证据"
+      },
+      {
+        "from": "piloting",
+        "to": "draft",
+        "command_or_event": "reference.pilot_rejected",
+        "guard": "有未解决缺陷",
+        "effects": "产生新编辑草稿"
+      },
+      {
+        "from": "ready",
+        "to": "published",
+        "command_or_event": "CMD.REFERENCE_PUBLISH",
+        "guard": "版本hash匹配，独立证据齐",
+        "effects": "新分配可用，答案仍受限"
+      },
+      {
+        "from": "published",
+        "to": "retired",
+        "command_or_event": "CMD.REFERENCE_RETIRE",
+        "guard": "影响预检+原因",
+        "effects": "停止新分配，历史attempt保留"
+      }
+    ],
+    "notes": "已发布内容不改；修订新建version。重评只追加结果事件。"
+  },
+  {
+    "entity": "Project",
+    "states": [
+      "draft",
+      "active",
+      "paused",
+      "archived"
+    ],
+    "transitions": [
+      {
+        "from": "draft",
+        "to": "active",
+        "command_or_event": "CMD.PROJECT_PUBLISH",
+        "guard": "模板/数据/规则/预算/合格供给与发布清单通过",
+        "effects": "记录发布快照"
+      },
+      {
+        "from": "active",
+        "to": "paused",
+        "command_or_event": "CMD.PROJECT_PAUSE",
+        "guard": "manage scope+原因",
+        "effects": "禁新领取，已领仍可提交"
+      },
+      {
+        "from": "paused",
+        "to": "active",
+        "command_or_event": "CMD.PROJECT_RESUME",
+        "guard": "所有发布条件仍有效",
+        "effects": "允许新领取"
+      },
+      {
+        "from": "draft|active|paused",
+        "to": "archived",
+        "command_or_event": "CMD.PROJECT_ARCHIVE",
+        "guard": "无活动生产/开放申诉；应付有明确后续责任人",
+        "effects": "项目生产只读；未结财务仍可结算"
+      }
+    ],
+    "notes": "项目归档不删除财务义务和审计。"
+  },
+  {
+    "entity": "Task",
+    "states": [
+      "ready",
+      "collecting",
+      "needs_adjudication",
+      "deliverable",
+      "quarantined",
+      "cancelled"
+    ],
+    "transitions": [
+      {
+        "from": "ready",
+        "to": "collecting",
+        "command_or_event": "CMD.ASSIGNMENT_CLAIM|CMD.ASSIGNMENTS_CREATE",
+        "guard": "slots/资格/预算成立",
+        "effects": "创建作业关系与lease"
+      },
+      {
+        "from": "collecting",
+        "to": "needs_adjudication",
+        "command_or_event": "task.quality_conclusions_ready",
+        "guard": "足够合格劳动且意见冲突或政策强制裁决",
+        "effects": "进入裁决队列，劳动验收不回滚"
+      },
+      {
+        "from": "collecting",
+        "to": "deliverable",
+        "command_or_event": "task.consensus_validated",
+        "guard": "所需独立份数均已验收且按冻结规则有明确可交付共识",
+        "effects": "追加最终结论来源；不等于付款"
+      },
+      {
+        "from": "needs_adjudication",
+        "to": "deliverable",
+        "command_or_event": "CMD.ADJUDICATION_RESOLVE",
+        "guard": "独立裁决与冻结规则证据",
+        "effects": "生成最终版本"
+      },
+      {
+        "from": "ready|collecting|needs_adjudication|deliverable",
+        "to": "quarantined",
+        "command_or_event": "CMD.TASK_QUARANTINE",
+        "guard": "有依据与影响预检",
+        "effects": "阻止交付和新领取，保留劳动/数据集影响"
+      },
+      {
+        "from": "quarantined",
+        "to": "collecting",
+        "command_or_event": "quality.quarantine_resolved",
+        "guard": "独立复核批准恢复，重新算派生状态",
+        "effects": "不能直接当旧交付仍有效"
+      },
+      {
+        "from": "ready",
+        "to": "cancelled",
+        "command_or_event": "CMD.TASK_CANCEL",
+        "guard": "无实际劳动/待审/申诉且预检成功",
+        "effects": "释放未赚取承诺"
+      },
+      {
+        "from": "deliverable",
+        "to": "needs_adjudication",
+        "command_or_event": "CMD.ADJUDICATION_REOPEN",
+        "guard": "新证据+scope+下游影响预检",
+        "effects": "已有数据集标受影响"
+      }
+    ],
+    "notes": "quarantine_resolved 必须实现受权CMD.TASK_RESTORE，不允许手改状态；API见修复合同。"
+  },
+  {
+    "entity": "Assignment",
+    "states": [
+      "leased",
+      "submitted",
+      "needs_revision",
+      "accepted",
+      "rejected_final",
+      "released",
+      "expired"
+    ],
+    "transitions": [
+      {
+        "from": "leased",
+        "to": "submitted",
+        "command_or_event": "CMD.ASSIGNMENT_SUBMIT",
+        "guard": "lease_epoch/时限/IfMatch/完整模板/无开放申诉",
+        "effects": "追加immutable revision"
+      },
+      {
+        "from": "submitted",
+        "to": "accepted",
+        "command_or_event": "CMD.REVIEW_DECIDE",
+        "guard": "decision=accept+独立审核锁",
+        "effects": "原子写决定+唯一应付+审计+outbox"
+      },
+      {
+        "from": "submitted",
+        "to": "needs_revision",
+        "command_or_event": "CMD.REVIEW_DECIDE",
+        "guard": "decision=return+规则定位+具体要求",
+        "effects": "保留原提交，开启返工期限"
+      },
+      {
+        "from": "submitted",
+        "to": "rejected_final",
+        "command_or_event": "CMD.REVIEW_DECIDE",
+        "guard": "decision=reject_final+理由+申诉入口",
+        "effects": "保留历史，释放未成立劳动义务按规则"
+      },
+      {
+        "from": "needs_revision",
+        "to": "submitted",
+        "command_or_event": "CMD.SUBMISSION_REVISE+CMD.ASSIGNMENT_SUBMIT",
+        "guard": "次数/截止/无开放申诉，新有效lease",
+        "effects": "新revision，旧版不覆盖"
+      },
+      {
+        "from": "leased",
+        "to": "released",
+        "command_or_event": "CMD.ASSIGNMENT_RELEASE",
+        "guard": "本人，未提交",
+        "effects": "保留草稿并释放slot"
+      },
+      {
+        "from": "leased",
+        "to": "expired",
+        "command_or_event": "assignment.clock_expired",
+        "guard": "server deadline",
+        "effects": "保留已保存稿，旧token失效"
+      },
+      {
+        "from": "needs_revision",
+        "to": "released",
+        "command_or_event": "CMD.ASSIGNMENT_RECLAIM",
+        "guard": "通知/政策/无待审或申诉",
+        "effects": "保留劳动证据，回收未决名额"
+      },
+      {
+        "from": "released|expired",
+        "to": "leased",
+        "command_or_event": "CMD.ASSIGNMENT_RECOVER",
+        "guard": "新名额、预算、资格通过",
+        "effects": "lease_epoch递增，确认旧稿迁移"
+      },
+      {
+        "from": "needs_revision|rejected_final",
+        "to": "accepted",
+        "command_or_event": "CMD.APPEAL_DECIDE",
+        "guard": "decision=overturn并具体改为accept，独立复核",
+        "effects": "补建唯一应付，原审核不可变"
+      }
+    ],
+    "notes": "草稿是独立记录；过期/释放不删。已accept不得回收；纠错通过附加决定与财务调整。"
+  },
+  {
+    "entity": "Appeal",
+    "states": [
+      "open",
+      "in_review",
+      "upheld",
+      "overturned",
+      "withdrawn"
+    ],
+    "transitions": [
+      {
+        "from": "open",
+        "to": "in_review",
+        "command_or_event": "CMD.APPEAL_CLAIM",
+        "guard": "非本人、非原审核人且领域匹配",
+        "effects": "领取独立复核锁"
+      },
+      {
+        "from": "in_review",
+        "to": "upheld",
+        "command_or_event": "CMD.APPEAL_DECIDE",
+        "guard": "明确维持+依据",
+        "effects": "保留原决定，恢复政策允许的修订"
+      },
+      {
+        "from": "in_review",
+        "to": "overturned",
+        "command_or_event": "CMD.APPEAL_DECIDE",
+        "guard": "明确更正+证据",
+        "effects": "具体新劳动决定，账务按结果补建/调整"
+      },
+      {
+        "from": "open|in_review",
+        "to": "withdrawn",
+        "command_or_event": "CMD.APPEAL_WITHDRAW",
+        "guard": "本人且尚未决定",
+        "effects": "保留材料与撤回原因"
+      }
+    ],
+    "notes": "无独立复核人必须保持阻塞，不自动维持原判。"
+  },
+  {
+    "entity": "PaymentItem",
+    "states": [
+      "awaiting_payment",
+      "evidence_submitted",
+      "partially_confirmed",
+      "confirmed",
+      "reconciliation_required",
+      "cancelled"
+    ],
+    "transitions": [
+      {
+        "from": "awaiting_payment|partially_confirmed",
+        "to": "evidence_submitted",
+        "command_or_event": "CMD.PAYMENT_EVIDENCE_ADD",
+        "guard": "凭证唯一，收款版本/币种/分配上限通过",
+        "effects": "登记待核验，原已确认金额不抹掉"
+      },
+      {
+        "from": "evidence_submitted",
+        "to": "partially_confirmed",
+        "command_or_event": "CMD.PAYMENT_EVIDENCE_CONFIRM",
+        "guard": "独立核验+已确认净额<应付余额",
+        "effects": "追加确认分摊，未结余额保留"
+      },
+      {
+        "from": "evidence_submitted",
+        "to": "confirmed",
+        "command_or_event": "CMD.PAYMENT_EVIDENCE_CONFIRM",
+        "guard": "独立核验+已确认净额=应付余额",
+        "effects": "派生已核验状态，非银行到账承诺"
+      },
+      {
+        "from": "awaiting_payment|evidence_submitted|partially_confirmed|confirmed",
+        "to": "reconciliation_required",
+        "command_or_event": "CMD.PAYMENT_DISPUTE",
+        "guard": "有事实差异或未知结果",
+        "effects": "阻止新的错误确认/自动出款"
+      },
+      {
+        "from": "reconciliation_required",
+        "to": "awaiting_payment|partially_confirmed|confirmed",
+        "command_or_event": "CMD.PAYMENT_RECONCILE",
+        "guard": "独立证据+回执+追加更正，按金额派生合法状态",
+        "effects": "不直接覆写原凭证"
+      },
+      {
+        "from": "awaiting_payment",
+        "to": "cancelled",
+        "command_or_event": "CMD.BATCH_CANCEL",
+        "guard": "明确无资金发生/无未知结果",
+        "effects": "释放未支付的归批关系"
+      }
+    ],
+    "notes": "确认额由唯一已核验分摊的净额计算；批次以明细派生，不任意设状态。"
+  },
+  {
+    "entity": "DatasetVersion",
+    "states": [
+      "draft",
+      "validated",
+      "frozen",
+      "revoked"
+    ],
+    "transitions": [
+      {
+        "from": "draft",
+        "to": "validated",
+        "command_or_event": "CMD.DATASET_VALIDATE",
+        "guard": "权限、来源组、Gold隔离、最终结论全通过",
+        "effects": "固化预检hash和排除报告"
+      },
+      {
+        "from": "validated",
+        "to": "frozen",
+        "command_or_event": "CMD.DATASET_FREEZE",
+        "guard": "preflight未过期，输入实体版本匹配",
+        "effects": "不可变manifest与样本引用"
+      },
+      {
+        "from": "frozen",
+        "to": "revoked",
+        "command_or_event": "CMD.DATASET_REVOKE",
+        "guard": "原因与影响预检",
+        "effects": "禁止新用、保留导出历史与消费者通知"
+      }
+    ],
+    "notes": "冻结内容不动态替换，修正产生新version。"
+  },
+  {
+    "entity": "Job",
+    "states": [
+      "queued",
+      "running",
+      "retry_wait",
+      "succeeded",
+      "failed",
+      "cancelling",
+      "cancelled"
+    ],
+    "transitions": [
+      {
+        "from": "queued|retry_wait",
+        "to": "running",
+        "command_or_event": "job.claim",
+        "guard": "worker租约可用，授权仍有效",
+        "effects": "attempt+heartbeat"
+      },
+      {
+        "from": "running",
+        "to": "succeeded",
+        "command_or_event": "job.commit_complete",
+        "guard": "产物/计数/hash验证完成",
+        "effects": "保存结果回执"
+      },
+      {
+        "from": "running",
+        "to": "retry_wait",
+        "command_or_event": "job.transient_failure",
+        "guard": "可重试、预算/次数内",
+        "effects": "checkpoint+退避"
+      },
+      {
+        "from": "running",
+        "to": "failed",
+        "command_or_event": "job.permanent_failure",
+        "guard": "不可重试或次数尽",
+        "effects": "记录可修复类别"
+      },
+      {
+        "from": "queued|retry_wait|running",
+        "to": "cancelling",
+        "command_or_event": "CMD.JOB_CANCEL",
+        "guard": "安全取消点，尚未不可逆提交",
+        "effects": "不撤销已完成事实"
+      },
+      {
+        "from": "cancelling",
+        "to": "cancelled",
+        "command_or_event": "job.safe_checkpoint",
+        "guard": "清理临时对象/保证一致",
+        "effects": "显示已执行范围"
+      },
+      {
+        "from": "failed",
+        "to": "queued",
+        "command_or_event": "CMD.JOB_RETRY",
+        "guard": "原因已解决，原输入hash/授权匹配",
+        "effects": "新attempt，不新业务事件"
+      }
+    ],
+    "notes": "外部未知结果必须先核实，不套用普通自动重试。"
+  },
+  {
+    "entity": "Integration",
+    "states": [
+      "not_configured",
+      "configured_unverified",
+      "verified",
+      "enabled",
+      "failed",
+      "disabled",
+      "revoked"
+    ],
+    "transitions": [
+      {
+        "from": "not_configured|disabled|failed",
+        "to": "configured_unverified",
+        "command_or_event": "CMD.INTEGRATION_CONFIGURE",
+        "guard": "受控地址+secret存储",
+        "effects": "目标/scope变更清旧验证"
+      },
+      {
+        "from": "configured_unverified|failed",
+        "to": "verified",
+        "command_or_event": "CMD.INTEGRATION_VERIFY",
+        "guard": "真实合成调用+读回通过",
+        "effects": "记录时间/版本/scope/证据"
+      },
+      {
+        "from": "verified",
+        "to": "enabled",
+        "command_or_event": "CMD.INTEGRATION_ENABLE",
+        "guard": "有效验证+明确最小化外发授权",
+        "effects": "允许outbox领取"
+      },
+      {
+        "from": "enabled",
+        "to": "failed",
+        "command_or_event": "integration.delivery_failure",
+        "guard": "鉴权/契约/健康失败",
+        "effects": "限制新外发，保留队列"
+      },
+      {
+        "from": "enabled|failed",
+        "to": "disabled",
+        "command_or_event": "CMD.INTEGRATION_DISABLE",
+        "guard": "有管理权限",
+        "effects": "停新外发，运行中如实保留"
+      },
+      {
+        "from": "configured_unverified|verified|enabled|failed|disabled",
+        "to": "revoked",
+        "command_or_event": "CMD.INTEGRATION_REVOKE",
+        "guard": "近期认证+明确影响",
+        "effects": "撤本地secret/授权，并提示供应商侧处理"
+      }
+    ],
+    "notes": "配置变更从任意非revoked状态到configured_unverified；重新建立已撤销连接创建新连接记录。"
+  }
+]

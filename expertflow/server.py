@@ -26,7 +26,7 @@ class Server(ThreadingHTTPServer):
         super().__init__(address,Handler)
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='ExpertFlow/1.0'
+    server_version='ExpertFlow/2.0'
     protocol_version='HTTP/1.0'
     def log_message(self,fmt,*args):
         # Avoid logging cookies, request body or passwords.
@@ -83,10 +83,13 @@ class Handler(BaseHTTPRequestHandler):
                 except (ValueError,UnicodeDecodeError):raise Problem(400,'JSON 解析失败')
                 require(isinstance(data,dict),'请求体必须为 JSON 对象')
             s=self.server.service
-            if path=='/api/health':self.respond(200,{'status':'ok','version':'1.0.0','productionReady':False});return
+            if path=='/api/health':self.respond(200,s.health_payload());return
             if path=='/api/bootstrap' and method=='GET':
-                self.respond(200,{'mode':s.mode,'domains':DOMAINS,'task_types':TASK_TYPES,'version':'1.0.0',
+                self.respond(200,{'mode':s.mode,'domains':DOMAINS,'task_types':TASK_TYPES,'version':'2.0.0',
+                   'productionReady':False,'screens':37,
                    'demo_accounts':[{'id':i,'name':n,'email':e,'role':r} for i,n,e,r in DEMO_USERS] if s.mode=='demo' else []});return
+            if path=='/api/auth/reset' and method=='POST':self.respond(200,s.request_password_reset(data));return
+            if path=='/api/recruitment/public' and method=='GET':self.respond(200,s.recruitment_list(public=True));return
             jar=cookies.SimpleCookie()
             try:jar.load(self.headers.get('Cookie',''))
             except cookies.CookieError:pass
@@ -101,6 +104,10 @@ class Handler(BaseHTTPRequestHandler):
             require(user is not None,'请先登录',401)
             if method in ('POST','PATCH'):
                 require(self.headers.get('X-CSRF-Token')==csrf,'CSRF 校验失败，请刷新页面',403)
+            idem=self.headers.get('Idempotency-Key') if method in ('POST','PATCH') else ''
+            if idem:
+                prev=s.read_receipt(user,idem,data)
+                if prev is not None:self.respond(200,prev);return
             if path=='/api/me' and method=='GET':result={'user':user,'csrf':csrf}
             elif path=='/api/auth/logout' and method=='POST':
                 s.logout(user,token);self.respond(200,{'ok':True},headers={'Set-Cookie':'ef_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'});return
@@ -162,7 +169,65 @@ class Handler(BaseHTTPRequestHandler):
                 meta,content=s.attachment(user,path.split('/')[3]);self.respond(200,content,meta['mime']);return
             elif path=='/api/integrations' and method=='GET':result=s.integrations(user)
             elif path=='/api/integrations/sync' and method=='POST':result=s.sync_integrations(user)
+            elif path=='/api/notifications' and method=='GET':result=s.notifications(user)
+            elif re.fullmatch(r'/api/notifications/[^/]+/read',path) and method=='POST':result=s.notifications(user,{'read':True},path.split('/')[3])
+            elif path=='/api/jobs' and method=='GET':result=s.jobs(user)
+            elif path=='/api/jobs' and method=='POST':result=s.enqueue_job(user,data)
+            elif path=='/api/jobs/pump' and method=='POST':
+                role(user,'admin');result=s.pump_jobs()
+            elif re.fullmatch(r'/api/jobs/[^/]+',path) and method=='GET':result=s.jobs(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/jobs/[^/]+/(cancel|retry)',path) and method=='POST':
+                ident,action=path.split('/')[3:5];result=s.job_command(user,ident,action)
+            elif re.fullmatch(r'/api/projects/[^/]+/import-preview',path) and method=='POST':result=s.preview_import(user,path.split('/')[3],data)
+            elif re.fullmatch(r'/api/projects/[^/]+/tasks-page',path) and method=='GET':
+                ident=path.split('/')[3]
+                result=s.task_page(user,ident,int(query.get('cursor',['0'])[0] or 0),int(query.get('limit',['50'])[0] or 50))
+            elif re.fullmatch(r'/api/projects/[^/]+/datasets',path) and method=='GET':result=s.datasets(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/projects/[^/]+/datasets',path) and method=='POST':result=s.freeze_dataset(user,path.split('/')[3],data)
+            elif re.fullmatch(r'/api/datasets/[^/]+/revoke',path) and method=='POST':result=s.revoke_dataset(user,path.split('/')[3],data)
+            elif re.fullmatch(r'/api/datasets/[^/]+/download',path) and method=='GET':
+                payload=s.dataset_download(user,path.split('/')[3])
+                self.respond(200,payload['body'],'application/x-ndjson; charset=utf-8',{'Content-Disposition':f'attachment; filename="{payload["filename"]}"'})
+                return
+            elif re.fullmatch(r'/api/tasks/[^/]+/(quarantine|restore|cancel)',path) and method=='POST':
+                ident,action=path.split('/')[3:5]
+                result=s.quarantine_task(user,ident,data) if action=='quarantine' else s.restore_task(user,ident,data) if action=='restore' else s.cancel_task(user,ident,data)
+            elif re.fullmatch(r'/api/assignments/[^/]+/drafts',path) and method=='GET':result=s.draft_history(user,path.split('/')[3])
+            elif path=='/api/ledger/adjustments' and method=='GET':result=s.list_adjustments(user)
+            elif path=='/api/ledger/adjustments' and method=='POST':result=s.request_adjustment(user,data)
+            elif re.fullmatch(r'/api/ledger/adjustments/[^/]+',path) and method=='POST':result=s.approve_adjustment(user,path.split('/')[4],data)
+            elif path=='/api/recruitment' and method=='GET':result=s.recruitment_list(user)
+            elif path=='/api/recruitment' and method=='POST':result=s.save_recruitment(user,data)
+            elif re.fullmatch(r'/api/recruitment/[^/]+',path) and method=='POST':result=s.save_recruitment(user,data,path.split('/')[3])
+            elif path=='/api/reference-library' and method=='GET':result=s.reference_library(user)
+            elif path=='/api/assist' and method=='POST':result=s.assist_disabled(user)
+            elif path=='/api/ops/backup' and method=='POST':
+                role(user,'admin');dest=s.data_dir/'backups'/f'manual-{int(__import__("time").time())}.sqlite3';s.db.backup(dest);result={'ok':True,'path':dest.name,'note':'已在数据目录创建备份，未覆盖现有库。'}
+            elif re.fullmatch(r'/api/projects/[^/]+/clone',path) and method=='POST':result=s.clone_project(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/assignments/[^/]+/renew',path) and method=='POST':result=s.renew_lease(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/appeals/[^/]+/withdraw',path) and method=='POST':result=s.withdraw_appeal(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/ledger/adjustments/[^/]+/appeal',path) and method=='POST':result=s.appeal_adjustment(user,path.split('/')[4],data)
+            elif re.fullmatch(r'/api/ledger/adjustments/[^/]+/resolve-appeal',path) and method=='POST':result=s.resolve_adjustment_appeal(user,path.split('/')[4],data)
+            elif path=='/api/audit/export' and method=='GET':
+                role(user,'admin');self.respond(200,s.audit_export(user),'text/csv; charset=utf-8',{'Content-Disposition':'attachment; filename="expertflow-audit.csv"'});return
+            elif re.fullmatch(r'/api/assignments/[^/]+/recover',path) and method=='POST':result=s.recover_assignment(user,path.split('/')[3],data)
+            elif re.fullmatch(r'/api/projects/[^/]+/rules-diff',path) and method=='GET':result=s.rules_diff(user,path.split('/')[3],query.get('from',['1'])[0],query.get('to',[query.get('from',['1'])[0]])[0])
+            elif re.fullmatch(r'/api/projects/[^/]+/import-sample',path) and method=='GET':result=s.import_sample(user,path.split('/')[3])
+            elif re.fullmatch(r'/api/projects/[^/]+/import-cancel',path) and method=='POST':result=s.import_cancel(user,path.split('/')[3])
+            elif path=='/api/ledger/export' and method=='GET':
+                exported=s.ledger_export(user,query.get('from',[None])[0],query.get('to',[None])[0])
+                self.respond(200,exported['body'],'text/csv; charset=utf-8',{'Content-Disposition':'attachment; filename="expertflow-my-ledger.csv"'});return
+            elif re.fullmatch(r'/api/ledger/entries/[^/]+',path) and method=='GET':result=s.ledger_detail(user,path.split('/')[4])
+            elif re.fullmatch(r'/api/feedback/[^/]+/reopen',path) and method=='POST':result=s.reopen_feedback(user,path.split('/')[3],data)
+            elif path=='/api/experiments/compare' and method=='POST':result=s.compare_experiments(user,data)
+            elif re.fullmatch(r'/api/experiments/[^/]+/feedback',path) and method=='POST':result=s.eval_to_feedback(user,dict(data,experiment_id=path.split('/')[3]))
+            elif re.fullmatch(r'/api/payouts/[^/]+/dispute',path) and method=='POST':result=s.dispute_batch(user,path.split('/')[3],data)
+            elif re.fullmatch(r'/api/payouts/[^/]+/reconcile',path) and method=='POST':result=s.reconcile_batch(user,path.split('/')[3],data)
+            elif path=='/api/ops/backups' and method=='GET':result=s.list_backups(user)
+            elif path=='/api/ops/restore-validate' and method=='POST':result=s.restore_validate(user,data)
+            elif re.fullmatch(r'/api/projects/[^/]+/import-errors',path) and method=='POST':result=s.import_error_report(user,path.split('/')[3],data)
             else:raise Problem(404,'接口不存在或方法不支持')
+            if idem:s.save_receipt(user,idem,data,result)
             self.respond(200,result)
         except Problem as exc:self.respond(exc.status,{'error':exc.message,'code':exc.code})
         except (sqlite3.IntegrityError,ValueError,TypeError,KeyError) as exc:

@@ -1,0 +1,5584 @@
+[
+  {
+    "event": "global_nav_intent",
+    "action_ids": [
+      "ACT.GLOBAL.NAV"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_search_intent",
+    "action_ids": [
+      "ACT.GLOBAL.SEARCH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_role_view_intent",
+    "action_ids": [
+      "ACT.GLOBAL.ROLE_VIEW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_notifications_intent",
+    "action_ids": [
+      "ACT.GLOBAL.NOTIFICATIONS"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_notification_read_intent",
+    "action_ids": [
+      "ACT.GLOBAL.NOTIFICATION_READ"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_filter_intent",
+    "action_ids": [
+      "ACT.GLOBAL.FILTER"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_clear_filters_intent",
+    "action_ids": [
+      "ACT.GLOBAL.CLEAR_FILTERS"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_sort_intent",
+    "action_ids": [
+      "ACT.GLOBAL.SORT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_page_intent",
+    "action_ids": [
+      "ACT.GLOBAL.PAGE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_select_row_intent",
+    "action_ids": [
+      "ACT.GLOBAL.SELECT_ROW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_select_page_intent",
+    "action_ids": [
+      "ACT.GLOBAL.SELECT_PAGE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_select_all_matching_intent",
+    "action_ids": [
+      "ACT.GLOBAL.SELECT_ALL_MATCHING"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_save_view_intent",
+    "action_ids": [
+      "ACT.GLOBAL.SAVE_VIEW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_close_panel_intent",
+    "action_ids": [
+      "ACT.GLOBAL.CLOSE_PANEL"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_cancel_intent",
+    "action_ids": [
+      "ACT.GLOBAL.CANCEL"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_retry_intent",
+    "action_ids": [
+      "ACT.GLOBAL.RETRY"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_help_intent",
+    "action_ids": [
+      "ACT.GLOBAL.HELP"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_logout_intent",
+    "action_ids": [
+      "ACT.GLOBAL.LOGOUT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_copy_id_intent",
+    "action_ids": [
+      "ACT.GLOBAL.COPY_ID"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "global_reveal_advanced_intent",
+    "action_ids": [
+      "ACT.GLOBAL.REVEAL_ADVANCED"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "auth_login_intent",
+    "action_ids": [
+      "ACT.AUTH.LOGIN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "auth_reset_request_intent",
+    "action_ids": [
+      "ACT.AUTH.RESET_REQUEST"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "auth_reset_confirm_intent",
+    "action_ids": [
+      "ACT.AUTH.RESET_CONFIRM"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "auth_demo_intent",
+    "action_ids": [
+      "ACT.AUTH.DEMO"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "application_save_intent",
+    "action_ids": [
+      "ACT.APPLICATION.SAVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "application_email_verify_intent",
+    "action_ids": [
+      "ACT.APPLICATION.EMAIL_VERIFY"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "application_upload_intent",
+    "action_ids": [
+      "ACT.APPLICATION.UPLOAD"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "application_submit_intent",
+    "action_ids": [
+      "ACT.APPLICATION.SUBMIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "application_supplement_intent",
+    "action_ids": [
+      "ACT.APPLICATION.SUPPLEMENT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "application_withdraw_intent",
+    "action_ids": [
+      "ACT.APPLICATION.WITHDRAW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "application_qualification_open_intent",
+    "action_ids": [
+      "ACT.APPLICATION.QUALIFICATION_OPEN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "exam_start_intent",
+    "action_ids": [
+      "ACT.EXAM.START"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "exam_save_intent",
+    "action_ids": [
+      "ACT.EXAM.SAVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "exam_submit_intent",
+    "action_ids": [
+      "ACT.EXAM.SUBMIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "exam_retake_intent",
+    "action_ids": [
+      "ACT.EXAM.RETAKE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "home_continue_intent",
+    "action_ids": [
+      "ACT.HOME.CONTINUE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "home_resolve_blocker_intent",
+    "action_ids": [
+      "ACT.HOME.RESOLVE_BLOCKER"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_new_intent",
+    "action_ids": [
+      "ACT.PROJECT.NEW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_open_intent",
+    "action_ids": [
+      "ACT.PROJECT.OPEN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_clone_intent",
+    "action_ids": [
+      "ACT.PROJECT.CLONE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_template_intent",
+    "action_ids": [
+      "ACT.PROJECT.TEMPLATE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_save_draft_intent",
+    "action_ids": [
+      "ACT.PROJECT.SAVE_DRAFT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_preview_intent",
+    "action_ids": [
+      "ACT.PROJECT.PREVIEW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_ai_propose_intent",
+    "action_ids": [
+      "ACT.PROJECT.AI_PROPOSE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_next_step_intent",
+    "action_ids": [
+      "ACT.PROJECT.NEXT_STEP"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "import_upload_intent",
+    "action_ids": [
+      "ACT.IMPORT.UPLOAD"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "import_map_intent",
+    "action_ids": [
+      "ACT.IMPORT.MAP"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "import_attach_bind_intent",
+    "action_ids": [
+      "ACT.IMPORT.ATTACH_BIND"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "import_validate_intent",
+    "action_ids": [
+      "ACT.IMPORT.VALIDATE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "import_error_report_intent",
+    "action_ids": [
+      "ACT.IMPORT.ERROR_REPORT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "import_commit_intent",
+    "action_ids": [
+      "ACT.IMPORT.COMMIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "import_cancel_intent",
+    "action_ids": [
+      "ACT.IMPORT.CANCEL"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_publish_intent",
+    "action_ids": [
+      "ACT.PROJECT.PUBLISH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_pause_intent",
+    "action_ids": [
+      "ACT.PROJECT.PAUSE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_resume_intent",
+    "action_ids": [
+      "ACT.PROJECT.RESUME"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_archive_intent",
+    "action_ids": [
+      "ACT.PROJECT.ARCHIVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "rules_edit_intent",
+    "action_ids": [
+      "ACT.RULES.EDIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "rules_diff_intent",
+    "action_ids": [
+      "ACT.RULES.DIFF"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "rules_publish_intent",
+    "action_ids": [
+      "ACT.RULES.PUBLISH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "rules_guide_intent",
+    "action_ids": [
+      "ACT.RULES.GUIDE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "task_open_intent",
+    "action_ids": [
+      "ACT.TASK.OPEN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "task_allocation_open_intent",
+    "action_ids": [
+      "ACT.TASK.ALLOCATION_OPEN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "task_quarantine_intent",
+    "action_ids": [
+      "ACT.TASK.QUARANTINE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "task_cancel_intent",
+    "action_ids": [
+      "ACT.TASK.CANCEL"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "match_preview_intent",
+    "action_ids": [
+      "ACT.MATCH.PREVIEW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "match_assign_intent",
+    "action_ids": [
+      "ACT.MATCH.ASSIGN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "match_explain_intent",
+    "action_ids": [
+      "ACT.MATCH.EXPLAIN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "assignment_claim_intent",
+    "action_ids": [
+      "ACT.ASSIGNMENT.CLAIM"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "task_preview_intent",
+    "action_ids": [
+      "ACT.TASK.PREVIEW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_select_judgment_intent",
+    "action_ids": [
+      "ACT.WORK.SELECT_JUDGMENT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_add_evidence_intent",
+    "action_ids": [
+      "ACT.WORK.ADD_EVIDENCE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_save_intent",
+    "action_ids": [
+      "ACT.WORK.SAVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_submit_intent",
+    "action_ids": [
+      "ACT.WORK.SUBMIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_submit_next_intent",
+    "action_ids": [
+      "ACT.WORK.SUBMIT_NEXT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_release_intent",
+    "action_ids": [
+      "ACT.WORK.RELEASE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_renew_intent",
+    "action_ids": [
+      "ACT.WORK.RENEW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_recover_intent",
+    "action_ids": [
+      "ACT.WORK.RECOVER"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_ai_assist_intent",
+    "action_ids": [
+      "ACT.WORK.AI_ASSIST"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_compare_layout_intent",
+    "action_ids": [
+      "ACT.WORK.COMPARE_LAYOUT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "submission_revise_intent",
+    "action_ids": [
+      "ACT.SUBMISSION.REVISE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "submission_diff_intent",
+    "action_ids": [
+      "ACT.SUBMISSION.DIFF"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "appeal_open_intent",
+    "action_ids": [
+      "ACT.APPEAL.OPEN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "expert_invite_intent",
+    "action_ids": [
+      "ACT.EXPERT.INVITE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "expert_open_intent",
+    "action_ids": [
+      "ACT.EXPERT.OPEN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "expert_recruit_intent",
+    "action_ids": [
+      "ACT.EXPERT.RECRUIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "expert_profile_save_intent",
+    "action_ids": [
+      "ACT.EXPERT.PROFILE_SAVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "expert_credential_review_intent",
+    "action_ids": [
+      "ACT.EXPERT.CREDENTIAL_REVIEW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "expert_calibrate_intent",
+    "action_ids": [
+      "ACT.EXPERT.CALIBRATE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "expert_suspend_intent",
+    "action_ids": [
+      "ACT.EXPERT.SUSPEND"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "expert_restore_intent",
+    "action_ids": [
+      "ACT.EXPERT.RESTORE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "admission_submit_intent",
+    "action_ids": [
+      "ACT.ADMISSION.SUBMIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "admission_request_info_intent",
+    "action_ids": [
+      "ACT.ADMISSION.REQUEST_INFO"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "admission_reject_intent",
+    "action_ids": [
+      "ACT.ADMISSION.SELECT_DECISION"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "review_claim_intent",
+    "action_ids": [
+      "ACT.REVIEW.CLAIM"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "quality_filter_risk_intent",
+    "action_ids": [
+      "ACT.QUALITY.FILTER_RISK"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "quality_aggregate_intent",
+    "action_ids": [
+      "ACT.QUALITY.AGGREGATE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "review_select_decision_intent",
+    "action_ids": [
+      "ACT.REVIEW.SELECT_DECISION"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "review_add_issue_intent",
+    "action_ids": [
+      "ACT.REVIEW.ADD_ISSUE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "review_submit_intent",
+    "action_ids": [
+      "ACT.REVIEW.SUBMIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "review_release_intent",
+    "action_ids": [
+      "ACT.REVIEW.RELEASE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "adjudication_claim_intent",
+    "action_ids": [
+      "ACT.ADJUDICATION.CLAIM"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "adjudication_resolve_intent",
+    "action_ids": [
+      "ACT.ADJUDICATION.RESOLVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "adjudication_escalate_intent",
+    "action_ids": [
+      "ACT.ADJUDICATION.ESCALATE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "adjudication_reopen_intent",
+    "action_ids": [
+      "ACT.ADJUDICATION.REOPEN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "appeal_submit_intent",
+    "action_ids": [
+      "ACT.APPEAL.SUBMIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "appeal_claim_intent",
+    "action_ids": [
+      "ACT.APPEAL.CLAIM"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "appeal_decide_intent",
+    "action_ids": [
+      "ACT.APPEAL.DECIDE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "appeal_withdraw_intent",
+    "action_ids": [
+      "ACT.APPEAL.WITHDRAW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "earnings_detail_intent",
+    "action_ids": [
+      "ACT.EARNINGS.DETAIL"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "earnings_export_intent",
+    "action_ids": [
+      "ACT.EARNINGS.EXPORT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "earnings_question_intent",
+    "action_ids": [
+      "ACT.EARNINGS.QUESTION"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_preview_batch_intent",
+    "action_ids": [
+      "ACT.FINANCE.PREVIEW_BATCH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_create_batch_intent",
+    "action_ids": [
+      "ACT.FINANCE.CREATE_BATCH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_adjust_intent",
+    "action_ids": [
+      "ACT.FINANCE.ADJUST"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_export_intent",
+    "action_ids": [
+      "ACT.FINANCE.EXPORT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_add_evidence_intent",
+    "action_ids": [
+      "ACT.FINANCE.ADD_EVIDENCE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_confirm_evidence_intent",
+    "action_ids": [
+      "ACT.FINANCE.CONFIRM_EVIDENCE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_dispute_intent",
+    "action_ids": [
+      "ACT.FINANCE.DISPUTE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_cancel_batch_intent",
+    "action_ids": [
+      "ACT.FINANCE.CANCEL_BATCH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_approve_adjustment_intent",
+    "action_ids": [
+      "ACT.FINANCE.APPROVE_ADJUSTMENT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "dataset_precheck_intent",
+    "action_ids": [
+      "ACT.DATASET.PRECHECK"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "dataset_freeze_intent",
+    "action_ids": [
+      "ACT.DATASET.FREEZE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "dataset_export_intent",
+    "action_ids": [
+      "ACT.DATASET.EXPORT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "dataset_revoke_intent",
+    "action_ids": [
+      "ACT.DATASET.REVOKE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "eval_import_predictions_intent",
+    "action_ids": [
+      "ACT.EVAL.IMPORT_PREDICTIONS"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "eval_run_intent",
+    "action_ids": [
+      "ACT.EVAL.RUN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "eval_compare_intent",
+    "action_ids": [
+      "ACT.EVAL.COMPARE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "eval_to_feedback_intent",
+    "action_ids": [
+      "ACT.EVAL.TO_FEEDBACK"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "analytics_drilldown_intent",
+    "action_ids": [
+      "ACT.ANALYTICS.DRILLDOWN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "analytics_compare_cohort_intent",
+    "action_ids": [
+      "ACT.ANALYTICS.COMPARE_COHORT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "analytics_export_intent",
+    "action_ids": [
+      "ACT.ANALYTICS.EXPORT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "feedback_create_intent",
+    "action_ids": [
+      "ACT.FEEDBACK.CREATE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "feedback_respond_intent",
+    "action_ids": [
+      "ACT.FEEDBACK.RESPOND"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "feedback_reopen_intent",
+    "action_ids": [
+      "ACT.FEEDBACK.REOPEN"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "integration_configure_intent",
+    "action_ids": [
+      "ACT.INTEGRATION.CONFIGURE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "integration_verify_intent",
+    "action_ids": [
+      "ACT.INTEGRATION.VERIFY"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "integration_enable_intent",
+    "action_ids": [
+      "ACT.INTEGRATION.ENABLE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "integration_disable_intent",
+    "action_ids": [
+      "ACT.INTEGRATION.DISABLE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "integration_retry_intent",
+    "action_ids": [
+      "ACT.INTEGRATION.RETRY"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "integration_revoke_intent",
+    "action_ids": [
+      "ACT.INTEGRATION.REVOKE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "audit_search_intent",
+    "action_ids": [
+      "ACT.AUDIT.SEARCH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "audit_verify_intent",
+    "action_ids": [
+      "ACT.AUDIT.VERIFY"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "audit_export_intent",
+    "action_ids": [
+      "ACT.AUDIT.EXPORT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "team_invite_intent",
+    "action_ids": [
+      "ACT.TEAM.INVITE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "team_role_change_intent",
+    "action_ids": [
+      "ACT.TEAM.ROLE_CHANGE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "settings_policy_save_intent",
+    "action_ids": [
+      "ACT.SETTINGS.POLICY_SAVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "ops_health_intent",
+    "action_ids": [
+      "ACT.OPS.HEALTH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "ops_backup_intent",
+    "action_ids": [
+      "ACT.OPS.BACKUP"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "ops_restore_validate_intent",
+    "action_ids": [
+      "ACT.OPS.RESTORE_VALIDATE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "ops_restore_commit_intent",
+    "action_ids": [
+      "ACT.OPS.RESTORE_COMMIT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "account_save_intent",
+    "action_ids": [
+      "ACT.ACCOUNT.SAVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "account_password_intent",
+    "action_ids": [
+      "ACT.ACCOUNT.PASSWORD"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "account_revoke_session_intent",
+    "action_ids": [
+      "ACT.ACCOUNT.REVOKE_SESSION"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "account_data_request_intent",
+    "action_ids": [
+      "ACT.ACCOUNT.DATA_REQUEST"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "help_search_intent",
+    "action_ids": [
+      "ACT.HELP.SEARCH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "help_tour_intent",
+    "action_ids": [
+      "ACT.HELP.TOUR"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "recruitment_save_intent",
+    "action_ids": [
+      "ACT.RECRUITMENT.SAVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "recruitment_publish_intent",
+    "action_ids": [
+      "ACT.RECRUITMENT.PUBLISH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "recruitment_pause_intent",
+    "action_ids": [
+      "ACT.RECRUITMENT.PAUSE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "recruitment_apply_intent",
+    "action_ids": [
+      "ACT.RECRUITMENT.APPLY"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "job_retry_intent",
+    "action_ids": [
+      "ACT.JOB.RETRY"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "job_cancel_intent",
+    "action_ids": [
+      "ACT.JOB.CANCEL"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "job_download_result_intent",
+    "action_ids": [
+      "ACT.JOB.DOWNLOAD_RESULT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "job_error_details_intent",
+    "action_ids": [
+      "ACT.JOB.ERROR_DETAILS"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "auth_register_intent",
+    "action_ids": [
+      "ACT.AUTH.REGISTER"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "auth_resend_email_intent",
+    "action_ids": [
+      "ACT.AUTH.RESEND_EMAIL"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "project_prev_step_intent",
+    "action_ids": [
+      "ACT.PROJECT.PREV_STEP"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "import_sample_intent",
+    "action_ids": [
+      "ACT.IMPORT.SAMPLE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "editor_session_summary",
+    "action_ids": [
+      "ACT.WORK.RUBRIC",
+      "ACT.WORK.EDIT_ANSWER",
+      "ACT.WORK.EDIT_REASON"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_attachment_intent",
+    "action_ids": [
+      "ACT.WORK.ATTACHMENT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "work_remove_attachment_intent",
+    "action_ids": [
+      "ACT.WORK.REMOVE_ATTACHMENT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "task_reclaim_intent",
+    "action_ids": [
+      "ACT.TASK.RECLAIM"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "task_eligibility_intent",
+    "action_ids": [
+      "ACT.TASK.ELIGIBILITY"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "earnings_payee_profile_intent",
+    "action_ids": [
+      "ACT.EARNINGS.PAYEE_PROFILE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_verify_payee_intent",
+    "action_ids": [
+      "ACT.FINANCE.VERIFY_PAYEE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "reference_save_intent",
+    "action_ids": [
+      "ACT.REFERENCE.SAVE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "reference_import_intent",
+    "action_ids": [
+      "ACT.REFERENCE.IMPORT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "reference_preview_intent",
+    "action_ids": [
+      "ACT.REFERENCE.PREVIEW"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "reference_pilot_intent",
+    "action_ids": [
+      "ACT.REFERENCE.PILOT"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "reference_publish_intent",
+    "action_ids": [
+      "ACT.REFERENCE.PUBLISH"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "reference_retire_intent",
+    "action_ids": [
+      "ACT.REFERENCE.RETIRE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "reference_reevaluate_intent",
+    "action_ids": [
+      "ACT.REFERENCE.REEVALUATE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "auth_accept_invitation_intent",
+    "action_ids": [
+      "ACT.AUTH.ACCEPT_INVITATION"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "eval_generate_predictions_intent",
+    "action_ids": [
+      "ACT.EVAL.GENERATE_PREDICTIONS"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "task_restore_intent",
+    "action_ids": [
+      "ACT.TASK.RESTORE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  },
+  {
+    "event": "finance_reconcile_intent",
+    "action_ids": [
+      "ACT.FINANCE.RECONCILE"
+    ],
+    "allowed_properties": [
+      "action_id",
+      "pseudonymous_actor_id",
+      "workspace_id",
+      "entity_type",
+      "entity_id",
+      "result_category",
+      "duration_ms",
+      "request_id",
+      "version"
+    ],
+    "forbidden_properties": [
+      "answer",
+      "prompt",
+      "quote",
+      "email",
+      "payee_account",
+      "secret",
+      "gold_answer",
+      "raw_search",
+      "keystrokes"
+    ],
+    "basis": "组织政策与最小必要；遥测可关闭，业务审计不可被关闭遥测绕过",
+    "status": "planned"
+  }
+]

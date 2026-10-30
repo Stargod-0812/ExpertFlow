@@ -68,6 +68,45 @@ CREATE INDEX IF NOT EXISTS tasks_project_idx ON tasks(project_id,status);
 CREATE INDEX IF NOT EXISTS assignments_user_idx ON assignments(user_id,state);
 CREATE INDEX IF NOT EXISTS submissions_assignment_idx ON submissions(assignment_id,revision);
 CREATE INDEX IF NOT EXISTS ledger_status_idx ON ledger(status,user_id);
+CREATE TABLE IF NOT EXISTS draft_archive(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, assignment_id TEXT NOT NULL, content TEXT NOT NULL,
+ reason TEXT NOT NULL, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS command_receipts(
+ user_id TEXT NOT NULL, idempotency_key TEXT NOT NULL, payload_hash TEXT NOT NULL,
+ response TEXT NOT NULL, created_at REAL NOT NULL, PRIMARY KEY(user_id, idempotency_key));
+CREATE TABLE IF NOT EXISTS lease_epochs(
+ assignment_id TEXT NOT NULL, epoch INTEGER NOT NULL, active INTEGER NOT NULL,
+ created_at REAL NOT NULL, PRIMARY KEY(assignment_id, epoch));
+CREATE TABLE IF NOT EXISTS jobs(
+ id TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL, payload TEXT NOT NULL,
+ result TEXT, error TEXT, actor_id TEXT, attempts INTEGER NOT NULL DEFAULT 0,
+ created_at REAL NOT NULL, started_at REAL, finished_at REAL, lease_until REAL);
+CREATE TABLE IF NOT EXISTS notifications(
+ id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
+ entity_ref TEXT, read_at REAL, created_at REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications(user_id, created_at);
+CREATE TABLE IF NOT EXISTS datasets(
+ id TEXT PRIMARY KEY, project_id TEXT NOT NULL, version INTEGER NOT NULL, status TEXT NOT NULL,
+ manifest_hash TEXT NOT NULL, item_count INTEGER NOT NULL, created_by TEXT NOT NULL,
+ created_at REAL NOT NULL, note TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
+ UNIQUE(project_id, version));
+CREATE TABLE IF NOT EXISTS task_holds(
+ task_id TEXT PRIMARY KEY, previous_status TEXT NOT NULL, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS payment_evidence(
+ id TEXT PRIMARY KEY, batch_id TEXT NOT NULL, external_ref TEXT NOT NULL,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents>=0), recorded_by TEXT NOT NULL, created_at REAL NOT NULL,
+ UNIQUE(batch_id, external_ref));
+CREATE TABLE IF NOT EXISTS import_batches(
+ id TEXT PRIMARY KEY, project_id TEXT NOT NULL, status TEXT NOT NULL, summary TEXT NOT NULL,
+ created_by TEXT NOT NULL, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS recruitment(
+ id TEXT PRIMARY KEY, title TEXT NOT NULL, domain TEXT NOT NULL, status TEXT NOT NULL,
+ capacity INTEGER NOT NULL, body TEXT NOT NULL, created_by TEXT NOT NULL, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS ledger_adjustments(
+ id TEXT PRIMARY KEY, ledger_id TEXT NOT NULL, amount_cents INTEGER NOT NULL, reason TEXT NOT NULL,
+ status TEXT NOT NULL, requested_by TEXT NOT NULL, approved_by TEXT, created_at REAL NOT NULL, resolved_at REAL);
+CREATE TABLE IF NOT EXISTS password_resets(
+ id TEXT PRIMARY KEY, email TEXT NOT NULL, status TEXT NOT NULL, created_at REAL NOT NULL, note TEXT NOT NULL);
 '''
 
 def dumps(obj):
@@ -83,6 +122,13 @@ class Database:
         with contextlib.closing(self.connect()) as c:
             c.executescript(SCHEMA)
             c.execute("INSERT OR IGNORE INTO meta VALUES('schema_version','1')")
+            c.execute("UPDATE meta SET value='2' WHERE key='schema_version'")
+            cols=[r[1] for r in c.execute('PRAGMA table_info(datasets)')]
+            if cols and 'body' not in cols:
+                c.execute("ALTER TABLE datasets ADD COLUMN body TEXT NOT NULL DEFAULT ''")
+            submission_cols=[r[1] for r in c.execute('PRAGMA table_info(submissions)')]
+            if submission_cols and 'quotes' not in submission_cols:
+                c.execute("ALTER TABLE submissions ADD COLUMN quotes TEXT NOT NULL DEFAULT '[]'")
 
     def connect(self):
         c=sqlite3.connect(self.path,timeout=15,isolation_level=None)

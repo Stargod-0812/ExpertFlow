@@ -1,0 +1,1491 @@
+[
+  {
+    "id": "P01",
+    "title": "登录与恢复",
+    "route": "/login",
+    "roles": [
+      "public"
+    ],
+    "goal": "明确进入自己的真实工作区，或显式进入合成演示。",
+    "layout": "左侧简短产品名与工作区；右侧 400px 登录表单；无管理导航。",
+    "primary_intent": "登录",
+    "why": "真实账号与演示入口分开，避免将合成身份带入真实数据。",
+    "rejected_alternative": "不默认免密切换角色；不把一排测试账号伪装为正式登录方式。",
+    "empty_state": "新工作区显示初始化邀请；已有工作区显示登录。",
+    "error_states": "凭据错误不泄漏账号存在；限流可重试；服务不可达保留输入但不保留密码。",
+    "legacy_source": "web/app.js:35; expertflow/service.py:97–118",
+    "action_ids": [
+      "ACT.AUTH.LOGIN",
+      "ACT.AUTH.RESET_REQUEST",
+      "ACT.AUTH.RESET_CONFIRM",
+      "ACT.AUTH.DEMO",
+      "ACT.AUTH.ACCEPT_INVITATION"
+    ],
+    "primary_action_candidates": [
+      "ACT.AUTH.LOGIN"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p01",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P01"
+  },
+  {
+    "id": "P02",
+    "title": "申请加入",
+    "route": "/join/:campaign",
+    "roles": [
+      "public",
+      "applicant"
+    ],
+    "goal": "在明确工作条件后提交最少必要的申请。",
+    "layout": "职位摘要常驻；账号、经验和声明分段；进度自动保存。",
+    "primary_intent": "提交申请",
+    "why": "先解释工作和条件再索取资料，只有实际需要的证据才要求提供。",
+    "rejected_alternative": "不先收身份证照片或完整财务信息；不重复填写简历中已经确认的信息。",
+    "empty_state": "已关闭招募说明原因和当前申请查询入口。",
+    "error_states": "邮箱未验证、文件隔离、重复申请、网络中断分别提示。",
+    "legacy_source": "web/app.js:36; service.py:124–138",
+    "action_ids": [
+      "ACT.APPLICATION.SAVE",
+      "ACT.APPLICATION.EMAIL_VERIFY",
+      "ACT.APPLICATION.UPLOAD",
+      "ACT.APPLICATION.SUBMIT",
+      "ACT.AUTH.REGISTER"
+    ],
+    "primary_action_candidates": [
+      "ACT.APPLICATION.SUBMIT"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p02",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P02"
+  },
+  {
+    "id": "P03",
+    "title": "入驻进度",
+    "route": "/onboarding",
+    "roles": [
+      "applicant",
+      "expert"
+    ],
+    "goal": "知道哪项资格缺失、谁在处理和下一步。",
+    "layout": "一条阶段列表：资料、测验、材料审核、项目校准；右侧所需动作。",
+    "primary_intent": "完成下一项条件",
+    "why": "把等待、失败和待补材料分开，减少不必要的重复申请。",
+    "rejected_alternative": "不使用无截止依据的百分比进度或虚假审核倒计时。",
+    "empty_state": "无申请时展示当前可申请机会。",
+    "error_states": "审批退回保留原资料；资格过期只影响新领取；账号停用独立显示。",
+    "legacy_source": "web/app.js:56; service.py:208–230",
+    "action_ids": [
+      "ACT.APPLICATION.SUPPLEMENT",
+      "ACT.APPLICATION.WITHDRAW",
+      "ACT.APPLICATION.QUALIFICATION_OPEN",
+      "ACT.AUTH.RESEND_EMAIL"
+    ],
+    "primary_action_candidates": [
+      "ACT.APPLICATION.SUPPLEMENT",
+      "ACT.APPLICATION.QUALIFICATION_OPEN"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p03",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P03"
+  },
+  {
+    "id": "P04",
+    "title": "资格测验与校准",
+    "route": "/qualifications/:id",
+    "roles": [
+      "applicant",
+      "expert"
+    ],
+    "goal": "在充分知道标准和时限后完成领域校准。",
+    "layout": "开始页展示范围与样例；作答页单题和题号；结果页说明通过状态和复测政策。",
+    "primary_intent": "提交测验",
+    "why": "测验与实际项目资格分开，发布标准可学、正式题目不泄漏。",
+    "rejected_alternative": "不把演示题库当生产认证；不展示完整金标答案以方便下一轮刷题。",
+    "empty_state": "未开设测验显示联系运营；无题库不得假装通过。",
+    "error_states": "到期保留已答项；重复提交幂等；冷却期给明确时间。",
+    "legacy_source": "quality.py:35–59; service.py:215–230",
+    "action_ids": [
+      "ACT.EXAM.START",
+      "ACT.EXAM.SAVE",
+      "ACT.EXAM.SUBMIT",
+      "ACT.EXAM.RETAKE"
+    ],
+    "primary_action_candidates": [
+      "ACT.EXAM.START",
+      "ACT.EXAM.SUBMIT"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p04",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P04"
+  },
+  {
+    "id": "P05",
+    "title": "工作台",
+    "route": "/work",
+    "roles": [
+      "operator",
+      "expert",
+      "reviewer",
+      "finance"
+    ],
+    "goal": "立即进入自己下一项最有价值的工作。",
+    "layout": "顶端一句状态；主要待办队列；右侧低密度进度摘要；最近工作可继续。",
+    "primary_intent": "继续当前工作",
+    "why": "已有任务优先于发现新任务；阻塞优先于总量统计。",
+    "rejected_alternative": "不占首屏放宣传横幅和四张无下一步的大数字卡。",
+    "empty_state": "全部完成显示没有待办，并提供可领任务或创建项目。",
+    "error_states": "部分数据失败只降级对应区块，保留已知状态和更新时间。",
+    "legacy_source": "web/app.js:40",
+    "action_ids": [
+      "ACT.HOME.CONTINUE",
+      "ACT.HOME.RESOLVE_BLOCKER"
+    ],
+    "primary_action_candidates": [
+      "ACT.HOME.CONTINUE",
+      "ACT.HOME.RESOLVE_BLOCKER"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p05",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P05"
+  },
+  {
+    "id": "P06",
+    "title": "项目列表",
+    "route": "/projects",
+    "roles": [
+      "operator",
+      "reviewer",
+      "auditor"
+    ],
+    "goal": "找到项目并看清当前交付阻塞。",
+    "layout": "表格：名称、阶段、可交付/总量、阻塞、负责人、最近活动；保存视图。",
+    "primary_intent": "创建项目",
+    "why": "项目管理需要横向比较；表格承载一致字段。",
+    "rejected_alternative": "不把所有项目做成高卡片迫使滚动；不默认展示十几个技术列。",
+    "empty_state": "首项目使用准备好的模板与样例文件。",
+    "error_states": "读取失败保留筛选；权限变化后移除无权项目且解释上下文。",
+    "legacy_source": "web/app.js:42",
+    "action_ids": [
+      "ACT.PROJECT.NEW",
+      "ACT.PROJECT.OPEN",
+      "ACT.PROJECT.CLONE"
+    ],
+    "primary_action_candidates": [
+      "ACT.PROJECT.NEW"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p06",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P06"
+  },
+  {
+    "id": "P07",
+    "title": "创建项目",
+    "route": "/projects/new",
+    "roles": [
+      "operator"
+    ],
+    "goal": "用可理解的模板完成规则、数据和预算设置。",
+    "layout": "完整页面步骤：选择模板、准备数据、设置规则、确认；右侧即时概要。",
+    "primary_intent": "创建草稿并继续",
+    "why": "将系统复杂度收在模板中；长配置可保存恢复。",
+    "rejected_alternative": "不把 20 个字段塞进一个弹窗；不以 JSON/XML 作为普通入口。",
+    "empty_state": "选择四种业务模板之一，每种给真实输入输出样例。",
+    "error_states": "缺字段定位到对应步骤；AI 建议失败仍可手动设置。",
+    "legacy_source": "web/app.js:43–45",
+    "action_ids": [
+      "ACT.PROJECT.TEMPLATE",
+      "ACT.PROJECT.SAVE_DRAFT",
+      "ACT.PROJECT.PREVIEW",
+      "ACT.PROJECT.AI_PROPOSE",
+      "ACT.PROJECT.NEXT_STEP",
+      "ACT.PROJECT.PREV_STEP"
+    ],
+    "primary_action_candidates": [
+      "ACT.PROJECT.NEXT_STEP"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p07",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P07"
+  },
+  {
+    "id": "P08",
+    "title": "导入与预检",
+    "route": "/projects/:id/imports/:importId",
+    "roles": [
+      "operator"
+    ],
+    "goal": "把文件正确映射到任务，定位所有阻塞错误。",
+    "layout": "上传区、映射列、逐行预览、错误计数和预算影响；底部提交。",
+    "primary_intent": "确认导入",
+    "why": "先看具体样本再承诺入库，防止格式转换隐藏数据丢失。",
+    "rejected_alternative": "不强制用户手填附件 ID；不静默跳过坏行；不把文件上传成功等同导入成功。",
+    "empty_state": "提供该模板样例和拖放入口。",
+    "error_states": "上传中断、编码错误、重复 ID、字段缺失、切分污染、扫描失败独立定位。",
+    "legacy_source": "web/app.js:48,97; service.py:292–342",
+    "action_ids": [
+      "ACT.IMPORT.UPLOAD",
+      "ACT.IMPORT.MAP",
+      "ACT.IMPORT.ATTACH_BIND",
+      "ACT.IMPORT.VALIDATE",
+      "ACT.IMPORT.ERROR_REPORT",
+      "ACT.IMPORT.COMMIT",
+      "ACT.IMPORT.CANCEL",
+      "ACT.IMPORT.SAMPLE"
+    ],
+    "primary_action_candidates": [
+      "ACT.IMPORT.COMMIT"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p08",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P08"
+  },
+  {
+    "id": "P09",
+    "title": "项目工作区",
+    "route": "/projects/:id",
+    "roles": [
+      "operator",
+      "reviewer",
+      "auditor"
+    ],
+    "goal": "了解交付进度并处理当前阻塞。",
+    "layout": "页头项目状态；任务/质量/数据/设置页签；主区域待处理工作与最近变更。",
+    "primary_intent": "发布或处理当前阻塞",
+    "why": "状态驱动下一步，避免让用户在许多管理页找当前问题。",
+    "rejected_alternative": "不允许未导入或预算不足时把发布按钮藏起来；展示可修复原因。",
+    "empty_state": "草稿项目展示完成清单而非空仪表盘。",
+    "error_states": "暂停说明已领取任务仍可交付；归档阻止未决事项遗漏。",
+    "legacy_source": "web/app.js:46; service.py:279–290",
+    "action_ids": [
+      "ACT.PROJECT.PUBLISH",
+      "ACT.PROJECT.PAUSE",
+      "ACT.PROJECT.RESUME",
+      "ACT.PROJECT.ARCHIVE"
+    ],
+    "primary_action_candidates": [
+      "ACT.PROJECT.PUBLISH",
+      "ACT.PROJECT.RESUME"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p09",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P09"
+  },
+  {
+    "id": "P10",
+    "title": "规则与版本",
+    "route": "/projects/:id/rules/:version",
+    "roles": [
+      "operator",
+      "reviewer",
+      "expert",
+      "auditor"
+    ],
+    "goal": "理解或修改评价标准，并看清影响范围。",
+    "layout": "版本下拉、标准正文、示例与边界、变更 diff；只读与编辑模式显式区分。",
+    "primary_intent": "发布新规则版本",
+    "why": "冻结旧任务约定，避免生产中标准漂移。",
+    "rejected_alternative": "不让修改配置追溯改变既有作业或报酬；不只显示最后一版。",
+    "empty_state": "首版从模板生成，可逐条编辑。",
+    "error_states": "冲突显示差异；有已领任务时给新旧适用范围；发布校验失败定位规则。",
+    "legacy_source": "web/app.js:49; service.py:265–277",
+    "action_ids": [
+      "ACT.RULES.EDIT",
+      "ACT.RULES.DIFF",
+      "ACT.RULES.PUBLISH",
+      "ACT.RULES.GUIDE"
+    ],
+    "primary_action_candidates": [
+      "ACT.RULES.PUBLISH"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p10",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P10"
+  },
+  {
+    "id": "P11",
+    "title": "项目任务池",
+    "route": "/projects/:id/tasks",
+    "roles": [
+      "operator",
+      "reviewer",
+      "auditor"
+    ],
+    "goal": "按状态筛选任务，查看进度与分配问题。",
+    "layout": "服务端分页表格、筛选、选择工具栏、只读详情侧栏。",
+    "primary_intent": "分配选中任务",
+    "why": "运营以任务集合处理工作；任务详情保留原列表上下文。",
+    "rejected_alternative": "不前端一次加载全量任务；不把全选本页和全选全部混为一谈。",
+    "empty_state": "无任务引导导入；筛选无结果引导清除。",
+    "error_states": "过期筛选快照阻止批量误操作；并发状态变化逐项报告。",
+    "legacy_source": "service.py:363–376,446–458; web/app.js:68",
+    "action_ids": [
+      "ACT.TASK.OPEN",
+      "ACT.TASK.ALLOCATION_OPEN",
+      "ACT.TASK.QUARANTINE",
+      "ACT.TASK.CANCEL",
+      "ACT.TASK.RECLAIM",
+      "ACT.TASK.RESTORE"
+    ],
+    "primary_action_candidates": [
+      "ACT.TASK.ALLOCATION_OPEN"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p11",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P11"
+  },
+  {
+    "id": "P12",
+    "title": "分配与容量",
+    "route": "/projects/:id/allocation",
+    "roles": [
+      "operator"
+    ],
+    "goal": "将任务交给合格且有容量的专家，知道为什么匹配。",
+    "layout": "候选专家列表、资格过滤、负载、样本量和预估份数；右侧分配预览。",
+    "primary_intent": "确认分配",
+    "why": "硬资格先于排序；匹配解释帮助运营校正规则。",
+    "rejected_alternative": "不显示无法证明的 AI 综合分；不把新专家低样本误判为低质量。",
+    "empty_state": "无合格专家列出具体缺口和招募/校准入口。",
+    "error_states": "资格或容量变更触发重预览；预算或名额竞争不能部分静默失败。",
+    "legacy_source": "service.py:175–181,412–444; web/app.js:86",
+    "action_ids": [
+      "ACT.MATCH.PREVIEW",
+      "ACT.MATCH.ASSIGN",
+      "ACT.MATCH.EXPLAIN"
+    ],
+    "primary_action_candidates": [
+      "ACT.MATCH.ASSIGN"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p12",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P12"
+  },
+  {
+    "id": "P13",
+    "title": "可领任务",
+    "route": "/tasks/available",
+    "roles": [
+      "expert"
+    ],
+    "goal": "只在清楚要求、报酬与时限后领取适合的任务。",
+    "layout": "紧凑列表按可做程度排序；点开详情显示规则、报酬和可用时限。",
+    "primary_intent": "领取并开始",
+    "why": "领取是一份工作约定，关键信息必须在占用名额前出现。",
+    "rejected_alternative": "不默认展示海量不可领取任务；不以高额总预算代替单份真实报酬。",
+    "empty_state": "无任务区分资格不足、当前无供给和项目暂停。",
+    "error_states": "最后名额被抢时保留详情并给其他可领项；不丢入错误页。",
+    "legacy_source": "web/app.js:58–59; service.py:400–434",
+    "action_ids": [
+      "ACT.ASSIGNMENT.CLAIM",
+      "ACT.TASK.PREVIEW",
+      "ACT.TASK.ELIGIBILITY"
+    ],
+    "primary_action_candidates": [
+      "ACT.ASSIGNMENT.CLAIM"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p13",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P13"
+  },
+  {
+    "id": "P14",
+    "title": "专家作业台",
+    "route": "/assignments/:id/work",
+    "roles": [
+      "expert"
+    ],
+    "goal": "独立完成判断与证据，并持续知道内容是否安全保存。",
+    "layout": "专注壳；任务证据和候选回答居左；判断与证据输入居右；底部提交。",
+    "primary_intent": "提交审核",
+    "why": "阅读与判断并置；草稿状态、任务时限和提交回执明确。",
+    "rejected_alternative": "不先展示 AI 评分或别人答案；不以页面刷新推进下一题；不因到期清稿。",
+    "empty_state": "无可用作业权显示只读草稿恢复和重新领取条件。",
+    "error_states": "断网、版本冲突、会话失效、权限撤销和到期有不同恢复路径。",
+    "legacy_source": "web/app.js:64–67; service.py:469–525",
+    "action_ids": [
+      "ACT.WORK.SELECT_JUDGMENT",
+      "ACT.WORK.ADD_EVIDENCE",
+      "ACT.WORK.SAVE",
+      "ACT.WORK.SUBMIT",
+      "ACT.WORK.SUBMIT_NEXT",
+      "ACT.WORK.RELEASE",
+      "ACT.WORK.RENEW",
+      "ACT.WORK.RECOVER",
+      "ACT.WORK.AI_ASSIST",
+      "ACT.WORK.COMPARE_LAYOUT",
+      "ACT.WORK.RUBRIC",
+      "ACT.WORK.EDIT_ANSWER",
+      "ACT.WORK.EDIT_REASON",
+      "ACT.WORK.ATTACHMENT",
+      "ACT.WORK.REMOVE_ATTACHMENT"
+    ],
+    "primary_action_candidates": [
+      "ACT.WORK.SUBMIT"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p14",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P14"
+  },
+  {
+    "id": "P15",
+    "title": "提交与修订记录",
+    "route": "/assignments/:id/history",
+    "roles": [
+      "expert",
+      "reviewer",
+      "operator",
+      "auditor"
+    ],
+    "goal": "理解某次作业为什么通过或被退回，恢复正确版本。",
+    "layout": "按 revision 的时间线；原文、证据、审核意见与返工 diff；责任行动固定。",
+    "primary_intent": "修订或提出申诉",
+    "why": "返工必须定位到规则和内容，原提交永远可追溯。",
+    "rejected_alternative": "不覆盖旧提交；不把不同轮审核理由合并成无来源文本。",
+    "empty_state": "未提交显示草稿状态和继续入口。",
+    "error_states": "申诉处理中锁住冲突修订；后续规则不改变当前返工依据。",
+    "legacy_source": "web/app.js:63,72; service.py:527–547,598–623",
+    "action_ids": [
+      "ACT.SUBMISSION.REVISE",
+      "ACT.SUBMISSION.DIFF",
+      "ACT.APPEAL.OPEN"
+    ],
+    "primary_action_candidates": [
+      "ACT.SUBMISSION.REVISE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p15",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P15"
+  },
+  {
+    "id": "P16",
+    "title": "专家目录",
+    "route": "/experts",
+    "roles": [
+      "operator",
+      "auditor"
+    ],
+    "goal": "看清供给、资质缺口和实际作业能力。",
+    "layout": "按领域与资格过滤的表格；低样本明确；邀请入口和待审核计数。",
+    "primary_intent": "邀请专家",
+    "why": "将已确认能力与自报经历分层，避免一个综合排名误导分配。",
+    "rejected_alternative": "不公开跨领域总榜；不显示未经确认的个人敏感资料。",
+    "empty_state": "给出邀请与公开招募的差异，选择合适入口。",
+    "error_states": "资格过期不删历史；接口字段按权限裁剪。",
+    "legacy_source": "web/app.js:51–52; service.py:164–181",
+    "action_ids": [
+      "ACT.EXPERT.INVITE",
+      "ACT.EXPERT.OPEN",
+      "ACT.EXPERT.RECRUIT"
+    ],
+    "primary_action_candidates": [
+      "ACT.EXPERT.INVITE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p16",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P16"
+  },
+  {
+    "id": "P17",
+    "title": "专家档案",
+    "route": "/experts/:id",
+    "roles": [
+      "operator",
+      "expert",
+      "auditor"
+    ],
+    "goal": "对照证据理解某人的领域资格与近期工作表现。",
+    "layout": "资料、领域能力、项目记录、质量样本、本人收入入口各自授权。",
+    "primary_intent": "补齐资格或安排校准",
+    "why": "可靠性按任务情境评估，少量数据不生成精确结论。",
+    "rejected_alternative": "不将一次 Gold 失败转为永久信誉惩罚；不展示全平台工资对比。",
+    "empty_state": "新专家展示已知证据和下一步校准。",
+    "error_states": "材料待审核和外部核验未接通明确分开；受限区域不拉取数据。",
+    "legacy_source": "web/app.js:53,87",
+    "action_ids": [
+      "ACT.EXPERT.PROFILE_SAVE",
+      "ACT.EXPERT.CREDENTIAL_REVIEW",
+      "ACT.EXPERT.CALIBRATE",
+      "ACT.EXPERT.SUSPEND",
+      "ACT.EXPERT.RESTORE"
+    ],
+    "primary_action_candidates": [
+      "ACT.EXPERT.CALIBRATE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p17",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P17"
+  },
+  {
+    "id": "P18",
+    "title": "准入审核",
+    "route": "/applications",
+    "roles": [
+      "operator"
+    ],
+    "goal": "公平地处理申请，留下具体理由与补充要求。",
+    "layout": "申请队列与材料对照；审批标准、考试状态、验证状态分列。",
+    "primary_intent": "提交准入决定",
+    "why": "准入、领域资格和项目校准是不同门槛，分别记录。",
+    "rejected_alternative": "不因考试通过自动批准；不对拒绝只给模糊模板。",
+    "empty_state": "当前没有申请时展示招募入口。",
+    "error_states": "重复处理冲突返回新状态；需要外部资质时不得以人工声明冒充验证。",
+    "legacy_source": "web/app.js:55; service.py:183–192",
+    "action_ids": [
+      "ACT.ADMISSION.SUBMIT",
+      "ACT.ADMISSION.REQUEST_INFO",
+      "ACT.ADMISSION.SELECT_DECISION"
+    ],
+    "primary_action_candidates": [
+      "ACT.ADMISSION.SUBMIT"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p18",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P18"
+  },
+  {
+    "id": "P19",
+    "title": "质量队列",
+    "route": "/quality",
+    "roles": [
+      "reviewer",
+      "operator",
+      "auditor"
+    ],
+    "goal": "按风险和等待时间进入下一项可处理质量工作。",
+    "layout": "待审核、分歧、申诉三个队列；任务级风险提示；过滤和领取状态。",
+    "primary_intent": "开始审核",
+    "why": "将待做决定放在首位；风险提示作为线索而非自动结论。",
+    "rejected_alternative": "不把每份作业展开成长卡片；不只按最近时间导致旧任务饥饿。",
+    "empty_state": "已清空显示最近结果和刷新时间。",
+    "error_states": "别人已领取则不覆盖；超时锁可恢复；部分队列故障单独告警。",
+    "legacy_source": "web/app.js:69; service.py:549–554",
+    "action_ids": [
+      "ACT.REVIEW.CLAIM",
+      "ACT.QUALITY.FILTER_RISK",
+      "ACT.QUALITY.AGGREGATE"
+    ],
+    "primary_action_candidates": [
+      "ACT.REVIEW.CLAIM"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p19",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P19"
+  },
+  {
+    "id": "P20",
+    "title": "审核工作台",
+    "route": "/reviews/:id",
+    "roles": [
+      "reviewer"
+    ],
+    "goal": "依据冻结规则和原始证据作出劳动验收决定。",
+    "layout": "专注壳；证据与提交对照；标准核对；无默认选中的决定组与理由。",
+    "primary_intent": "提交审核决定",
+    "why": "将责任选择明确化，避免默认通过或先看多数意见造成偏差。",
+    "rejected_alternative": "不用弹窗承载长阅读；不把模型答案错误自动视为专家作业错误。",
+    "empty_state": "审核锁失效只读保留笔记，允许重新领取。",
+    "error_states": "自审禁止；并发结论冲突；缺理由不可提交；未知结果查回执。",
+    "legacy_source": "web/app.js:70; service.py:566–596",
+    "action_ids": [
+      "ACT.REVIEW.SELECT_DECISION",
+      "ACT.REVIEW.ADD_ISSUE",
+      "ACT.REVIEW.SUBMIT",
+      "ACT.REVIEW.RELEASE"
+    ],
+    "primary_action_candidates": [
+      "ACT.REVIEW.SUBMIT"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p20",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P20"
+  },
+  {
+    "id": "P21",
+    "title": "分歧裁决",
+    "route": "/adjudications/:id",
+    "roles": [
+      "adjudicator"
+    ],
+    "goal": "形成可解释的最终交付结论，同时保留独立意见。",
+    "layout": "匿名意见并列、规则和证据、聚合分布按需展开、最终结论编辑。",
+    "primary_intent": "保存裁决",
+    "why": "仲裁可以选择已有提交或产生新结论，不能强迫多数胜出。",
+    "rejected_alternative": "不将少数票自动删掉或扣款；不让裁决者同时是本题提交者。",
+    "empty_state": "无足够证据时可退回修订规则或补充专家。",
+    "error_states": "重复裁决保留版本；数据已冻结时更正必须产生新数据集。",
+    "legacy_source": "web/app.js:71; service.py:625–634",
+    "action_ids": [
+      "ACT.ADJUDICATION.CLAIM",
+      "ACT.ADJUDICATION.RESOLVE",
+      "ACT.ADJUDICATION.ESCALATE",
+      "ACT.ADJUDICATION.REOPEN"
+    ],
+    "primary_action_candidates": [
+      "ACT.ADJUDICATION.CLAIM",
+      "ACT.ADJUDICATION.RESOLVE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p21",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P21"
+  },
+  {
+    "id": "P22",
+    "title": "申诉与独立复核",
+    "route": "/appeals/:id",
+    "roles": [
+      "expert",
+      "appeal_reviewer",
+      "operator",
+      "auditor"
+    ],
+    "goal": "在同一证据链上完成申诉、受理与独立决定。",
+    "layout": "原提交、原审核理由、申诉材料、状态时间线；原审核人只读。",
+    "primary_intent": "提交申诉或复核决定",
+    "why": "申诉是质量治理的一部分，不能要求用户去另一个渠道重述上下文。",
+    "rejected_alternative": "不预选维持原判；不允许原审核员审批自己的决定。",
+    "empty_state": "暂无申诉时给适用范围与期限。",
+    "error_states": "没有独立复核人显示阻塞；申诉与返工并行冲突由状态机阻止。",
+    "legacy_source": "web/app.js:72–73; service.py:598–623",
+    "action_ids": [
+      "ACT.APPEAL.SUBMIT",
+      "ACT.APPEAL.CLAIM",
+      "ACT.APPEAL.DECIDE",
+      "ACT.APPEAL.WITHDRAW"
+    ],
+    "primary_action_candidates": [
+      "ACT.APPEAL.SUBMIT",
+      "ACT.APPEAL.DECIDE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p22",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P22"
+  },
+  {
+    "id": "P23",
+    "title": "我的报酬",
+    "route": "/earnings",
+    "roles": [
+      "expert"
+    ],
+    "goal": "知道每笔劳动何时验收、何时处理、付款证据是什么。",
+    "layout": "三个简明金额区间；逐项时间线；按项目筛选；可下载本人明细。",
+    "primary_intent": "查看异常或下载明细",
+    "why": "专家先需要明白钱的状态，再需要财务技术字段。",
+    "rejected_alternative": "不把已验收金额标为已到账；不展示其他收款人的凭证。",
+    "empty_state": "没有验收收入解释计酬规则和作业入口。",
+    "error_states": "异常付款给可追踪工单；撤销批次不让应付消失。",
+    "legacy_source": "web/app.js:74; service.py:644–653",
+    "action_ids": [
+      "ACT.EARNINGS.DETAIL",
+      "ACT.EARNINGS.EXPORT",
+      "ACT.EARNINGS.QUESTION",
+      "ACT.EARNINGS.PAYEE_PROFILE"
+    ],
+    "primary_action_candidates": [
+      "ACT.EARNINGS.EXPORT"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p23",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P23"
+  },
+  {
+    "id": "P24",
+    "title": "应付与结算准备",
+    "route": "/finance/payables",
+    "roles": [
+      "finance",
+      "auditor"
+    ],
+    "goal": "选中可结算劳动并建立可核对的付款批次。",
+    "layout": "可付明细表、过滤、金额汇总和批次预览；金额按币种隔离。",
+    "primary_intent": "生成结算批次",
+    "why": "确认的是准确的对象集合与金额，不能只点一次没有上下文的付款按钮。",
+    "rejected_alternative": "不把不同币种相加；不把部分选择误解为全部应付。",
+    "empty_state": "暂无应付说明来源，不展示伪造收入。",
+    "error_states": "并发归批、金额更正或异常冻结时重新预览；原记录不改写。",
+    "legacy_source": "web/app.js:74; service.py:655–665",
+    "action_ids": [
+      "ACT.FINANCE.PREVIEW_BATCH",
+      "ACT.FINANCE.CREATE_BATCH",
+      "ACT.FINANCE.ADJUST",
+      "ACT.FINANCE.EXPORT"
+    ],
+    "primary_action_candidates": [
+      "ACT.FINANCE.CREATE_BATCH"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p24",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P24"
+  },
+  {
+    "id": "P25",
+    "title": "付款批次与对账",
+    "route": "/finance/batches/:id",
+    "roles": [
+      "finance",
+      "auditor"
+    ],
+    "goal": "逐收款项核对外部付款事实，处理部分付款和异常。",
+    "layout": "批次总览、付款项、凭证、双人签名、审计；危险动作在上下文下方。",
+    "primary_intent": "核验外部付款",
+    "why": "付款状态以明细事实推进；双人控制不能仅做按钮隐藏。",
+    "rejected_alternative": "不把录入凭证当转账；不允许同一人创建和最终核验。",
+    "empty_state": "待外部付款时说明本平台不发起转账。",
+    "error_states": "重复凭证、金额不符、部分付款、未知结果进入待核查，不自动重付。",
+    "legacy_source": "web/app.js:75; service.py:667–688",
+    "action_ids": [
+      "ACT.FINANCE.ADD_EVIDENCE",
+      "ACT.FINANCE.CONFIRM_EVIDENCE",
+      "ACT.FINANCE.DISPUTE",
+      "ACT.FINANCE.CANCEL_BATCH",
+      "ACT.FINANCE.APPROVE_ADJUSTMENT",
+      "ACT.FINANCE.VERIFY_PAYEE",
+      "ACT.FINANCE.RECONCILE"
+    ],
+    "primary_action_candidates": [
+      "ACT.FINANCE.ADD_EVIDENCE",
+      "ACT.FINANCE.CONFIRM_EVIDENCE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p25",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P25"
+  },
+  {
+    "id": "P26",
+    "title": "数据集与导出",
+    "route": "/projects/:id/datasets",
+    "roles": [
+      "operator",
+      "reviewer",
+      "auditor"
+    ],
+    "goal": "生成有版本、用途和谱系的交付数据。",
+    "layout": "预检、用途、样本计数、排除原因、冻结 manifest、导出任务状态。",
+    "primary_intent": "冻结并生成导出",
+    "why": "导出是交付承诺，需要稳定快照和可解释排除。",
+    "rejected_alternative": "不导出未裁决、Gold 或 eval 到训练包；不每次下载动态改变内容。",
+    "empty_state": "无可交付数据列出需要完成的质量步骤。",
+    "error_states": "跨切分重复、权限或文件故障阻止冻结；失败可重试相同快照。",
+    "legacy_source": "web/app.js:50; service.py:755–782",
+    "action_ids": [
+      "ACT.DATASET.PRECHECK",
+      "ACT.DATASET.FREEZE",
+      "ACT.DATASET.EXPORT",
+      "ACT.DATASET.REVOKE"
+    ],
+    "primary_action_candidates": [
+      "ACT.DATASET.FREEZE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p26",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P26"
+  },
+  {
+    "id": "P27",
+    "title": "模型评测与对比",
+    "route": "/evaluations",
+    "roles": [
+      "operator",
+      "reviewer",
+      "auditor"
+    ],
+    "goal": "在独立且冻结的数据上比较指定模型输出。",
+    "layout": "选择数据集、导入预测或配置受控运行、运行详情、错误样本与覆盖率。",
+    "primary_intent": "运行评测",
+    "why": "把评测对象、模型输出与评价器版本固定，避免结果无法复现。",
+    "rejected_alternative": "不把漏答样本移出分母；不将演示预测误标在线真实模型运行。",
+    "empty_state": "无 eval 集给创建与切分要求。",
+    "error_states": "模型超时保留部分状态；失败不造分数；污染集禁止比较。",
+    "legacy_source": "web/app.js:76–77; service.py:784–815",
+    "action_ids": [
+      "ACT.EVAL.IMPORT_PREDICTIONS",
+      "ACT.EVAL.RUN",
+      "ACT.EVAL.COMPARE",
+      "ACT.EVAL.TO_FEEDBACK",
+      "ACT.EVAL.GENERATE_PREDICTIONS"
+    ],
+    "primary_action_candidates": [
+      "ACT.EVAL.RUN"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p27",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P27"
+  },
+  {
+    "id": "P28",
+    "title": "分析与改进",
+    "route": "/insights",
+    "roles": [
+      "operator",
+      "reviewer",
+      "finance",
+      "auditor"
+    ],
+    "goal": "识别质量、效率和成本变化，定位可行动原因。",
+    "layout": "少量指标加分母和样本量；时间/版本/领域分段；下钻到任务。",
+    "primary_intent": "查看导致变化的样本",
+    "why": "分析必须连接证据与改动，避免只展示好看的总量。",
+    "rejected_alternative": "不将任务重复份数当独立样本；不对低样本显示精确质量排行。",
+    "empty_state": "数据不足显示已覆盖数量、缺口和定义。",
+    "error_states": "延迟数据显式标 as_of；无权限的财务指标整块不可请求。",
+    "legacy_source": "service.py:708–747",
+    "action_ids": [
+      "ACT.ANALYTICS.DRILLDOWN",
+      "ACT.ANALYTICS.COMPARE_COHORT",
+      "ACT.ANALYTICS.EXPORT"
+    ],
+    "primary_action_candidates": [
+      "ACT.ANALYTICS.DRILLDOWN"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p28",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P28"
+  },
+  {
+    "id": "P29",
+    "title": "反馈与问题处理",
+    "route": "/feedback",
+    "roles": [
+      "operator",
+      "expert",
+      "reviewer",
+      "finance"
+    ],
+    "goal": "带着任务上下文报告问题并看到处理结果。",
+    "layout": "分类、关联实体、描述、可选附件和状态时间线；必要时匿名化。",
+    "primary_intent": "提交反馈",
+    "why": "让标准问题、系统缺陷和申诉分流，同时复用可授权上下文。",
+    "rejected_alternative": "不把普通反馈误送法律申诉流程；不自动上传整份敏感任务。",
+    "empty_state": "无反馈展示类别样例和帮助搜索。",
+    "error_states": "敏感附件确认；重复工单关联但不吞掉用户报告。",
+    "legacy_source": "web/app.js:78–79; service.py:690–706",
+    "action_ids": [
+      "ACT.FEEDBACK.CREATE",
+      "ACT.FEEDBACK.RESPOND",
+      "ACT.FEEDBACK.REOPEN"
+    ],
+    "primary_action_candidates": [
+      "ACT.FEEDBACK.CREATE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p29",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P29"
+  },
+  {
+    "id": "P30",
+    "title": "集成与外发",
+    "route": "/settings/integrations",
+    "roles": [
+      "owner",
+      "operator"
+    ],
+    "goal": "明确哪些能力已真正接通、会外发什么数据。",
+    "layout": "连接卡列真实状态、权限和最近验收；配置、测试、授权、运行记录独立。",
+    "primary_intent": "验证连接",
+    "why": "凭据存在与服务可用不同，数据外发必须单独授权。",
+    "rejected_alternative": "不把安装依赖标为已连接；不把第三方管理页面嵌成主工作台。",
+    "empty_state": "未配置时核心仍可用，说明适配器作用。",
+    "error_states": "网络失败、鉴权失败、schema 变化、超时或重复投递分别处理。",
+    "legacy_source": "web/app.js:80; integrations.py; service.py:845–868",
+    "action_ids": [
+      "ACT.INTEGRATION.CONFIGURE",
+      "ACT.INTEGRATION.VERIFY",
+      "ACT.INTEGRATION.ENABLE",
+      "ACT.INTEGRATION.DISABLE",
+      "ACT.INTEGRATION.RETRY",
+      "ACT.INTEGRATION.REVOKE"
+    ],
+    "primary_action_candidates": [
+      "ACT.INTEGRATION.VERIFY",
+      "ACT.INTEGRATION.ENABLE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p30",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P30"
+  },
+  {
+    "id": "P31",
+    "title": "审计与记录",
+    "route": "/settings/audit",
+    "roles": [
+      "owner",
+      "auditor"
+    ],
+    "goal": "追溯某一决定由谁在什么依据下作出。",
+    "layout": "按实体、操作者、时间和 request_id 检索；脱敏前后摘要和关联回执。",
+    "primary_intent": "定位事件",
+    "why": "审计围绕业务责任组织，不能让用户手工搜一片原始 JSON。",
+    "rejected_alternative": "不允许前端删除审计记录；不将本地哈希链称作不可篡改存储。",
+    "empty_state": "无记录只在空白工作区成立，数据丢失须告警。",
+    "error_states": "权限不足不泄漏事件存在；导出脱敏、记录自身审计。",
+    "legacy_source": "web/app.js:81; db.py:115–131",
+    "action_ids": [
+      "ACT.AUDIT.SEARCH",
+      "ACT.AUDIT.VERIFY",
+      "ACT.AUDIT.EXPORT"
+    ],
+    "primary_action_candidates": [
+      "ACT.AUDIT.SEARCH"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p31",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P31"
+  },
+  {
+    "id": "P32",
+    "title": "团队与运行设置",
+    "route": "/settings",
+    "roles": [
+      "owner"
+    ],
+    "goal": "管理成员权限、政策和部署健康，避免影响正常工作。",
+    "layout": "成员/权限/政策/运行/备份页签；日常与高风险设置分区。",
+    "primary_intent": "完成有阻塞的配置",
+    "why": "设置低频但高影响，按作用范围展示与预检。",
+    "rejected_alternative": "不让 owner 默认获得所有资金权限；不在正常作业时弹运维信息。",
+    "empty_state": "新环境显示必须完成的检查，不用空白复杂面板。",
+    "error_states": "修改权限和恢复备份要重新认证；锁定本人或最后 owner 被拒绝。",
+    "legacy_source": "web/app.js:80–84; scripts/backup.py; scripts/restore.py",
+    "action_ids": [
+      "ACT.TEAM.INVITE",
+      "ACT.TEAM.ROLE_CHANGE",
+      "ACT.SETTINGS.POLICY_SAVE",
+      "ACT.OPS.HEALTH",
+      "ACT.OPS.BACKUP",
+      "ACT.OPS.RESTORE_VALIDATE",
+      "ACT.OPS.RESTORE_COMMIT"
+    ],
+    "primary_action_candidates": [
+      "ACT.TEAM.INVITE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p32",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P32"
+  },
+  {
+    "id": "P33",
+    "title": "个人账号与偏好",
+    "route": "/account",
+    "roles": [
+      "operator",
+      "expert",
+      "reviewer",
+      "finance",
+      "owner"
+    ],
+    "goal": "管理自己的登录安全、通知和阅读偏好。",
+    "layout": "资料、登录与设备、通知、显示与键盘四组；不把权限赋予个人编辑。",
+    "primary_intent": "保存个人设置",
+    "why": "控制权在用户，偏好更改不影响组织规则。",
+    "rejected_alternative": "不把主题、键盘和收款资料混在一张长表里；不将密码存本地。",
+    "empty_state": "无额外会话显示当前会话。",
+    "error_states": "改密撤销其他会话；敏感资料变更需重新认证与确认。",
+    "legacy_source": "web/app.js:83–84; service.py:140–149",
+    "action_ids": [
+      "ACT.ACCOUNT.SAVE",
+      "ACT.ACCOUNT.PASSWORD",
+      "ACT.ACCOUNT.REVOKE_SESSION",
+      "ACT.ACCOUNT.DATA_REQUEST"
+    ],
+    "primary_action_candidates": [
+      "ACT.ACCOUNT.SAVE"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p33",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P33"
+  },
+  {
+    "id": "P34",
+    "title": "帮助与使用说明",
+    "route": "/help",
+    "roles": [
+      "public",
+      "operator",
+      "expert",
+      "reviewer",
+      "finance"
+    ],
+    "goal": "在当前任务中获得精确说明而不丢上下文。",
+    "layout": "按职责和常见问题搜索；规则定义与短演练；上下文深链接。",
+    "primary_intent": "找到对应流程说明",
+    "why": "解释在需要时出现，减少强制入门教程。",
+    "rejected_alternative": "不让用户完成长导览才能开始；不把产品宣传当帮助。",
+    "empty_state": "搜索无结果提供带上下文反馈。",
+    "error_states": "过时文档展示适用版本；外链新开并说明会离开平台。",
+    "legacy_source": "web/app.js:82",
+    "action_ids": [
+      "ACT.HELP.SEARCH",
+      "ACT.HELP.TOUR"
+    ],
+    "primary_action_candidates": [
+      "ACT.HELP.SEARCH"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p34",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P34"
+  },
+  {
+    "id": "P35",
+    "title": "招募页与招募管理",
+    "route": "/recruitment/:id",
+    "roles": [
+      "public",
+      "operator"
+    ],
+    "goal": "发布清晰可信的专家机会，管理申请入口和供给来源。",
+    "layout": "公开页显示工作、条件和声明；内部页显示资格、容量、来源和申请漏斗。",
+    "primary_intent": "申请加入或发布招募",
+    "why": "让申请之前的预期透明，避免收集无用材料与不可兑现的收入承诺。",
+    "rejected_alternative": "不虚构需求数量和保证收入；不公开内部客户数据或题库。",
+    "empty_state": "尚未发布仅内部预览；关闭后保留原申请查询。",
+    "error_states": "项目结束、过期链接、异常流量和重复申请明确处理。",
+    "legacy_source": "新能力；旧版仅有注册申请",
+    "action_ids": [
+      "ACT.RECRUITMENT.SAVE",
+      "ACT.RECRUITMENT.PUBLISH",
+      "ACT.RECRUITMENT.PAUSE",
+      "ACT.RECRUITMENT.APPLY"
+    ],
+    "primary_action_candidates": [
+      "ACT.RECRUITMENT.PUBLISH",
+      "ACT.RECRUITMENT.APPLY"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p35",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P35"
+  },
+  {
+    "id": "P36",
+    "title": "任务与后台作业进度",
+    "route": "/jobs/:id",
+    "roles": [
+      "operator",
+      "reviewer",
+      "finance",
+      "owner"
+    ],
+    "goal": "在可离开页面的情况下跟踪长任务和恢复失败。",
+    "layout": "阶段、真实数量、耗时、错误报告、取消及重试；不伪造百分比。",
+    "primary_intent": "处理失败或查看结果",
+    "why": "导入、导出、评分和备份共享可观察运行方式。",
+    "rejected_alternative": "不阻塞页面等待长请求；不在不可中断提交阶段提供假取消。",
+    "empty_state": "任务尚未开始显示排队与等待条件。",
+    "error_states": "服务重启从 checkpoint 恢复；重复运行保留 job 关联和输入快照。",
+    "legacy_source": "新能力；替代同步长请求",
+    "action_ids": [
+      "ACT.JOB.RETRY",
+      "ACT.JOB.CANCEL",
+      "ACT.JOB.DOWNLOAD_RESULT",
+      "ACT.JOB.ERROR_DETAILS"
+    ],
+    "primary_action_candidates": [
+      "ACT.JOB.RETRY",
+      "ACT.JOB.DOWNLOAD_RESULT"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p36",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P36"
+  },
+  {
+    "id": "P37",
+    "title": "资格题库与 Gold 管理",
+    "route": "/quality/reference-library",
+    "roles": [
+      "operator",
+      "reference_curator"
+    ],
+    "goal": "维护可审核的标准答案与校准题，控制曝光与版本。",
+    "layout": "受控题库列表；题目/规则/答案分权编辑；预览、试跑、发布、退役和曝光记录。",
+    "primary_intent": "发布经过试跑的题库版本",
+    "why": "没有题目维护与退役流程，资格测验只能是固定演示。",
+    "rejected_alternative": "不把公开样例直接当生产题库，不让普通审核队列返回 Gold 答案。",
+    "empty_state": "尚无题库，创建草稿或导入受控样本；禁止自动通过资格。",
+    "error_states": "规则失效、答案分歧、曝光过高、答案缺失或复核不独立时阻止发布。",
+    "legacy_source": "新增；旧版 quality.py 为固定演示题",
+    "action_ids": [
+      "ACT.REFERENCE.SAVE",
+      "ACT.REFERENCE.IMPORT",
+      "ACT.REFERENCE.PREVIEW",
+      "ACT.REFERENCE.PILOT",
+      "ACT.REFERENCE.PUBLISH",
+      "ACT.REFERENCE.RETIRE",
+      "ACT.REFERENCE.REEVALUATE"
+    ],
+    "primary_action_candidates": [
+      "ACT.REFERENCE.PUBLISH"
+    ],
+    "primary_selection_rule": "按实体状态和当前能力选一个主动作；无可行动项时不强行显示。其余动作使用次级或上下文入口。",
+    "read_model": "screen-projection/p37",
+    "acceptance_states": [
+      "loading",
+      "ready",
+      "empty",
+      "filtered_empty",
+      "error",
+      "forbidden",
+      "stale_or_conflict",
+      "narrow_viewport"
+    ],
+    "fetch_operation": "READ.SCREEN.P37"
+  }
+]

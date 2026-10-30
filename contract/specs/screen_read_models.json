@@ -1,0 +1,756 @@
+[
+  {
+    "id": "READ.SCREEN.P01",
+    "screen_id": "P01",
+    "method": "GET",
+    "path": "/api/v2/views/login",
+    "visible_fields_spec": [
+      "deployment_mode",
+      "workspace_label",
+      "auth_providers",
+      "recovery_available",
+      "demo_available"
+    ],
+    "redaction": "不返回成员列表或邮箱存在性",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P02",
+    "screen_id": "P02",
+    "method": "GET",
+    "path": "/api/v2/views/applications/current",
+    "visible_fields_spec": [
+      "campaign_public",
+      "own_application_draft",
+      "required_fields",
+      "consent_versions",
+      "upload_status"
+    ],
+    "redaction": "无正式题答案，无其他申请人",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P03",
+    "screen_id": "P03",
+    "method": "GET",
+    "path": "/api/v2/views/onboarding",
+    "visible_fields_spec": [
+      "own_application_status",
+      "missing_fields",
+      "qualification_requirements",
+      "next_actions",
+      "review_owner_public"
+    ],
+    "redaction": "无内部负面备注和未经授权审核材料",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P04",
+    "screen_id": "P04",
+    "method": "GET",
+    "path": "/api/v2/views/qualification-attempts/{id}",
+    "visible_fields_spec": [
+      "attempt_id",
+      "reference_version_public",
+      "instructions",
+      "questions_public",
+      "own_draft",
+      "server_deadline",
+      "remaining_attempts"
+    ],
+    "redaction": "不含Gold答案/评分key/他人回答",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P05",
+    "screen_id": "P05",
+    "method": "GET",
+    "path": "/api/v2/views/work",
+    "visible_fields_spec": [
+      "continue_assignment",
+      "actionable_queue",
+      "blockers",
+      "progress_summary",
+      "as_of"
+    ],
+    "redaction": "按persona和scope投影，财务数据不发给无权角色",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P06",
+    "screen_id": "P06",
+    "method": "GET",
+    "path": "/api/v2/views/projects",
+    "visible_fields_spec": [
+      "rows",
+      "cursor",
+      "total_authorized"
+    ],
+    "redaction": "不查无权限项目计数",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "name",
+        "status",
+        "progress",
+        "blocker",
+        "owner_public",
+        "updated_at"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P07",
+    "screen_id": "P07",
+    "method": "GET",
+    "path": "/api/v2/views/project-drafts/{id}",
+    "visible_fields_spec": [
+      "draft",
+      "template_catalog",
+      "field_errors",
+      "publish_checklist",
+      "estimated_commitment"
+    ],
+    "redaction": "模板可预览，AI起草是可选状态",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P08",
+    "screen_id": "P08",
+    "method": "GET",
+    "path": "/api/v2/views/imports/{id}",
+    "visible_fields_spec": [
+      "source_file_summary",
+      "mapping",
+      "preview_rows",
+      "error_counts",
+      "error_rows",
+      "attachments",
+      "preflight",
+      "job"
+    ],
+    "redaction": "预览遵守源数据scope，不附内部secret",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P09",
+    "screen_id": "P09",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}",
+    "visible_fields_spec": [
+      "project",
+      "rule_snapshot",
+      "delivery_counts",
+      "blockers",
+      "recent_events",
+      "available_tabs"
+    ],
+    "redaction": "无权财务区不拉数据",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P10",
+    "screen_id": "P10",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}/rules/{version}",
+    "visible_fields_spec": [
+      "public_rule",
+      "version_history",
+      "change_summary",
+      "impact_counts",
+      "editable_draft_if_authorized"
+    ],
+    "redaction": "Gold答案另接口另授权",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P11",
+    "screen_id": "P11",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}/tasks",
+    "visible_fields_spec": [
+      "rows",
+      "cursor",
+      "selection_summary"
+    ],
+    "redaction": "普通列表不返回完整回答/参考答案",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "status",
+        "source_public",
+        "assignment_counts",
+        "risk",
+        "updated_at"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P12",
+    "screen_id": "P12",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}/allocation",
+    "visible_fields_spec": [
+      "selection",
+      "eligible_candidates",
+      "qualification_gaps",
+      "capacity",
+      "quality_samples",
+      "preview"
+    ],
+    "redaction": "个人敏感资料与收款信息不返回",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P13",
+    "screen_id": "P13",
+    "method": "GET",
+    "path": "/api/v2/views/available-tasks",
+    "visible_fields_spec": [
+      "rows",
+      "cursor",
+      "eligibility_codes"
+    ],
+    "redaction": "不返回题目Gold属性或竞争者身份",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "project",
+        "domain",
+        "reward",
+        "terms",
+        "availability"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P14",
+    "screen_id": "P14",
+    "method": "GET",
+    "path": "/api/v2/views/assignments/{id}/work",
+    "visible_fields_spec": [
+      "assignment",
+      "lease_public",
+      "rule_snapshot",
+      "input_public",
+      "blind_candidates",
+      "own_draft",
+      "save_receipt",
+      "aid_policy"
+    ],
+    "redaction": "无他人答案、模型真实身份(盲评时)、Gold答案或参考决定",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P15",
+    "screen_id": "P15",
+    "method": "GET",
+    "path": "/api/v2/views/assignments/{id}/history",
+    "visible_fields_spec": [
+      "submission_revisions",
+      "review_public_reasons",
+      "revision_diff",
+      "appeal_status",
+      "own_actions"
+    ],
+    "redaction": "内部风控细节单独受控",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P16",
+    "screen_id": "P16",
+    "method": "GET",
+    "path": "/api/v2/views/experts",
+    "visible_fields_spec": [
+      "rows",
+      "cursor"
+    ],
+    "redaction": "无身份证/收款详情；未授权邮箱脱敏",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "display_name",
+        "domains",
+        "qualification_status",
+        "evidence_counts",
+        "availability"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P17",
+    "screen_id": "P17",
+    "method": "GET",
+    "path": "/api/v2/views/experts/{id}",
+    "visible_fields_spec": [
+      "public_profile",
+      "self_reported",
+      "verified_evidence_summary",
+      "domain_quality_sample_sizes",
+      "work_history"
+    ],
+    "redaction": "本人/运营不同投影，原材料按单独download权限",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P18",
+    "screen_id": "P18",
+    "method": "GET",
+    "path": "/api/v2/views/applications",
+    "visible_fields_spec": [
+      "rows",
+      "selected_application_evidence",
+      "decision_criteria",
+      "cursor"
+    ],
+    "redaction": "面试/材料仅准入审核者，auditor只读允许字段",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "stage",
+        "requirements",
+        "submitted_at"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P19",
+    "screen_id": "P19",
+    "method": "GET",
+    "path": "/api/v2/views/quality",
+    "visible_fields_spec": [
+      "review_queue",
+      "adjudication_queue",
+      "appeal_queue",
+      "risk_reason_counts",
+      "oldest_waiting"
+    ],
+    "redaction": "不提前把所有人答案送给尚未分配的专家",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P20",
+    "screen_id": "P20",
+    "method": "GET",
+    "path": "/api/v2/views/reviews/{id}",
+    "visible_fields_spec": [
+      "review_lease",
+      "submission_revision",
+      "rule_snapshot",
+      "original_evidence",
+      "issue_form",
+      "own_notes"
+    ],
+    "redaction": "默认无聚合投票，未决判断无默认值",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P21",
+    "screen_id": "P21",
+    "method": "GET",
+    "path": "/api/v2/views/adjudications/{id}",
+    "visible_fields_spec": [
+      "lease",
+      "anonymous_submissions",
+      "rule_snapshot",
+      "evidence",
+      "aggregate_on_demand",
+      "prior_decisions"
+    ],
+    "redaction": "不含不必要的身份信誉以免影响独立判断",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P22",
+    "screen_id": "P22",
+    "method": "GET",
+    "path": "/api/v2/views/appeals/{id}",
+    "visible_fields_spec": [
+      "original_submission",
+      "public_decision",
+      "appeal_evidence",
+      "timeline",
+      "lease_if_reviewer"
+    ],
+    "redaction": "原审核人不能看到并执行独立决定控件",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P23",
+    "screen_id": "P23",
+    "method": "GET",
+    "path": "/api/v2/views/earnings",
+    "visible_fields_spec": [
+      "own_totals_by_currency",
+      "own_entries",
+      "own_batches_public",
+      "own_payee_masked"
+    ],
+    "redaction": "不含其他人的姓名、账号和凭证",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P24",
+    "screen_id": "P24",
+    "method": "GET",
+    "path": "/api/v2/views/finance/payables",
+    "visible_fields_spec": [
+      "authorized_payables",
+      "currency_groups",
+      "holds",
+      "selection_summary",
+      "preview"
+    ],
+    "redaction": "未授权审计员看脱敏版本",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P25",
+    "screen_id": "P25",
+    "method": "GET",
+    "path": "/api/v2/views/finance/batches/{id}",
+    "visible_fields_spec": [
+      "batch_derived_state",
+      "payment_items",
+      "pending_allocations",
+      "evidence_masked",
+      "checker_status",
+      "adjustments"
+    ],
+    "redaction": "敏感收款只按实际职责显示；原凭证下载再次授权",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P26",
+    "screen_id": "P26",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}/datasets",
+    "visible_fields_spec": [
+      "datasets",
+      "validation_reports",
+      "exclusion_reasons",
+      "manifests",
+      "exports",
+      "revocation_impacts"
+    ],
+    "redaction": "Gold与eval污染细节仅有管理scope者",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P27",
+    "screen_id": "P27",
+    "method": "GET",
+    "path": "/api/v2/views/evaluations",
+    "visible_fields_spec": [
+      "frozen_eval_catalog",
+      "prediction_sets",
+      "runs",
+      "coverage",
+      "error_summary",
+      "model_origins"
+    ],
+    "redaction": "不能把synthetic标online；原文按权限加载",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P28",
+    "screen_id": "P28",
+    "method": "GET",
+    "path": "/api/v2/views/insights",
+    "visible_fields_spec": [
+      "metric_definitions",
+      "series",
+      "denominators",
+      "sample_sizes",
+      "cohort",
+      "as_of",
+      "drilldown_ids"
+    ],
+    "redaction": "不返回无权财务指标，不以全部count侧漏",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P29",
+    "screen_id": "P29",
+    "method": "GET",
+    "path": "/api/v2/views/feedback",
+    "visible_fields_spec": [
+      "own_or_authorized_cases",
+      "timeline",
+      "categories",
+      "context_public"
+    ],
+    "redaction": "自动附带上下文最少化，不附整份任务正文",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P30",
+    "screen_id": "P30",
+    "method": "GET",
+    "path": "/api/v2/views/integrations",
+    "visible_fields_spec": [
+      "adapter_manifest",
+      "connection_states",
+      "granted_scopes",
+      "verification_history",
+      "delivery_counts"
+    ],
+    "redaction": "never secret；外部URL去凭据参数",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P31",
+    "screen_id": "P31",
+    "method": "GET",
+    "path": "/api/v2/views/audit",
+    "visible_fields_spec": [
+      "authorized_events",
+      "entity_links",
+      "hash_verification",
+      "filters",
+      "cursor"
+    ],
+    "redaction": "脱敏后返回，无secret/prompt/Gold",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P32",
+    "screen_id": "P32",
+    "method": "GET",
+    "path": "/api/v2/views/settings",
+    "visible_fields_spec": [
+      "members_authorized",
+      "role_presets",
+      "policy_versions",
+      "health_summary",
+      "backup_status"
+    ],
+    "redaction": "每个tab重新授权，owner无默认财务数据",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P33",
+    "screen_id": "P33",
+    "method": "GET",
+    "path": "/api/v2/views/account",
+    "visible_fields_spec": [
+      "own_profile",
+      "preferences",
+      "sessions_masked",
+      "security_status",
+      "privacy_requests"
+    ],
+    "redaction": "无password hash/其他用户信息",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P34",
+    "screen_id": "P34",
+    "method": "GET",
+    "path": "/api/v2/views/help",
+    "visible_fields_spec": [
+      "guides",
+      "version",
+      "role_context",
+      "search_results"
+    ],
+    "redaction": "公开说明不能含生产题库答案",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P35",
+    "screen_id": "P35",
+    "method": "GET",
+    "path": "/api/v2/views/recruitment/{id}",
+    "visible_fields_spec": [
+      "public_snapshot",
+      "open_state",
+      "apply_link",
+      "internal_stats_if_authorized"
+    ],
+    "redaction": "内部客户、申请人名单和真实题目不公开",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P36",
+    "screen_id": "P36",
+    "method": "GET",
+    "path": "/api/v2/views/jobs/{id}",
+    "visible_fields_spec": [
+      "state",
+      "stage",
+      "counts",
+      "heartbeat",
+      "attempts",
+      "errors_redacted",
+      "artifact_metadata",
+      "allowed_actions"
+    ],
+    "redaction": "无原payload秘密或其他scope文件下载",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P37",
+    "screen_id": "P37",
+    "method": "GET",
+    "path": "/api/v2/views/reference-libraries",
+    "visible_fields_spec": [
+      "libraries",
+      "version_history",
+      "exposure_counts",
+      "pilots",
+      "impact_reports",
+      "answers_if_authorized"
+    ],
+    "redaction": "答案field单独cap控制；一般review.perform不足以获取",
+    "pagination": "表格cursor默认50、最大100；关联大内容按需单独请求",
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "response_envelope": "as_of,scope_version,data,allowed_actions,blockers,cursor",
+    "query": "非敏感范围参数；敏感文本搜索走POST READ.SEARCH；列表sort/filter使用对应字段白名单",
+    "nested_field_whitelists": {}
+  }
+]

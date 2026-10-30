@@ -1,0 +1,200 @@
+[
+  {
+    "id": "SRC-01",
+    "title": "LabelLLM 官方仓库",
+    "url": "https://github.com/opendatalab/LabelLLM",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "开源任务/作业系统结构",
+    "limitation": "源码需固定commit；不据README推定生产能力"
+  },
+  {
+    "id": "SRC-02",
+    "title": "LabelLLM 运营说明",
+    "url": "https://github.com/opendatalab/LabelLLM/wiki/User-Manual%E2%80%90Operation-Side",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "运营端与任务数据配置说明",
+    "limitation": "未登录上游实例实测"
+  },
+  {
+    "id": "SRC-03",
+    "title": "Label Studio 产品版本对比",
+    "url": "https://labelstud.io/guide/label_studio_compare",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "社区/企业功能边界",
+    "limitation": "版本变化实施前复核；不把付费功能当开源"
+  },
+  {
+    "id": "SRC-04",
+    "title": "HumanSignal 质量管理说明",
+    "url": "https://docs.humansignal.com/guide/quality",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "质量与审核工作流概念",
+    "limitation": "具体授权以实际版本为准"
+  },
+  {
+    "id": "SRC-05",
+    "title": "Langfuse Annotation Queues",
+    "url": "https://langfuse.com/docs/evaluation/evaluation-methods/annotation-queues",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "人工评分和关联观测对象",
+    "limitation": "真实服务、API版本和权限另验"
+  },
+  {
+    "id": "SRC-06",
+    "title": "Crowd-Kit 官方库",
+    "url": "https://github.com/Toloka/crowd-kit",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "结果聚合算法库",
+    "limitation": "不是完整UI；模型假设和数据条件要验证"
+  },
+  {
+    "id": "SRC-07",
+    "title": "Toloka 工作原理",
+    "url": "https://platform.toloka.ai/docs/explanation/how-the-platform-works/",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "任务平台流程说明",
+    "limitation": "不代表本轮已取得后台账号"
+  },
+  {
+    "id": "SRC-08",
+    "title": "Toloka 质量控制",
+    "url": "https://platform.toloka.ai/docs/explanation/quality-control/",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "质量控制设计范围",
+    "limitation": "不将营销效果数字复用为本产品指标"
+  },
+  {
+    "id": "SRC-09",
+    "title": "Mercor 人才帮助",
+    "url": "https://talent.docs.mercor.com/",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "申请、项目与报酬等流程帮助",
+    "limitation": "不等于验证其全部实际体验"
+  },
+  {
+    "id": "SRC-10",
+    "title": "Outlier FAQ",
+    "url": "https://outlier.ai/faq",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "专业贡献者参与流程",
+    "limitation": "报酬与可供任务受实际条件约束"
+  },
+  {
+    "id": "SRC-11",
+    "title": "Alignerr 参与流程",
+    "url": "https://www.alignerr.com/en/process",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "入驻、核验与项目参与说明",
+    "limitation": "未在本轮完成注册实测"
+  },
+  {
+    "id": "SRC-12",
+    "title": "W3C WCAG",
+    "url": "https://www.w3.org/TR/wcag/",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "对比、缩放、目标尺寸等可访问标准",
+    "limitation": "本计划以WCAG2.2 AA为目标；44px是设计目标并非所有AA控件硬要求"
+  },
+  {
+    "id": "SRC-13",
+    "title": "WAI APG Modal Dialog",
+    "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "弹窗焦点与键盘模式",
+    "limitation": "遵循模式后仍需读屏实测"
+  },
+  {
+    "id": "SRC-14",
+    "title": "WAI APG Combobox",
+    "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "组合框语义与键盘模式",
+    "limitation": "不是直接可替代可用性测试的认证"
+  },
+  {
+    "id": "SRC-15",
+    "title": "PostgreSQL Explicit Locking",
+    "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "行锁和事务锁机制",
+    "limitation": "实施锁定具体主版本并压测"
+  },
+  {
+    "id": "SRC-16",
+    "title": "PostgreSQL Transaction Isolation",
+    "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "事务隔离和并发语义",
+    "limitation": "设计不能只靠前端锁"
+  },
+  {
+    "id": "SRC-17",
+    "title": "SQLite Transaction",
+    "url": "https://www.sqlite.org/lang_transaction.html",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "单写者及事务语义",
+    "limitation": "本地与团队并发分别测试"
+  },
+  {
+    "id": "SRC-18",
+    "title": "OWASP File Upload Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "文件上传威胁与控制",
+    "limitation": "采用清单不代表已通过安全审计"
+  },
+  {
+    "id": "SRC-19",
+    "title": "OWASP Transaction Authorization",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "高风险交易授权与确认",
+    "limitation": "本产品不因采用此机制就获得金融资质"
+  },
+  {
+    "id": "SRC-20",
+    "title": "FastAPI 部署概念",
+    "url": "https://fastapi.tiangolo.com/deployment/concepts/",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "部署进程、重启与运行关注点",
+    "limitation": "具体版本锁定和生产验证在工程阶段"
+  },
+  {
+    "id": "SRC-21",
+    "title": "Scale Generative AI Data Engine",
+    "url": "https://scale.com/generative-ai-data-engine",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "自动化与专家参与的数据生产",
+    "limitation": "官方能力概述，非本轮实测排名"
+  },
+  {
+    "id": "SRC-22",
+    "title": "B12 Orchestra 官方仓库",
+    "url": "https://github.com/b12io/orchestra",
+    "checked_at": "2026-10-30",
+    "source_type": "primary_official",
+    "supported_scope": "专家/机器编排与分层复核",
+    "limitation": "作为架构参考；不与同名其他Agent框架混淆；不宣称已维护性审计"
+  }
+]

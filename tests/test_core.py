@@ -32,8 +32,10 @@ class CoreTests(unittest.TestCase):
   return self.s.import_tasks(self.admin,p,{'items':[d]})['task_ids'][0]
  def publish(self,p):self.s.project_status(self.admin,p,{'status':'active'})
  def submit(self,t,user=None,label='A',**extra):
-  user=user or self.e1;a=self.s.claim(user,t)['id'];conf=self.s.task_detail(user,t)['config']
+  user=user or self.e1;a=self.s.claim(user,t)['id'];detail=self.s.task_detail(user,t);conf=detail['config']
   data={'label':label,'rationale':'依据原始题目逐项验证，服务端事务与唯一约束可以防止并发重入。','rubric':{x:1 for x in conf['criteria']},**extra}
+  epoch=(detail.get('assignment') or {}).get('lease_epoch')
+  if epoch:data['lease_epoch']=epoch
   return self.s.submit(user,a,data)['id']
  def accept(self,sid):self.s.review(self.reviewer,sid,{'decision':'accepted','note':'已核对证据与规则，结论符合验收标准。'})
  def test_seed_and_restart_are_idempotent(self):
@@ -98,7 +100,8 @@ class CoreTests(unittest.TestCase):
   self.assertEqual(a['id'],b['id']);self.assertTrue(b['existing'])
  def test_draft_persists_and_expert_isolation(self):
   p=self.project(n=2);t=self.task(p,gold_label='A');self.publish(p);a=self.s.claim(self.e1,t)['id']
-  self.s.draft(self.e1,a,{'label':'A','rationale':'尚未写完的草稿'});self.problem(403,self.s.task_detail,self.e2,t);self.problem(403,self.s.draft,self.e2,a,{'rationale':'forged'})
+  epoch=self.s.task_detail(self.e1,t)['assignment']['lease_epoch']
+  self.s.draft(self.e1,a,{'label':'A','rationale':'尚未写完的草稿','lease_epoch':epoch});self.problem(403,self.s.task_detail,self.e2,t);self.problem(403,self.s.draft,self.e2,a,{'rationale':'forged','lease_epoch':epoch})
   d=Service(self.path).task_detail(self.e1,t);self.assertEqual(d['assignment']['draft']['label'],'A');self.assertNotIn('gold_label',d)
  def test_expiry_reclaims_capacity(self):
   p=self.project();t=self.task(p);self.publish(p);a=self.s.claim(self.e1,t)['id']
@@ -111,7 +114,8 @@ class CoreTests(unittest.TestCase):
  def test_pause_stops_new_claim_not_existing_submission(self):
   p=self.project(n=2);t=self.task(p);self.publish(p);a=self.s.claim(self.e1,t)['id'];self.s.project_status(self.admin,p,{'status':'paused'})
   self.problem(409,self.s.claim,self.e2,t);conf=self.s.task_detail(self.e1,t)['config']
-  self.s.submit(self.e1,a,{'label':'A','rationale':'足够具体的证据和判断理由。','rubric':{k:1 for k in conf['criteria']}})
+  epoch=self.s.task_detail(self.e1,t)['assignment']['lease_epoch']
+  self.s.submit(self.e1,a,{'label':'A','rationale':'足够具体的证据和判断理由。','rubric':{k:1 for k in conf['criteria']},'lease_epoch':epoch})
  def test_submit_replay_blocked_and_no_ledger_before_acceptance(self):
   p=self.project();t=self.task(p);self.publish(p);sid=self.submit(t);a=self.s.task_detail(self.e1,t)['assignment']['id']
   self.problem(409,self.s.submit,self.e1,a,{});self.assertFalse(any(l['project_id']==p for l in self.s.ledger(self.admin)['entries']))
