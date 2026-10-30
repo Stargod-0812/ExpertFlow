@@ -1,0 +1,135 @@
+{
+  "version": "1.0",
+  "role_presets": {
+    "owner": [
+      "member.invite",
+      "member.manage",
+      "role.manage",
+      "policy.manage",
+      "operations.manage",
+      "operations.restore",
+      "integration.manage",
+      "audit.read",
+      "scope.read",
+      "session.own",
+      "job.manage"
+    ],
+    "operator": [
+      "project.manage",
+      "rule.manage",
+      "assignment.allocate",
+      "application.review",
+      "credential.review",
+      "qualification.manage",
+      "expert.profile",
+      "recruitment.manage",
+      "quality.manage",
+      "dataset.manage",
+      "evaluation.manage",
+      "feedback.manage",
+      "feedback.own",
+      "job.manage",
+      "attachment.write",
+      "export.allowed",
+      "scope.read",
+      "session.own",
+      "quality.escalate"
+    ],
+    "expert": [
+      "application.own",
+      "qualification.own",
+      "assignment.claim",
+      "assignment.own",
+      "appeal.own",
+      "expert.profile",
+      "feedback.own",
+      "attachment.write",
+      "export.allowed",
+      "scope.read",
+      "session.own",
+      "job.manage"
+    ],
+    "applicant": [
+      "application.own",
+      "qualification.own",
+      "feedback.own",
+      "attachment.write",
+      "session.own"
+    ],
+    "reviewer": [
+      "review.perform",
+      "feedback.own",
+      "attachment.write",
+      "scope.read",
+      "session.own",
+      "job.manage",
+      "quality.escalate"
+    ],
+    "adjudicator": [
+      "adjudication.perform",
+      "feedback.own",
+      "attachment.write",
+      "scope.read",
+      "session.own",
+      "job.manage",
+      "quality.escalate"
+    ],
+    "appeal_reviewer": [
+      "appeal.review",
+      "feedback.own",
+      "attachment.write",
+      "scope.read",
+      "session.own",
+      "job.manage",
+      "quality.escalate"
+    ],
+    "finance": [
+      "finance.prepare",
+      "finance.confirm",
+      "feedback.own",
+      "attachment.write",
+      "export.allowed",
+      "scope.read",
+      "session.own",
+      "job.manage"
+    ],
+    "auditor": [
+      "audit.read",
+      "export.allowed",
+      "scope.read",
+      "session.own"
+    ],
+    "reference_curator": [
+      "reference.manage",
+      "reference.publish",
+      "qualification.manage",
+      "quality.manage",
+      "attachment.write",
+      "scope.read",
+      "session.own",
+      "job.manage"
+    ]
+  },
+  "optional_explicit_capabilities": [
+    "ai.invoke",
+    "integration.manage",
+    "reference.manage",
+    "reference.publish",
+    "finance.prepare",
+    "finance.confirm"
+  ],
+  "conditions": [
+    "所有授权以稳定user_id关联自然人，角色视图不改变身份",
+    "scope 为 workspace/project/own，服务端先授权后计算计数与数据投影",
+    "expert.profile 本人只能更新自报内容；operator 可管理受权档案但不得自证资格",
+    "export.allowed 仍受领域权限与字段白名单限制；专家只能导出自己的应付/允许的作业，不导出他人或Gold",
+    "finance.prepare/confirm 可以来自同一角色预设，但同一付款批次和其付款项不得由同一人准备并核验；部署可分角色绑定",
+    "review.perform 禁止本人作业、自分配冲突和参与出题的受限测试；appeal.review 禁止原审核人",
+    "reference.publish 的独立试跑证据不能由出题人自行签署",
+    "owner 不默认获得金融、Gold答案或任意专家内容；break-glass 独立审计",
+    "公开招募/匿名验证采用签名受众token、限流和响应去枚举；applicant 是受限身份状态",
+    "demo 入口只存在于独立演示配置，不在 local/team 环境注册路由",
+    "job.manage 默认只能恢复/取消本人发起且仍有原业务能力的作业；运营管理他人作业需对应项目管理scope。owner不自动取得财务导出内容。",
+    "quality.escalate只在本人获分配的质量任务上提出问题并阻塞该任务交付；跨项目暂停仍需project.manage。"
+  ]
+}

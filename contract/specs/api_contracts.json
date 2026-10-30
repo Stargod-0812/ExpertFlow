@@ -1,0 +1,5443 @@
+[
+  {
+    "id": "CMD.ACCOUNT_REGISTER",
+    "method": "POST",
+    "path": "/api/v2/accounts/register",
+    "capability": "public",
+    "request_fields": [
+      {
+        "name": "email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "name": "password",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "campaign_id",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "invitation_token",
+        "type": "secret",
+        "required": false
+      },
+      {
+        "name": "consent_version",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "新建 pending 身份和申请草稿，发送验证，不授予作业权限",
+    "domain_errors": [
+      "CAMPAIGN_CLOSED",
+      "INVITATION_INVALID",
+      "RATE_LIMITED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "account uniqueness",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "account.register",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.LOGIN",
+    "method": "POST",
+    "path": "/api/v2/auth/login",
+    "capability": "public",
+    "request_fields": [
+      {
+        "name": "email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "name": "password",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "return_path",
+        "type": "internal_path",
+        "required": false
+      }
+    ],
+    "effect": "建立服务端会话，返回本人权限投影，旋转 CSRF",
+    "domain_errors": [
+      "AUTH_INVALID",
+      "RATE_LIMITED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "auth rate-limit",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "login",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.LOGOUT",
+    "method": "POST",
+    "path": "/api/v2/auth/logout",
+    "capability": "session.own",
+    "request_fields": [],
+    "effect": "撤销当前 session，清浏览器私有缓存",
+    "domain_errors": [
+      "SESSION_EXPIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "session",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "logout",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.DEMO_LOGIN",
+    "method": "POST",
+    "path": "/api/v2/auth/demo",
+    "capability": "demo",
+    "request_fields": [
+      {
+        "name": "demo_actor_id",
+        "type": "enum(seed_actor)",
+        "required": true
+      }
+    ],
+    "effect": "仅 demo profile 可用，使用虚构身份与独立数据库",
+    "domain_errors": [
+      "DEMO_DISABLED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "demo-only",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "demo.login",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PASSWORD_RESET_REQUEST",
+    "method": "POST",
+    "path": "/api/v2/auth/recovery/request",
+    "capability": "public",
+    "request_fields": [
+      {
+        "name": "email",
+        "type": "email",
+        "required": true
+      }
+    ],
+    "effect": "发送一次性恢复或返回统一回执，不泄漏账号存在",
+    "domain_errors": [
+      "RATE_LIMITED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "auth rate-limit",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "password.reset.request",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PASSWORD_RESET_CONFIRM",
+    "method": "POST",
+    "path": "/api/v2/auth/recovery/confirm",
+    "capability": "public",
+    "request_fields": [
+      {
+        "name": "token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "password",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "消费 token，修改凭据，撤销所有旧会话",
+    "domain_errors": [
+      "TOKEN_EXPIRED",
+      "TOKEN_USED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "token+account",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "password.reset.confirm",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EMAIL_VERIFY",
+    "method": "POST",
+    "path": "/api/v2/auth/email/verify",
+    "capability": "public",
+    "request_fields": [
+      {
+        "name": "token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "消费一次性 token 更新联系验证，不改变准入权限",
+    "domain_errors": [
+      "TOKEN_EXPIRED",
+      "TOKEN_USED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "token+account",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "email.verify",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EMAIL_RESEND",
+    "method": "POST",
+    "path": "/api/v2/auth/email/resend",
+    "capability": "public",
+    "request_fields": [
+      {
+        "name": "email",
+        "type": "email",
+        "required": true
+      }
+    ],
+    "effect": "限流发送验证，统一响应",
+    "domain_errors": [
+      "RATE_LIMITED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "auth rate-limit",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "email.resend",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PASSWORD_CHANGE",
+    "method": "POST",
+    "path": "/api/v2/account/password",
+    "capability": "session.own",
+    "request_fields": [
+      {
+        "name": "current_password",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "new_password",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "重新认证，改密并撤销其他会话",
+    "domain_errors": [
+      "AUTH_INVALID",
+      "PASSWORD_POLICY"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "account+sessions",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "password.change",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.SESSION_REVOKE",
+    "method": "POST",
+    "path": "/api/v2/account/sessions/{session_id}/revoke",
+    "capability": "session.own",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "只能撤销本人 session；保留安全审计",
+    "domain_errors": [
+      "NOT_FOUND"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "session",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "session.revoke",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ACCOUNT_PREFERENCES",
+    "method": "POST",
+    "path": "/api/v2/account/preferences",
+    "capability": "session.own",
+    "request_fields": [
+      {
+        "name": "preferences",
+        "type": "UserPreferences",
+        "required": true
+      }
+    ],
+    "effect": "仅保存显示、语言、快捷键和通知偏好",
+    "domain_errors": [
+      "FIELD_INVALID"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "user-preferences",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "account.preferences",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PRIVACY_REQUEST",
+    "method": "POST",
+    "path": "/api/v2/account/privacy-requests",
+    "capability": "session.own",
+    "request_fields": [
+      {
+        "name": "kind",
+        "type": "enum(export,correct,erase)",
+        "required": true
+      },
+      {
+        "name": "scope",
+        "type": "PrivacyScope",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "生成审核工单；保留责任与法定保留边界，不直接硬删",
+    "domain_errors": [
+      "REAUTH_REQUIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "privacy-request",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "privacy.request",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.APPLICATION_SAVE",
+    "method": "POST",
+    "path": "/api/v2/applications/drafts",
+    "capability": "application.own",
+    "request_fields": [
+      {
+        "name": "application_id",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "profile",
+        "type": "ApplicationProfile",
+        "required": true
+      },
+      {
+        "name": "campaign_id",
+        "type": "uuid",
+        "required": false
+      }
+    ],
+    "effect": "创建/更新本人草稿，材料审核状态只能由受权命令修改",
+    "domain_errors": [
+      "APPLICATION_LOCKED",
+      "VERSION_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "application",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "application.save",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.APPLICATION_SUBMIT",
+    "method": "POST",
+    "path": "/api/v2/applications/{id}/submit",
+    "capability": "application.own",
+    "request_fields": [
+      {
+        "name": "consent_version",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "profile_hash",
+        "type": "sha256",
+        "required": true
+      }
+    ],
+    "effect": "冻结申请版本，待审通知同事务",
+    "domain_errors": [
+      "CONTACT_UNVERIFIED",
+      "MATERIAL_NOT_READY",
+      "CAMPAIGN_CLOSED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "application",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "application.submit",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.APPLICATION_WITHDRAW",
+    "method": "POST",
+    "path": "/api/v2/applications/{id}/withdraw",
+    "capability": "application.own",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "保留历史并终止待审流程；不删除已产生的劳动关系",
+    "domain_errors": [
+      "APPLICATION_ALREADY_APPROVED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "application",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "application.withdraw",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.APPLICATION_DECIDE",
+    "method": "POST",
+    "path": "/api/v2/applications/{id}/decisions",
+    "capability": "application.review",
+    "request_fields": [
+      {
+        "name": "decision",
+        "type": "enum(approve,reject)",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "evidence_ids",
+        "type": "uuid[]",
+        "required": true
+      },
+      {
+        "name": "criteria_version",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "追加决定，更新准入，不自动增加领域/项目资格",
+    "domain_errors": [
+      "VERSION_CONFLICT",
+      "MATERIAL_NOT_READY"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "application+member",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "application.decide",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.APPLICATION_REQUEST_INFO",
+    "method": "POST",
+    "path": "/api/v2/applications/{id}/request-info",
+    "capability": "application.review",
+    "request_fields": [
+      {
+        "name": "missing_fields",
+        "type": "str[]",
+        "required": true
+      },
+      {
+        "name": "message",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "due_at",
+        "type": "datetime",
+        "required": false
+      }
+    ],
+    "effect": "needs_info 并通知，保留所有已提交材料",
+    "domain_errors": [
+      "VERSION_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "application",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "application.request.info",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EXAM_START",
+    "method": "POST",
+    "path": "/api/v2/qualifications/{id}/attempts",
+    "capability": "qualification.own",
+    "request_fields": [
+      {
+        "name": "terms_version",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "分配试卷版本与 attempt 截止时间，不给答案",
+    "domain_errors": [
+      "ATTEMPT_LIMIT",
+      "COOLDOWN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "qualification+attempt",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "exam.start",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EXAM_SAVE",
+    "method": "POST",
+    "path": "/api/v2/qualification-attempts/{id}/draft",
+    "capability": "qualification.own",
+    "request_fields": [
+      {
+        "name": "answers",
+        "type": "ExamAnswers",
+        "required": true
+      },
+      {
+        "name": "draft_seq",
+        "type": "int",
+        "required": true
+      }
+    ],
+    "effect": "保存未判卷的回答版本，不泄露 Gold",
+    "domain_errors": [
+      "LEASE_EXPIRED",
+      "VERSION_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "exam-attempt",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "exam.save",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EXAM_SUBMIT",
+    "method": "POST",
+    "path": "/api/v2/qualification-attempts/{id}/submit",
+    "capability": "qualification.own",
+    "request_fields": [
+      {
+        "name": "draft_version",
+        "type": "int",
+        "required": true
+      }
+    ],
+    "effect": "冻结 attempt，评分规则版本固化，更新资格证据",
+    "domain_errors": [
+      "ATTEMPT_CLOSED",
+      "LEASE_EXPIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "exam-attempt+qualification",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "exam.submit",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EXAM_RETAKE",
+    "method": "POST",
+    "path": "/api/v2/qualifications/{id}/retake",
+    "capability": "qualification.own",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "检查复测政策，创建可用的后续 attempt 授权",
+    "domain_errors": [
+      "COOLDOWN",
+      "ATTEMPT_LIMIT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "qualification",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "exam.retake",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EXPERT_PROFILE_SAVE",
+    "method": "POST",
+    "path": "/api/v2/experts/{id}/profile",
+    "capability": "expert.profile",
+    "request_fields": [
+      {
+        "name": "profile",
+        "type": "ExpertProfile",
+        "required": true
+      }
+    ],
+    "effect": "保存自报资料，关键变更重新请求审核",
+    "domain_errors": [
+      "FIELD_FORBIDDEN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "expert-profile",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "expert.profile.save",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.CREDENTIAL_REVIEW",
+    "method": "POST",
+    "path": "/api/v2/credentials/{id}/reviews",
+    "capability": "credential.review",
+    "request_fields": [
+      {
+        "name": "decision",
+        "type": "enum(verified_material,reject,request_info)",
+        "required": true
+      },
+      {
+        "name": "verification_method",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "evidence_ids",
+        "type": "uuid[]",
+        "required": true
+      },
+      {
+        "name": "expires_at",
+        "type": "datetime",
+        "required": false
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "只记录真实完成的核验等级；外部核验另带供应商证据",
+    "domain_errors": [
+      "EVIDENCE_MISSING"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "credential",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "credential.review",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EXPERT_CALIBRATION",
+    "method": "POST",
+    "path": "/api/v2/experts/{id}/calibrations",
+    "capability": "qualification.manage",
+    "request_fields": [
+      {
+        "name": "project_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "rule_version_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "sample_ids",
+        "type": "uuid[]",
+        "required": true
+      },
+      {
+        "name": "policy_version",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "安排具体项目的校准；报酬和重测政策明确",
+    "domain_errors": [
+      "QUALIFICATION_MISSING"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "expert+project",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "expert.calibration",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.MEMBER_INVITE",
+    "method": "POST",
+    "path": "/api/v2/members/invitations",
+    "capability": "member.invite",
+    "request_fields": [
+      {
+        "name": "email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "name": "roles",
+        "type": "str[]",
+        "required": true
+      },
+      {
+        "name": "project_ids",
+        "type": "uuid[]",
+        "required": true
+      },
+      {
+        "name": "expires_at",
+        "type": "datetime",
+        "required": true
+      }
+    ],
+    "effect": "创建最小范围单次邀请，邮件队列与本地可复制链接",
+    "domain_errors": [
+      "ROLE_GRANT_FORBIDDEN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "invitation+scope",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "member.invite",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.MEMBER_SUSPEND",
+    "method": "POST",
+    "path": "/api/v2/members/{id}/suspend",
+    "capability": "member.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "assignment_disposition",
+        "type": "enum(freeze_and_review,allow_existing_submission)",
+        "required": true
+      }
+    ],
+    "effect": "撤销访问或按批准政策允许受限提交；历史与应付不删",
+    "domain_errors": [
+      "LAST_OWNER",
+      "UNRESOLVED_WORK"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member+sessions",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "member.suspend",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.MEMBER_RESTORE",
+    "method": "POST",
+    "path": "/api/v2/members/{id}/restore",
+    "capability": "member.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "只恢复授权范围，已过期资格及旧 token 不复活",
+    "domain_errors": [
+      "POLICY_BLOCKED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "member.restore",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ROLE_BINDINGS_UPDATE",
+    "method": "POST",
+    "path": "/api/v2/members/{id}/role-bindings",
+    "capability": "role.manage",
+    "request_fields": [
+      {
+        "name": "bindings",
+        "type": "RoleBinding[]",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "reauth_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "检查可授范围与最后 owner，撤销受影响会话和权限缓存",
+    "domain_errors": [
+      "LAST_OWNER",
+      "ROLE_GRANT_FORBIDDEN",
+      "REAUTH_REQUIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member+bindings",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "role.bindings.update",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.POLICY_UPDATE",
+    "method": "POST",
+    "path": "/api/v2/workspace/policy-versions",
+    "capability": "policy.manage",
+    "request_fields": [
+      {
+        "name": "policy",
+        "type": "WorkspacePolicy",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "effective_at",
+        "type": "datetime",
+        "required": true
+      }
+    ],
+    "effect": "追加组织政策版本，不追溯改变已承诺作业",
+    "domain_errors": [
+      "VERSION_CONFLICT",
+      "POLICY_INVALID"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "workspace-policy",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "policy.update",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PROJECT_CREATE_OR_SAVE",
+    "method": "POST",
+    "path": "/api/v2/projects/drafts",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "project_id",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "name",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "domain_id",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "task_type",
+        "type": "enum(preference,classification,rubric,sft)",
+        "required": true
+      },
+      {
+        "name": "draft",
+        "type": "ProjectDraft",
+        "required": true
+      }
+    ],
+    "effect": "创建/更新草稿；所有发布条件在发布时强校验",
+    "domain_errors": [
+      "VERSION_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "project",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "project.create.or.save",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PROJECT_CLONE",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/clone",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "name",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "copy_options",
+        "type": "CloneOptions",
+        "required": true
+      }
+    ],
+    "effect": "只复制明确选中且可读取配置；默认不带数据、人员和 secret",
+    "domain_errors": [
+      "SCOPE_FORBIDDEN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "new-project",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "project.clone",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PROJECT_PUBLISH",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/publish",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "preflight_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "config_hash",
+        "type": "sha256",
+        "required": true
+      }
+    ],
+    "effect": "冻结规则、确认预算和可用任务，开放新领取",
+    "domain_errors": [
+      "PREFLIGHT_STALE",
+      "BUDGET_EXCEEDED",
+      "DATA_NOT_READY"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "project+budget+taskset",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "project.publish",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PROJECT_PAUSE",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/pause",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "停止新领取与分配，已领取任务仍按原约定处理",
+    "domain_errors": [
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "project",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "project.pause",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PROJECT_RESUME",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/resume",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "preflight_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "校验新资格/预算/数据约束再开放",
+    "domain_errors": [
+      "PREFLIGHT_STALE",
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "project",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "project.resume",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PROJECT_ARCHIVE",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/archive",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "unpaid_handover",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "禁止生产写入；保留财务责任及历史查询",
+    "domain_errors": [
+      "UNRESOLVED_WORK",
+      "OPEN_APPEAL",
+      "UNSETTLED_HANDOVER"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "project",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "project.archive",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.RULES_DRAFT",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/rule-drafts",
+    "capability": "rule.manage",
+    "request_fields": [
+      {
+        "name": "source_version_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "config",
+        "type": "TaskConfig",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "从旧版派生新的可编辑规则草稿",
+    "domain_errors": [
+      "VERSION_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "rule-draft",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "rules.draft",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.RULES_PUBLISH",
+    "method": "POST",
+    "path": "/api/v2/rule-drafts/{id}/publish",
+    "capability": "rule.manage",
+    "request_fields": [
+      {
+        "name": "preflight_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "change_summary",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "calibration_policy",
+        "type": "CalibrationPolicy",
+        "required": true
+      }
+    ],
+    "effect": "追加不可变规则版本，只对将来创建/导入的任务生效",
+    "domain_errors": [
+      "PREFLIGHT_STALE",
+      "CONFIG_INVALID"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "project+rule-version",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "rules.publish",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.IMPORT_CREATE",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/imports",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "file_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "format",
+        "type": "enum(csv,jsonl,json,labelllm)",
+        "required": true
+      },
+      {
+        "name": "intent",
+        "type": "enum(train,eval,training_candidate)",
+        "required": true
+      }
+    ],
+    "effect": "创建隔离 staging job，按资源限制解析，不立即发布任务",
+    "domain_errors": [
+      "FILE_NOT_READY",
+      "FORMAT_UNSUPPORTED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "import",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "import.create",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.IMPORT_SET_MAPPING",
+    "method": "POST",
+    "path": "/api/v2/imports/{id}/mapping",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "mapping",
+        "type": "FieldMapping",
+        "required": true
+      },
+      {
+        "name": "attachment_mapping",
+        "type": "AttachmentMapping",
+        "required": false
+      },
+      {
+        "name": "exclusions",
+        "type": "ImportExclusion[]",
+        "required": false
+      }
+    ],
+    "effect": "保存可校验的字段映射与显式排除，重新标记需预检",
+    "domain_errors": [
+      "MAPPING_AMBIGUOUS"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "import",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "import.set.mapping",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.IMPORT_VALIDATE",
+    "method": "POST",
+    "path": "/api/v2/imports/{id}/validate",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "rule_version_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "split_policy",
+        "type": "SplitPolicy",
+        "required": true
+      }
+    ],
+    "effect": "产生预检报告、内容hash与限时 token；不占最终预算",
+    "domain_errors": [
+      "FILE_NOT_READY",
+      "DATA_LEAKAGE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "import",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "import.validate",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.IMPORT_COMMIT",
+    "method": "POST",
+    "path": "/api/v2/imports/{id}/commit",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "preflight_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "file_hash",
+        "type": "sha256",
+        "required": true
+      },
+      {
+        "name": "mapping_hash",
+        "type": "sha256",
+        "required": true
+      }
+    ],
+    "effect": "验证预算和快照，在隐藏 staging 完成后原子切换为可见任务批次",
+    "domain_errors": [
+      "PREFLIGHT_STALE",
+      "BUDGET_EXCEEDED",
+      "DATA_LEAKAGE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "project-budget+import",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "import.commit",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ATTACHMENT_UPLOAD",
+    "method": "POST",
+    "path": "/api/v2/attachments/uploads",
+    "capability": "attachment.write",
+    "request_fields": [
+      {
+        "name": "filename",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "mime",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "size_bytes",
+        "type": "int",
+        "required": true
+      },
+      {
+        "name": "sha256",
+        "type": "sha256",
+        "required": true
+      },
+      {
+        "name": "purpose",
+        "type": "enum(application,task,draft,payment)",
+        "required": true
+      },
+      {
+        "name": "scope_id",
+        "type": "uuid",
+        "required": true
+      }
+    ],
+    "effect": "创建受控上传会话；文件字节另用有界 multipart/流上传；扫描前不可引用",
+    "domain_errors": [
+      "FILE_TYPE_BLOCKED",
+      "FILE_TOO_LARGE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "attachment",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "attachment.upload",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ATTACHMENT_BIND",
+    "method": "POST",
+    "path": "/api/v2/attachments/{id}/bindings",
+    "capability": "attachment.write",
+    "request_fields": [
+      {
+        "name": "target_type",
+        "type": "enum(application,import_row,draft,evidence)",
+        "required": true
+      },
+      {
+        "name": "target_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "target_version",
+        "type": "int",
+        "required": true
+      }
+    ],
+    "effect": "校验归属与扫描状态，建立引用，永不让用户猜 UUID",
+    "domain_errors": [
+      "FILE_NOT_READY",
+      "SCOPE_FORBIDDEN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "attachment+target",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "attachment.bind",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ATTACHMENT_UNBIND",
+    "method": "POST",
+    "path": "/api/v2/attachments/{id}/unbind",
+    "capability": "attachment.write",
+    "request_fields": [
+      {
+        "name": "target_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "target_version",
+        "type": "int",
+        "required": true
+      }
+    ],
+    "effect": "仅解除允许编辑的草稿引用，正式提交引用不可撤回",
+    "domain_errors": [
+      "IMMUTABLE_REFERENCE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "attachment+target",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "attachment.unbind",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.SELECTION_SNAPSHOT",
+    "method": "POST",
+    "path": "/api/v2/selections",
+    "capability": "scope.read",
+    "request_fields": [
+      {
+        "name": "entity_type",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "query",
+        "type": "SafeQuery",
+        "required": true
+      },
+      {
+        "name": "purpose",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "生成有权限边界、固定 ID 集和过期时间的选择快照",
+    "domain_errors": [
+      "QUERY_INVALID"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "selection",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "selection.snapshot",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.VIEW_SAVE",
+    "method": "POST",
+    "path": "/api/v2/saved-views",
+    "capability": "session.own",
+    "request_fields": [
+      {
+        "name": "name",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "entity_type",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "query",
+        "type": "SafeQuery",
+        "required": true
+      },
+      {
+        "name": "columns",
+        "type": "str[]",
+        "required": true
+      },
+      {
+        "name": "visibility",
+        "type": "enum(private,workspace)",
+        "required": true
+      }
+    ],
+    "effect": "保存视图；共享需额外 capability，禁敏感查询词",
+    "domain_errors": [
+      "SHARE_FORBIDDEN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "saved-view",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "view.save",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ASSIGNMENTS_CREATE",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/allocations",
+    "capability": "assignment.allocate",
+    "request_fields": [
+      {
+        "name": "selection_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "assignments",
+        "type": "AllocationItem[]",
+        "required": true
+      },
+      {
+        "name": "preview_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "atomic",
+        "type": "bool",
+        "required": true
+      }
+    ],
+    "effect": "按规定锁顺序检查硬资格、名额和预算，创建批量 lease 与通知",
+    "domain_errors": [
+      "SLOT_FULL",
+      "QUALIFICATION_MISSING",
+      "CAPACITY_FULL",
+      "PREVIEW_STALE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member/scope-capacity guard -> ordered project-budget -> ordered task-slot -> assignment；每步锁后重验；同层ID升序",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "assignments.create",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ASSIGNMENT_CLAIM",
+    "method": "POST",
+    "path": "/api/v2/tasks/{id}/claim",
+    "capability": "assignment.claim",
+    "request_fields": [
+      {
+        "name": "acknowledged_terms_hash",
+        "type": "sha256",
+        "required": true
+      }
+    ],
+    "effect": "锁 task slot，检查同人唯一，生成 assignment/lease_epoch、冻结条款",
+    "domain_errors": [
+      "SLOT_FULL",
+      "QUALIFICATION_MISSING",
+      "CAPACITY_FULL",
+      "PROJECT_PAUSED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member/scope-capacity guard -> ordered project-budget -> ordered task-slot -> assignment；每步锁后重验；同层ID升序",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "assignment.claim",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ASSIGNMENT_DRAFT",
+    "method": "POST",
+    "path": "/api/v2/assignments/{id}/draft",
+    "capability": "assignment.own",
+    "request_fields": [
+      {
+        "name": "lease_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "draft_seq",
+        "type": "int",
+        "required": true
+      },
+      {
+        "name": "content",
+        "type": "TaskJudgment",
+        "required": true
+      }
+    ],
+    "effect": "以 If-Match CAS 更新草稿；不完整内容允许保存，非法字段拒绝",
+    "domain_errors": [
+      "LEASE_EXPIRED",
+      "VERSION_CONFLICT",
+      "LEASE_REPLACED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "assignment-draft",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "assignment.draft",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ASSIGNMENT_SUBMIT",
+    "method": "POST",
+    "path": "/api/v2/assignments/{id}/submissions",
+    "capability": "assignment.own",
+    "request_fields": [
+      {
+        "name": "lease_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "draft_version",
+        "type": "int",
+        "required": true
+      },
+      {
+        "name": "content_hash",
+        "type": "sha256",
+        "required": true
+      },
+      {
+        "name": "client_submission_id",
+        "type": "uuid",
+        "required": true
+      }
+    ],
+    "effect": "校验模板内容与授权；追加 immutable revision，释放编辑权，排质量检查",
+    "domain_errors": [
+      "LEASE_EXPIRED",
+      "VERSION_CONFLICT",
+      "FIELD_INVALID",
+      "OPEN_APPEAL"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "task+assignment+submission",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "assignment.submit",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ASSIGNMENT_RELEASE",
+    "method": "POST",
+    "path": "/api/v2/assignments/{id}/release",
+    "capability": "assignment.own",
+    "request_fields": [
+      {
+        "name": "lease_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "释放 slot，不清除草稿；未验收不产生基础应付",
+    "domain_errors": [
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "task-slot+assignment",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "assignment.release",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ASSIGNMENT_RENEW",
+    "method": "POST",
+    "path": "/api/v2/assignments/{id}/renew",
+    "capability": "assignment.own",
+    "request_fields": [
+      {
+        "name": "lease_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "requested_seconds",
+        "type": "int",
+        "required": true
+      }
+    ],
+    "effect": "按发布时政策延长，记录原期限、次数和服务器时间",
+    "domain_errors": [
+      "RENEWAL_LIMIT",
+      "LEASE_EXPIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "assignment",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "assignment.renew",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ASSIGNMENT_RECOVER",
+    "method": "POST",
+    "path": "/api/v2/assignments/{id}/recover",
+    "capability": "assignment.own",
+    "request_fields": [
+      {
+        "name": "draft_version",
+        "type": "int",
+        "required": true
+      },
+      {
+        "name": "acknowledged_terms_hash",
+        "type": "sha256",
+        "required": true
+      }
+    ],
+    "effect": "重新校验名额资格，生成新 lease_epoch 后由人确认复用旧稿",
+    "domain_errors": [
+      "SLOT_FULL",
+      "QUALIFICATION_MISSING",
+      "TERMS_CHANGED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member/scope-capacity guard -> ordered project-budget -> ordered task-slot -> assignment；每步锁后重验；同层ID升序",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "assignment.recover",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ASSIGNMENT_RECLAIM",
+    "method": "POST",
+    "path": "/api/v2/assignments/{id}/reclaim",
+    "capability": "assignment.allocate",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "policy_version",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "仅回收政策许可的未决闲置名额；保护待审、已验收与申诉",
+    "domain_errors": [
+      "STATE_CONFLICT",
+      "OPEN_APPEAL"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "task-slot+assignment",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "assignment.reclaim",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.TASK_QUARANTINE",
+    "method": "POST",
+    "path": "/api/v2/tasks/{id}/quarantine",
+    "capability": "quality.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "impact_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "阻止新领取和交付，建立已有劳动与数据集影响记录",
+    "domain_errors": [
+      "PREVIEW_STALE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "task+dataset-links",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "task.quarantine",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.TASK_CANCEL",
+    "method": "POST",
+    "path": "/api/v2/tasks/{id}/cancel",
+    "capability": "project.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "impact_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "取消未开始任务，释放未赚取承诺，保留历史",
+    "domain_errors": [
+      "WORK_EXISTS",
+      "PREVIEW_STALE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "project-budget+task",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "task.cancel",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.SUBMISSION_REVISE",
+    "method": "POST",
+    "path": "/api/v2/submissions/{id}/revise",
+    "capability": "assignment.own",
+    "request_fields": [
+      {
+        "name": "lease_terms_hash",
+        "type": "sha256",
+        "required": true
+      }
+    ],
+    "effect": "创建下一修订草稿；不覆盖原提交；返工时限独立记录",
+    "domain_errors": [
+      "OPEN_APPEAL",
+      "REVISION_LIMIT",
+      "REVISION_DEADLINE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "assignment+submission",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "submission.revise",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.REVIEW_CLAIM",
+    "method": "POST",
+    "path": "/api/v2/submissions/{id}/review-lease",
+    "capability": "review.perform",
+    "request_fields": [
+      {
+        "name": "queue_version",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "排除本人提交与利益冲突，生成独立审核锁",
+    "domain_errors": [
+      "SELF_REVIEW",
+      "REVIEW_TAKEN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "submission+review-lease",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "review.claim",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.REVIEW_DECIDE",
+    "method": "POST",
+    "path": "/api/v2/submissions/{id}/reviews",
+    "capability": "review.perform",
+    "request_fields": [
+      {
+        "name": "review_lease_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "decision",
+        "type": "enum(accept,return,reject_final)",
+        "required": true
+      },
+      {
+        "name": "issues",
+        "type": "ReviewIssue[]",
+        "required": true
+      },
+      {
+        "name": "rationale",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "rubric",
+        "type": "ReviewRubric",
+        "required": true
+      }
+    ],
+    "effect": "追加审核决定，更新投影；accept 原子生成唯一应付与质量事件；返工不删除原稿",
+    "domain_errors": [
+      "SELF_REVIEW",
+      "REVIEW_TAKEN",
+      "STATE_CONFLICT",
+      "REASON_REQUIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member auth -> project budget -> task -> assignment -> submission/review -> ledger -> audit/outbox/receipt",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "review.decide",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.REVIEW_RELEASE",
+    "method": "POST",
+    "path": "/api/v2/review-leases/{id}/release",
+    "capability": "review.perform",
+    "request_fields": [
+      {
+        "name": "notes",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "释放审核锁，保留允许的私有笔记，原提交不变",
+    "domain_errors": [
+      "LEASE_REPLACED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "review-lease",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "review.release",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ADJUDICATION_CLAIM",
+    "method": "POST",
+    "path": "/api/v2/tasks/{id}/adjudication-lease",
+    "capability": "adjudication.perform",
+    "request_fields": [],
+    "effect": "检查领域能力和利益冲突，领取裁决锁",
+    "domain_errors": [
+      "CONFLICT_OF_INTEREST",
+      "ADJUDICATION_TAKEN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "task+adjudication",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "adjudication.claim",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ADJUDICATION_RESOLVE",
+    "method": "POST",
+    "path": "/api/v2/tasks/{id}/adjudications",
+    "capability": "adjudication.perform",
+    "request_fields": [
+      {
+        "name": "lease_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "selected_submission_id",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "final_judgment",
+        "type": "TaskJudgment",
+        "required": true
+      },
+      {
+        "name": "evidence_refs",
+        "type": "EvidenceRef[]",
+        "required": true
+      },
+      {
+        "name": "rationale",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "追加最终结论版本；不自动调整已验收报酬；更新可交付状态",
+    "domain_errors": [
+      "CONFLICT_OF_INTEREST",
+      "STATE_CONFLICT",
+      "EVIDENCE_MISSING"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "task+adjudication",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "adjudication.resolve",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ADJUDICATION_REOPEN",
+    "method": "POST",
+    "path": "/api/v2/adjudications/{id}/reopen",
+    "capability": "quality.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "new_evidence_ids",
+        "type": "uuid[]",
+        "required": true
+      },
+      {
+        "name": "impact_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "保留旧结论，重开调查；标记下游数据版本需要复核",
+    "domain_errors": [
+      "PREVIEW_STALE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "adjudication+dataset-links",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "adjudication.reopen",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.QUALITY_ESCALATE",
+    "method": "POST",
+    "path": "/api/v2/quality/escalations",
+    "capability": "quality.escalate",
+    "request_fields": [
+      {
+        "name": "entity_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "category",
+        "type": "enum(rule_defect,missing_evidence,unsafe_data)",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "owner_id",
+        "type": "uuid",
+        "required": true
+      }
+    ],
+    "effect": "建立有责任人的质量问题；需要时冻结本人处理的任务交付；项目级暂停需要另走operator命令",
+    "domain_errors": [
+      "OWNER_MISSING"
+    ],
+    "authorization": "reviewer/adjudicator只可升级本人受权任务问题，不能暂停整个项目；operator quality.manage可处理更大范围",
+    "concurrency": "quality-case",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "quality.escalate",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.APPEAL_CREATE",
+    "method": "POST",
+    "path": "/api/v2/submissions/{id}/appeals",
+    "capability": "appeal.own",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "evidence_refs",
+        "type": "EvidenceRef[]",
+        "required": true
+      }
+    ],
+    "effect": "冻结申诉版本并阻止相冲突的同时修订",
+    "domain_errors": [
+      "APPEAL_EXISTS",
+      "APPEAL_DEADLINE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "assignment+submission+appeal",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "appeal.create",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.APPEAL_CLAIM",
+    "method": "POST",
+    "path": "/api/v2/appeals/{id}/lease",
+    "capability": "appeal.review",
+    "request_fields": [],
+    "effect": "排除原审核者和贡献者，领取复核锁",
+    "domain_errors": [
+      "SELF_APPEAL_REVIEW",
+      "APPEAL_TAKEN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "appeal",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "appeal.claim",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.APPEAL_DECIDE",
+    "method": "POST",
+    "path": "/api/v2/appeals/{id}/decisions",
+    "capability": "appeal.review",
+    "request_fields": [
+      {
+        "name": "lease_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "decision",
+        "type": "enum(uphold,overturn)",
+        "required": true
+      },
+      {
+        "name": "rationale",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "evidence_refs",
+        "type": "EvidenceRef[]",
+        "required": true
+      },
+      {
+        "name": "new_disposition",
+        "type": "enum(accept,needs_revision)",
+        "required": false
+      }
+    ],
+    "effect": "追加独立复核决定；uphold维持原结论；overturn按明确new_disposition转accept或needs_revision，只有accept补建唯一应付，原记录不覆盖",
+    "domain_errors": [
+      "SELF_APPEAL_REVIEW",
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "task+assignment+submission+appeal+ledger",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "appeal.decide",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测",
+    "conditional_validation": "overturn 时 new_disposition 必填且有依据；uphold 时禁止提交 new_disposition。accept 补建唯一应付；needs_revision 开启有明确条款的新返工路径。"
+  },
+  {
+    "id": "CMD.APPEAL_WITHDRAW",
+    "method": "POST",
+    "path": "/api/v2/appeals/{id}/withdraw",
+    "capability": "appeal.own",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "未裁定时可撤回，保留历史并按政策恢复修订",
+    "domain_errors": [
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "appeal+assignment",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "appeal.withdraw",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.AGGREGATION_RUN",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/aggregation-runs",
+    "capability": "quality.manage",
+    "request_fields": [
+      {
+        "name": "dataset_snapshot_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "engine",
+        "type": "enum(native_majority,crowdkit_majority,crowdkit_dawid_skene)",
+        "required": true
+      },
+      {
+        "name": "parameters",
+        "type": "AggregationParameters",
+        "required": true
+      }
+    ],
+    "effect": "保存输入和引擎版本，输出分布与限制，不自动验收或扣款",
+    "domain_errors": [
+      "ENGINE_UNAVAILABLE",
+      "INSUFFICIENT_DATA"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "aggregation-run",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "aggregation.run",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.BATCH_CREATE",
+    "method": "POST",
+    "path": "/api/v2/finance/batches",
+    "capability": "finance.prepare",
+    "request_fields": [
+      {
+        "name": "selection_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "preview_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "currency",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "payee_profile_versions",
+        "type": "PayeeVersion[]",
+        "required": true
+      }
+    ],
+    "effect": "在同一事务锁定可付项并生成付款项；一币种一批",
+    "domain_errors": [
+      "ENTRY_ALREADY_BATCHED",
+      "AMOUNT_CHANGED",
+      "PAYEE_UNVERIFIED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member auth -> project budget if affected -> ordered ledger/adjustment -> payee-version -> batch/item -> evidence/allocation -> receipt/audit；先发现ID再锁后重验",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "batch.create",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.BATCH_CANCEL",
+    "method": "POST",
+    "path": "/api/v2/finance/batches/{id}/cancel",
+    "capability": "finance.prepare",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "impact_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "仅释放明确未支付项目；已付/未知项目不得回待付",
+    "domain_errors": [
+      "PAYMENT_ALREADY_CONFIRMED",
+      "PAYMENT_UNKNOWN"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member auth -> project budget if affected -> ordered ledger/adjustment -> payee-version -> batch/item -> evidence/allocation -> receipt/audit；先发现ID再锁后重验",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "batch.cancel",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PAYMENT_EVIDENCE_ADD",
+    "method": "POST",
+    "path": "/api/v2/finance/payment-items/{id}/evidence",
+    "capability": "finance.prepare",
+    "request_fields": [
+      {
+        "name": "provider",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "provider_account_scope",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "external_reference",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "evidence_total",
+        "type": "Money",
+        "required": true
+      },
+      {
+        "name": "paid_at",
+        "type": "datetime",
+        "required": true
+      },
+      {
+        "name": "allocations",
+        "type": "PaymentAllocationInput[]",
+        "required": true
+      },
+      {
+        "name": "attachment_ids",
+        "type": "uuid[]",
+        "required": true
+      },
+      {
+        "name": "note",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "创建唯一外部凭证及待核验分摊；绑定路径付款项必须在allocations中；累计分摊不能超过凭证总额，不发起转账",
+    "domain_errors": [
+      "REFERENCE_ALREADY_EXISTS",
+      "AMOUNT_MISMATCH",
+      "PAYEE_CHANGED",
+      "CURRENCY_MISMATCH",
+      "ALLOCATION_OVERFLOW"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member auth -> project budget if affected -> ordered ledger/adjustment -> payee-version -> batch/item -> evidence/allocation -> receipt/audit；先发现ID再锁后重验",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "payment.evidence.add",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PAYMENT_EVIDENCE_CONFIRM",
+    "method": "POST",
+    "path": "/api/v2/finance/payment-items/{id}/confirm",
+    "capability": "finance.confirm",
+    "request_fields": [
+      {
+        "name": "evidence_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "confirmation_digest",
+        "type": "sha256",
+        "required": true
+      },
+      {
+        "name": "reauth_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "note",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "不同于批次maker/凭证上传人/自身收款人的核验人确认分摊；已确认净额不足时保持部分付款而非全额confirmed；唯一分摊键防双计",
+    "domain_errors": [
+      "SELF_CONFIRM",
+      "REFERENCE_DUPLICATE",
+      "AMOUNT_MISMATCH",
+      "REAUTH_REQUIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member auth -> project budget if affected -> ordered ledger/adjustment -> payee-version -> batch/item -> evidence/allocation -> receipt/audit；先发现ID再锁后重验",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "payment.evidence.confirm",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PAYMENT_DISPUTE",
+    "method": "POST",
+    "path": "/api/v2/finance/payment-items/{id}/dispute",
+    "capability": "finance.confirm",
+    "request_fields": [
+      {
+        "name": "category",
+        "type": "enum(unknown,amount,payee,duplicate,other)",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "标待核查并阻断重复确认；不自动尝试再次出款",
+    "domain_errors": [
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member auth -> project budget if affected -> ordered ledger/adjustment -> payee-version -> batch/item -> evidence/allocation -> receipt/audit；先发现ID再锁后重验",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "payment.dispute",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ADJUSTMENT_CREATE",
+    "method": "POST",
+    "path": "/api/v2/finance/adjustments",
+    "capability": "finance.prepare",
+    "request_fields": [
+      {
+        "name": "ledger_entry_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "delta",
+        "type": "Money",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "evidence_ids",
+        "type": "uuid[]",
+        "required": true
+      }
+    ],
+    "effect": "创建待批准调整凭证；不直接改历史金额",
+    "domain_errors": [
+      "CURRENCY_MISMATCH",
+      "ADJUSTMENT_INVALID"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "ledger-entry+adjustment",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "adjustment.create",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.ADJUSTMENT_APPROVE",
+    "method": "POST",
+    "path": "/api/v2/finance/adjustments/{id}/approve",
+    "capability": "finance.confirm",
+    "request_fields": [
+      {
+        "name": "reauth_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "note",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "独立批准后追加正/负分录和通知；关联原始记录",
+    "domain_errors": [
+      "SELF_CONFIRM",
+      "AMOUNT_CHANGED",
+      "REAUTH_REQUIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "member auth -> project budget if affected -> ordered ledger/adjustment -> payee-version -> batch/item -> evidence/allocation -> receipt/audit；先发现ID再锁后重验",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "adjustment.approve",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PAYEE_PROFILE_UPDATE",
+    "method": "POST",
+    "path": "/api/v2/account/payee-profiles",
+    "capability": "session.own",
+    "request_fields": [
+      {
+        "name": "payee",
+        "type": "EncryptedPayeeInput",
+        "required": true
+      },
+      {
+        "name": "reauth_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "建立待核验新版本；新批次受限，旧凭证不可变",
+    "domain_errors": [
+      "REAUTH_REQUIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "payee-profile",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "payee.profile.update",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PAYEE_PROFILE_VERIFY",
+    "method": "POST",
+    "path": "/api/v2/finance/payee-profiles/{id}/verify",
+    "capability": "finance.confirm",
+    "request_fields": [
+      {
+        "name": "method",
+        "type": "enum(manual_documents,provider_verified)",
+        "required": true
+      },
+      {
+        "name": "evidence_ids",
+        "type": "uuid[]",
+        "required": true
+      },
+      {
+        "name": "provider_receipt_id",
+        "type": "str",
+        "required": false
+      },
+      {
+        "name": "note",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "记录实际核验方法；provider_verified 要真实服务证据",
+    "domain_errors": [
+      "EVIDENCE_MISSING",
+      "SELF_CONFIRM"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "payee-profile",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "payee.profile.verify",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.DATASET_VALIDATE",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/dataset-validations",
+    "capability": "dataset.manage",
+    "request_fields": [
+      {
+        "name": "purpose",
+        "type": "enum(train,eval)",
+        "required": true
+      },
+      {
+        "name": "selection_id",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "format",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "split_policy",
+        "type": "SplitPolicy",
+        "required": true
+      }
+    ],
+    "effect": "预检裁决、Gold、权限、来源组和精确重复；给分母和排除明细",
+    "domain_errors": [
+      "DATA_LEAKAGE",
+      "UNRESOLVED_QUALITY"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "dataset-validation",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "dataset.validate",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.DATASET_FREEZE",
+    "method": "POST",
+    "path": "/api/v2/projects/{id}/datasets",
+    "capability": "dataset.manage",
+    "request_fields": [
+      {
+        "name": "preflight_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "purpose",
+        "type": "enum(train,eval)",
+        "required": true
+      }
+    ],
+    "effect": "写不可变样本与版本manifest，保存字节校验和",
+    "domain_errors": [
+      "PREFLIGHT_STALE",
+      "DATA_LEAKAGE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "dataset+ordered-tasks",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "dataset.freeze",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.DATASET_REVOKE",
+    "method": "POST",
+    "path": "/api/v2/datasets/{id}/revoke",
+    "capability": "dataset.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "impact_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "阻止新使用，保留已下载历史并通知消费者；不能召回外部副本",
+    "domain_errors": [
+      "PREVIEW_STALE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "dataset",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "dataset.revoke",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EXPORT_CREATE",
+    "method": "POST",
+    "path": "/api/v2/exports",
+    "capability": "export.allowed",
+    "request_fields": [
+      {
+        "name": "kind",
+        "type": "enum(dataset,earnings,finance,audit,analytics)",
+        "required": true
+      },
+      {
+        "name": "source_id",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "selection_id",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "query",
+        "type": "SafeQuery",
+        "required": false
+      },
+      {
+        "name": "format",
+        "type": "enum(jsonl,csv,dpo,sft,labelllm)",
+        "required": true
+      },
+      {
+        "name": "purpose",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "按授权和冻结范围生成文件与manifest；下载再次鉴权",
+    "domain_errors": [
+      "FORMAT_UNSUPPORTED",
+      "SCOPE_FORBIDDEN",
+      "DATA_LEAKAGE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "export-job",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "export.create",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.PREDICTIONS_IMPORT",
+    "method": "POST",
+    "path": "/api/v2/evaluations/predictions",
+    "capability": "evaluation.manage",
+    "request_fields": [
+      {
+        "name": "dataset_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "file_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "model",
+        "type": "ModelIdentity",
+        "required": true
+      }
+    ],
+    "effect": "保存原始预测、样本对齐报告与缺失；未知和重复 ID 不静默忽略",
+    "domain_errors": [
+      "DATASET_NOT_FROZEN",
+      "PREDICTION_KEYS_INVALID"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "prediction-set",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "predictions.import",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.EVALUATION_RUN",
+    "method": "POST",
+    "path": "/api/v2/evaluations/runs",
+    "capability": "evaluation.manage",
+    "request_fields": [
+      {
+        "name": "dataset_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "prediction_set_ids",
+        "type": "uuid[]",
+        "required": true
+      },
+      {
+        "name": "evaluator",
+        "type": "EvaluatorConfig",
+        "required": true
+      },
+      {
+        "name": "run_name",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "冻结数据/模型/评价器，输出覆盖、分层误差与逐样本结果",
+    "domain_errors": [
+      "DATA_LEAKAGE",
+      "DATASET_REVOKED",
+      "EVALUATOR_UNAVAILABLE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "evaluation-run",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "evaluation.run",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.AI_PROPOSE_RULES",
+    "method": "POST",
+    "path": "/api/v2/ai/rule-proposals",
+    "capability": "ai.invoke",
+    "request_fields": [
+      {
+        "name": "project_draft_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "consent_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "allowed_fields",
+        "type": "str[]",
+        "required": true
+      },
+      {
+        "name": "budget_limit",
+        "type": "Money",
+        "required": true
+      }
+    ],
+    "effect": "仅起草建议，记录输入hash与provider，不直接发布",
+    "domain_errors": [
+      "PROVIDER_DISABLED",
+      "EGRESS_NOT_AUTHORIZED",
+      "COST_LIMIT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "ai-job",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "ai.propose.rules",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.AI_ASSIST",
+    "method": "POST",
+    "path": "/api/v2/ai/assistance",
+    "capability": "ai.invoke",
+    "request_fields": [
+      {
+        "name": "assignment_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "consent_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "purpose",
+        "type": "enum(sft_draft,language_edit)",
+        "required": true
+      },
+      {
+        "name": "input_hash",
+        "type": "sha256",
+        "required": true
+      }
+    ],
+    "effect": "按援助政策执行，独立 eval 禁预先辅助，记录曝光",
+    "domain_errors": [
+      "ASSISTANCE_FORBIDDEN",
+      "EGRESS_NOT_AUTHORIZED",
+      "COST_LIMIT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "ai-job",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "ai.assist",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.FEEDBACK_CREATE",
+    "method": "POST",
+    "path": "/api/v2/feedback",
+    "capability": "feedback.own",
+    "request_fields": [
+      {
+        "name": "category",
+        "type": "enum(bug,rule_question,pay_question,access,improvement)",
+        "required": true
+      },
+      {
+        "name": "entity_ref",
+        "type": "EntityRef",
+        "required": false
+      },
+      {
+        "name": "message",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "attachment_ids",
+        "type": "uuid[]",
+        "required": false
+      }
+    ],
+    "effect": "创建关联上下文最小化工单，财务/申诉分流",
+    "domain_errors": [
+      "ATTACHMENT_NOT_ALLOWED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "feedback",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "feedback.create",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.FEEDBACK_RESPOND",
+    "method": "POST",
+    "path": "/api/v2/feedback/{id}/responses",
+    "capability": "feedback.manage",
+    "request_fields": [
+      {
+        "name": "message",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "enum(acknowledged,investigating,resolved)",
+        "required": true
+      },
+      {
+        "name": "resolution_code",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "追加回复和状态变化；resolved 需结果说明",
+    "domain_errors": [
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "feedback",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "feedback.respond",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.FEEDBACK_REOPEN",
+    "method": "POST",
+    "path": "/api/v2/feedback/{id}/reopen",
+    "capability": "feedback.own",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "保留原处理结果，重开并通知负责人",
+    "domain_errors": [
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "feedback",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "feedback.reopen",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.INTEGRATION_CONFIGURE",
+    "method": "POST",
+    "path": "/api/v2/integrations/{id}/configuration",
+    "capability": "integration.manage",
+    "request_fields": [
+      {
+        "name": "adapter_version",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "endpoint",
+        "type": "https_url",
+        "required": true
+      },
+      {
+        "name": "secret_refs",
+        "type": "SecretRef[]",
+        "required": true
+      },
+      {
+        "name": "scope",
+        "type": "IntegrationScope",
+        "required": true
+      }
+    ],
+    "effect": "验证URL和secret安全存储；状态 configured_unverified",
+    "domain_errors": [
+      "ENDPOINT_BLOCKED",
+      "SECRET_INVALID"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "integration",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "integration.configure",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.INTEGRATION_VERIFY",
+    "method": "POST",
+    "path": "/api/v2/integrations/{id}/verification-runs",
+    "capability": "integration.manage",
+    "request_fields": [
+      {
+        "name": "consent_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "test_profile",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "最小合成真实请求，记录目标版本、时间、权限、响应和清理结果",
+    "domain_errors": [
+      "ENDPOINT_BLOCKED",
+      "AUTH_FAILED",
+      "CONTRACT_MISMATCH"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "integration-job",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "integration.verify",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.INTEGRATION_ENABLE",
+    "method": "POST",
+    "path": "/api/v2/integrations/{id}/enable",
+    "capability": "integration.manage",
+    "request_fields": [
+      {
+        "name": "verification_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "egress_policy",
+        "type": "EgressPolicy",
+        "required": true
+      },
+      {
+        "name": "consent_id",
+        "type": "uuid",
+        "required": true
+      }
+    ],
+    "effect": "启用已验证的最小能力；目标或scope变化需重验",
+    "domain_errors": [
+      "VERIFICATION_EXPIRED",
+      "EGRESS_NOT_AUTHORIZED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "integration",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "integration.enable",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.INTEGRATION_DISABLE",
+    "method": "POST",
+    "path": "/api/v2/integrations/{id}/disable",
+    "capability": "integration.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "停止领取新的外发工作；保留现有 outbox 和执行状态",
+    "domain_errors": [
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "integration",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "integration.disable",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.INTEGRATION_RETRY",
+    "method": "POST",
+    "path": "/api/v2/integration-deliveries/{id}/retry",
+    "capability": "integration.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "原事件ID与载荷重试，目标去重和授权再验证",
+    "domain_errors": [
+      "AUTH_REVOKED",
+      "PAYLOAD_CHANGED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "outbox-row",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "integration.retry",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.INTEGRATION_REVOKE",
+    "method": "POST",
+    "path": "/api/v2/integrations/{id}/revoke",
+    "capability": "integration.manage",
+    "request_fields": [
+      {
+        "name": "reauth_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "撤销本地凭据/授权，取消可取消任务，给供应商侧撤销说明",
+    "domain_errors": [
+      "REAUTH_REQUIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "integration+outbox",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "integration.revoke",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.NOTIFICATION_READ",
+    "method": "POST",
+    "path": "/api/v2/notifications/{id}/read",
+    "capability": "session.own",
+    "request_fields": [],
+    "effect": "仅更新本人的已读状态，不改变任务完成",
+    "domain_errors": [
+      "NOT_FOUND"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "notification",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "notification.read",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.AUDIT_VERIFY",
+    "method": "POST",
+    "path": "/api/v2/audit/verification-runs",
+    "capability": "audit.read",
+    "request_fields": [
+      {
+        "name": "range",
+        "type": "AuditRange",
+        "required": true
+      }
+    ],
+    "effect": "只读校验范围与锚点，保存审计验证结果",
+    "domain_errors": [
+      "ANCHOR_UNAVAILABLE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "audit-read-snapshot",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "audit.verify",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.BACKUP_CREATE",
+    "method": "POST",
+    "path": "/api/v2/operations/backups",
+    "capability": "operations.manage",
+    "request_fields": [
+      {
+        "name": "destination_profile",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "encryption_key_ref",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "include_attachments",
+        "type": "bool",
+        "required": true
+      }
+    ],
+    "effect": "生成一致性快照与附件manifest，异地策略按部署配置",
+    "domain_errors": [
+      "STORAGE_FULL",
+      "KEY_UNAVAILABLE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "backup-job",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "backup.create",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.RESTORE_VALIDATE",
+    "method": "POST",
+    "path": "/api/v2/operations/restore-validations",
+    "capability": "operations.manage",
+    "request_fields": [
+      {
+        "name": "backup_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "target_environment",
+        "type": "enum(isolated)",
+        "required": true
+      }
+    ],
+    "effect": "隔离验证包和迁移，不写当前业务库",
+    "domain_errors": [
+      "BACKUP_INVALID",
+      "VERSION_INCOMPATIBLE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "isolated-restore",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "restore.validate",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.RESTORE_COMMIT",
+    "method": "POST",
+    "path": "/api/v2/operations/restores/approval",
+    "capability": "operations.restore",
+    "request_fields": [
+      {
+        "name": "validation_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "confirmation_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "reauth_token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "maintenance_window",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "仅生成受控本机恢复计划授权；真正切换由本机CLI在停写与备份后执行",
+    "domain_errors": [
+      "MAINTENANCE_REQUIRED",
+      "REAUTH_REQUIRED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "maintenance-lock",
+    "response_mode": "async",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "restore.commit",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.RECRUITMENT_SAVE",
+    "method": "POST",
+    "path": "/api/v2/recruitment/drafts",
+    "capability": "recruitment.manage",
+    "request_fields": [
+      {
+        "name": "campaign_id",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "campaign",
+        "type": "RecruitmentCampaignDraft",
+        "required": true
+      }
+    ],
+    "effect": "保存内部招募草稿，无公开副作用",
+    "domain_errors": [
+      "VERSION_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "campaign",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "recruitment.save",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.RECRUITMENT_PUBLISH",
+    "method": "POST",
+    "path": "/api/v2/recruitment/{id}/publish",
+    "capability": "recruitment.manage",
+    "request_fields": [
+      {
+        "name": "public_preview_hash",
+        "type": "sha256",
+        "required": true
+      },
+      {
+        "name": "expires_at",
+        "type": "datetime",
+        "required": true
+      }
+    ],
+    "effect": "冻结公开版本并开放申请，加入限流与容量策略",
+    "domain_errors": [
+      "PREFLIGHT_STALE",
+      "DISCLOSURE_MISSING"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "campaign",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "recruitment.publish",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.RECRUITMENT_PAUSE",
+    "method": "POST",
+    "path": "/api/v2/recruitment/{id}/pause",
+    "capability": "recruitment.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "停止新申请，旧申请查询保留",
+    "domain_errors": [
+      "STATE_CONFLICT"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "campaign",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "recruitment.pause",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.JOB_RETRY",
+    "method": "POST",
+    "path": "/api/v2/jobs/{id}/retry",
+    "capability": "job.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "从合法 checkpoint 创建 attempt，保持原输入和语义去重",
+    "domain_errors": [
+      "NOT_RETRYABLE",
+      "AUTH_REVOKED"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "job",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "job.retry",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.JOB_CANCEL",
+    "method": "POST",
+    "path": "/api/v2/jobs/{id}/cancel",
+    "capability": "job.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": false
+      }
+    ],
+    "effect": "请求安全点取消，不撤销已提交的数据库或真实外部事实",
+    "domain_errors": [
+      "COMMIT_IN_PROGRESS",
+      "NOT_CANCELLABLE"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "job",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "job.cancel",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "CMD.RETRY_RECEIPT",
+    "method": "POST",
+    "path": "/api/v2/command-receipts/{key}/recover",
+    "capability": "session.own",
+    "request_fields": [
+      {
+        "name": "original_payload_hash",
+        "type": "sha256",
+        "required": true
+      }
+    ],
+    "effect": "只查询原状态；必要时由客户端重发原命令，不新建业务操作",
+    "domain_errors": [
+      "IDEMPOTENCY_MISMATCH",
+      "RECEIPT_NOT_FOUND"
+    ],
+    "authorization": "服务端按 capability + workspace/project scope + ownership + status + separation_of_duties 校验；拒绝后无任何写入",
+    "concurrency": "receipt",
+    "response_mode": "sync",
+    "headers": {
+      "Idempotency-Key": "所有会造成业务副作用的命令必填；auth 登录/登出/验证使用专用安全重放策略",
+      "If-Match": "修改已有实体时必填，ETag 单调递增；创建时不要求",
+      "X-CSRF-Token": "Cookie 会话写请求必填；匿名流程采用来源校验、签名 token 与限流"
+    },
+    "idempotency": "同键同载荷同用户同范围返回原 receipt；同键异载荷 409；receipt 至少保留到业务事件可永久去重，金融命令不以 TTL 代替唯一约束",
+    "response": "MutationReceipt；异步返回 JobReceipt；身份命令返回不含凭据明文的 Session/VerificationReceipt",
+    "audit": "retry.receipt",
+    "events": "命令成功才写 domain event；业务、审计、outbox 同事务；用户文本不进入遥测"
+  },
+  {
+    "id": "READ.SEARCH",
+    "method": "POST",
+    "path": "/api/v2/search/query",
+    "query_parameters": [],
+    "projection": "授权范围内的项目/任务/帮助；q 不进 URL 日志；结果不带密钥/Gold",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "只读，搜索文本不进入URL、access log或遥测；拒绝跨scope结果",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本",
+    "request_fields": [
+      {
+        "name": "query",
+        "type": "SafeQuery",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "READ.NOTIFICATIONS",
+    "method": "GET",
+    "path": "/api/v2/notifications",
+    "query_parameters": [
+      "cursor",
+      "unread_only"
+    ],
+    "projection": "本人消息、实体路由、时间、read_at；无他人数据",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.PAGE_QUERY",
+    "method": "GET",
+    "path": "/api/v2/{allowlisted_collection}",
+    "query_parameters": [
+      "filters",
+      "sort",
+      "cursor",
+      "limit"
+    ],
+    "projection": "实体白名单投影、下一游标、授权后的数量；集合名不是任意表名",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.PROJECT_PREVIEW",
+    "method": "GET",
+    "path": "/api/v2/projects/{id}/preview",
+    "query_parameters": [
+      "draft_version",
+      "sample_id"
+    ],
+    "projection": "专家可见模板输出；Gold、split密钥、内部质量信号剥离",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.TASK_DETAIL",
+    "method": "GET",
+    "path": "/api/v2/tasks/{id}",
+    "query_parameters": [
+      "view"
+    ],
+    "projection": "按角色选择受控 DTO，专业作业只含自己可见内容",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.TASK_PREVIEW",
+    "method": "GET",
+    "path": "/api/v2/tasks/{id}/preview",
+    "query_parameters": [],
+    "projection": "规则版本、报酬、时限、资格、必要样例，不占位",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.ELIGIBILITY",
+    "method": "GET",
+    "path": "/api/v2/tasks/{id}/eligibility",
+    "query_parameters": [],
+    "projection": "本人缺口 codes、可行动链接、server_time；不暴露他人资格",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.TEMPLATE_SAMPLE",
+    "method": "GET",
+    "path": "/api/v2/task-templates/{type}/sample",
+    "query_parameters": [
+      "format"
+    ],
+    "projection": "明确标 synthetic 的合法样例，版本号，schema hash",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.IMPORT_ERRORS",
+    "method": "GET",
+    "path": "/api/v2/imports/{id}/errors",
+    "query_parameters": [
+      "cursor",
+      "download"
+    ],
+    "projection": "行号、字段、错误码、建议；只包含授权样本",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.RULE_DIFF",
+    "method": "GET",
+    "path": "/api/v2/projects/{id}/rules/diff",
+    "query_parameters": [
+      "from",
+      "to"
+    ],
+    "projection": "字段/标准/示例/报酬/时限差异及影响范围",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.GUIDE",
+    "method": "GET",
+    "path": "/api/v2/guides/{id}",
+    "query_parameters": [
+      "version"
+    ],
+    "projection": "可公开给当前角色的规则与示例；不含Gold答案",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.MATCH_PREVIEW",
+    "method": "GET",
+    "path": "/api/v2/projects/{id}/allocation-preview",
+    "query_parameters": [
+      "selection_id"
+    ],
+    "projection": "合格候选、硬过滤理由、样本量、负载、预览签名",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.MATCH_EXPLANATION",
+    "method": "GET",
+    "path": "/api/v2/projects/{id}/allocation-explanations/{expert_id}",
+    "query_parameters": [
+      "selection_id"
+    ],
+    "projection": "只含与本次匹配有关的资格、质量证据和容量",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.SUBMISSION_DIFF",
+    "method": "GET",
+    "path": "/api/v2/assignments/{id}/submissions/diff",
+    "query_parameters": [
+      "from",
+      "to"
+    ],
+    "projection": "允许访问的两个不可变版本及规则引用",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.QUALITY_QUEUE",
+    "method": "GET",
+    "path": "/api/v2/quality/queue",
+    "query_parameters": [
+      "kind",
+      "risk",
+      "cursor",
+      "project_id"
+    ],
+    "projection": "受权待审对象、等待时长、风险来源、锁状态",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.EARNING_DETAIL",
+    "method": "GET",
+    "path": "/api/v2/earnings/{id}",
+    "query_parameters": [],
+    "projection": "本人劳动、验收、应付与外部核验状态，不含其他收款资料",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.BATCH_PREVIEW",
+    "method": "GET",
+    "path": "/api/v2/finance/batch-preview",
+    "query_parameters": [
+      "selection_id",
+      "currency"
+    ],
+    "projection": "逐收款人金额、资料版本、排除项、总额、预览签名",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.EVALUATION_COMPARE",
+    "method": "GET",
+    "path": "/api/v2/evaluations/comparison",
+    "query_parameters": [
+      "run_ids",
+      "cohort"
+    ],
+    "projection": "同样本配对比较、覆盖率、样本量和不可比警告",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.ANALYTICS",
+    "method": "GET",
+    "path": "/api/v2/analytics",
+    "query_parameters": [
+      "metric",
+      "cohort",
+      "from",
+      "to"
+    ],
+    "projection": "分子分母、sample_size、as_of、定义版本、脱敏聚合",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.METRIC_MEMBERS",
+    "method": "GET",
+    "path": "/api/v2/analytics/members",
+    "query_parameters": [
+      "metric_snapshot_id",
+      "cursor"
+    ],
+    "projection": "固定分子/分母样本集合，权限再校验",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.AUDIT",
+    "method": "GET",
+    "path": "/api/v2/audit/events",
+    "query_parameters": [
+      "entity",
+      "actor",
+      "from",
+      "to",
+      "request_id",
+      "cursor"
+    ],
+    "projection": "脱敏事件、命令、版本、前后状态摘要、hash锚状态",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.HEALTH_DETAILS",
+    "method": "GET",
+    "path": "/api/v2/operations/health",
+    "query_parameters": [],
+    "projection": "受权诊断：数据库/队列/磁盘/版本/worker/备份，绝不回显secret",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.HELP",
+    "method": "GET",
+    "path": "/api/v2/help/search",
+    "query_parameters": [
+      "q",
+      "role",
+      "version"
+    ],
+    "projection": "适用版本的帮助、公开示例与上下文链接",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.JOB_RESULT",
+    "method": "GET",
+    "path": "/api/v2/jobs/{id}/result",
+    "query_parameters": [],
+    "projection": "重新授权后的下载流或短期同源URL、hash、有效期",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "READ.JOB_ERROR",
+    "method": "GET",
+    "path": "/api/v2/jobs/{id}/error",
+    "query_parameters": [],
+    "projection": "已脱敏的阶段、代码、request_id与可恢复操作",
+    "authorization": "先授权再计算数量与投影；Gold等敏感字段采用白名单DTO，缓存键包含workspace和scope",
+    "side_effects": "不改变业务状态；访问审计可独立记录",
+    "paging": "列表默认50，最大100；稳定排序(created_at,id)，cursor签名绑定查询hash与权限版本"
+  },
+  {
+    "id": "TRANSPORT.UPLOAD_BYTES",
+    "method": "PUT",
+    "path": "/api/v2/uploads/{id}/bytes",
+    "authorization": "一次性上传会话、文件上限、对象归属、CSRF/来源检查",
+    "projection": "上传进度/ETag；完整后排扫描",
+    "side_effects": "隔离对象写入，内容hash复验"
+  },
+  {
+    "id": "READ.BOOTSTRAP",
+    "method": "GET",
+    "path": "/api/v2/bootstrap",
+    "projection": "部署模式、公开功能开关、版本、登录能力；不含密钥或用户列表"
+  },
+  {
+    "id": "READ.ME",
+    "method": "GET",
+    "path": "/api/v2/me",
+    "projection": "本人及当前workspace有效能力、scope、CSRF、会话截止；role不能替代capability"
+  },
+  {
+    "id": "READ.RECEIPT",
+    "method": "GET",
+    "path": "/api/v2/command-receipts/{key}",
+    "projection": "仅本人/审计授权可读的结果；不存在时不得暗示别人的receipt"
+  },
+  {
+    "id": "READ.ENTITY",
+    "method": "GET",
+    "path": "/api/v2/{allowlisted_collection}/{id}",
+    "projection": "由screen读模型schema列明允许字段；禁止任意表名通配实现"
+  },
+  {
+    "id": "READ.EVENTS",
+    "method": "GET",
+    "path": "/api/v2/events",
+    "projection": "同源SSE仅状态与实体ID；Last-Event-ID断点恢复；无全文/Gold；断连退回轮询"
+  },
+  {
+    "id": "CMD.REFERENCE_SAVE",
+    "method": "POST",
+    "path": "/api/v2/reference-libraries/drafts",
+    "capability": "reference.manage",
+    "request_fields": [
+      {
+        "name": "library_id",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "draft",
+        "type": "ReferenceLibraryDraft",
+        "required": true
+      }
+    ],
+    "effect": "保存可继续编辑的草稿，不分配给专家",
+    "authorization": "scope + reference capability；出题者不能作为独立试跑复核者；普通专家永不读取答案字段",
+    "concurrency": "reference-library version + affected selection",
+    "response_mode": "sync",
+    "domain_errors": [
+      "VERSION_CONFLICT",
+      "REFERENCE_LEAK_RISK",
+      "PILOT_REQUIRED",
+      "INDEPENDENCE_REQUIRED"
+    ],
+    "headers": {
+      "If-Match": "修改已有实体必填",
+      "Idempotency-Key": "写命令必填",
+      "X-CSRF-Token": "会话写入必填"
+    },
+    "audit": "reference.save"
+  },
+  {
+    "id": "CMD.REFERENCE_IMPORT",
+    "method": "POST",
+    "path": "/api/v2/reference-libraries/{id}/imports",
+    "capability": "reference.manage",
+    "request_fields": [
+      {
+        "name": "import_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "source_manifest",
+        "type": "sha256",
+        "required": true
+      }
+    ],
+    "effect": "创建参考题导入作业与来源谱系",
+    "authorization": "scope + reference capability；出题者不能作为独立试跑复核者；普通专家永不读取答案字段",
+    "concurrency": "reference-library version + affected selection",
+    "response_mode": "job",
+    "domain_errors": [
+      "VERSION_CONFLICT",
+      "REFERENCE_LEAK_RISK",
+      "PILOT_REQUIRED",
+      "INDEPENDENCE_REQUIRED"
+    ],
+    "headers": {
+      "If-Match": "修改已有实体必填",
+      "Idempotency-Key": "写命令必填",
+      "X-CSRF-Token": "会话写入必填"
+    },
+    "audit": "reference.import"
+  },
+  {
+    "id": "READ.REFERENCE_PREVIEW",
+    "method": "GET",
+    "path": "/api/v2/reference-libraries/{id}/preview",
+    "capability": "reference.manage",
+    "request_fields": [],
+    "effect": "展示与正式作业一致的匿名化界面",
+    "authorization": "scope + reference capability；出题者不能作为独立试跑复核者；普通专家永不读取答案字段",
+    "concurrency": "reference-library version + affected selection",
+    "response_mode": "sync",
+    "domain_errors": [
+      "VERSION_CONFLICT",
+      "REFERENCE_LEAK_RISK",
+      "PILOT_REQUIRED",
+      "INDEPENDENCE_REQUIRED"
+    ],
+    "headers": {
+      "If-Match": "修改已有实体必填",
+      "Idempotency-Key": "写命令必填",
+      "X-CSRF-Token": "会话写入必填"
+    },
+    "audit": "reference.preview"
+  },
+  {
+    "id": "CMD.REFERENCE_PILOT",
+    "method": "POST",
+    "path": "/api/v2/reference-libraries/{id}/pilots",
+    "capability": "reference.manage",
+    "request_fields": [
+      {
+        "name": "pilot",
+        "type": "ReferencePilot",
+        "required": true
+      }
+    ],
+    "effect": "生成试跑任务与分歧报告，不把试跑认作正式资格",
+    "authorization": "scope + reference capability；出题者不能作为独立试跑复核者；普通专家永不读取答案字段",
+    "concurrency": "reference-library version + affected selection",
+    "response_mode": "job",
+    "domain_errors": [
+      "VERSION_CONFLICT",
+      "REFERENCE_LEAK_RISK",
+      "PILOT_REQUIRED",
+      "INDEPENDENCE_REQUIRED"
+    ],
+    "headers": {
+      "If-Match": "修改已有实体必填",
+      "Idempotency-Key": "写命令必填",
+      "X-CSRF-Token": "会话写入必填"
+    },
+    "audit": "reference.pilot"
+  },
+  {
+    "id": "CMD.REFERENCE_PUBLISH",
+    "method": "POST",
+    "path": "/api/v2/reference-libraries/{id}/publish",
+    "capability": "reference.publish",
+    "request_fields": [
+      {
+        "name": "draft_hash",
+        "type": "sha256",
+        "required": true
+      },
+      {
+        "name": "pilot_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "冻结题库版本；新试卷使用新版，旧 attempt 不变",
+    "authorization": "scope + reference capability；出题者不能作为独立试跑复核者；普通专家永不读取答案字段",
+    "concurrency": "reference-library version + affected selection",
+    "response_mode": "sync",
+    "domain_errors": [
+      "VERSION_CONFLICT",
+      "REFERENCE_LEAK_RISK",
+      "PILOT_REQUIRED",
+      "INDEPENDENCE_REQUIRED"
+    ],
+    "headers": {
+      "If-Match": "修改已有实体必填",
+      "Idempotency-Key": "写命令必填",
+      "X-CSRF-Token": "会话写入必填"
+    },
+    "audit": "reference.publish"
+  },
+  {
+    "id": "CMD.REFERENCE_RETIRE",
+    "method": "POST",
+    "path": "/api/v2/reference-libraries/{id}/retire",
+    "capability": "reference.publish",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "affected_policy",
+        "type": "enum(stop_new,quarantine_existing)",
+        "required": true
+      }
+    ],
+    "effect": "停止新分配，已发生评分通过受控重评处理",
+    "authorization": "scope + reference capability；出题者不能作为独立试跑复核者；普通专家永不读取答案字段",
+    "concurrency": "reference-library version + affected selection",
+    "response_mode": "sync",
+    "domain_errors": [
+      "VERSION_CONFLICT",
+      "REFERENCE_LEAK_RISK",
+      "PILOT_REQUIRED",
+      "INDEPENDENCE_REQUIRED"
+    ],
+    "headers": {
+      "If-Match": "修改已有实体必填",
+      "Idempotency-Key": "写命令必填",
+      "X-CSRF-Token": "会话写入必填"
+    },
+    "audit": "reference.retire"
+  },
+  {
+    "id": "CMD.REFERENCE_REEVALUATE",
+    "method": "POST",
+    "path": "/api/v2/reference-libraries/{id}/reevaluations",
+    "capability": "reference.publish",
+    "request_fields": [
+      {
+        "name": "selection_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "new_reference_version",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "异步追加重评事件、恢复/调整资格并保留旧结论",
+    "authorization": "scope + reference capability；出题者不能作为独立试跑复核者；普通专家永不读取答案字段",
+    "concurrency": "reference-library version + affected selection",
+    "response_mode": "job",
+    "domain_errors": [
+      "VERSION_CONFLICT",
+      "REFERENCE_LEAK_RISK",
+      "PILOT_REQUIRED",
+      "INDEPENDENCE_REQUIRED"
+    ],
+    "headers": {
+      "If-Match": "修改已有实体必填",
+      "Idempotency-Key": "写命令必填",
+      "X-CSRF-Token": "会话写入必填"
+    },
+    "audit": "reference.reevaluate"
+  },
+  {
+    "id": "CMD.INVITATION_ACCEPT",
+    "method": "POST",
+    "path": "/api/v2/members/invitations/accept",
+    "capability": "public",
+    "request_fields": [
+      {
+        "name": "token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "name": "verified_identity_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "accepted_terms_version",
+        "type": "str",
+        "required": true
+      }
+    ],
+    "effect": "消费一次性邀请、校验受众、追加rolebinding并建立会话",
+    "authorization": "服务端能力、作用域、对象状态及必要的来源/token验证",
+    "response_mode": "sync",
+    "domain_errors": [
+      "INVITATION_EXPIRED",
+      "INVITATION_USED",
+      "IDENTITY_MISMATCH"
+    ],
+    "concurrency": "受影响实体按统一锁顺序；外部网络不在DB事务中",
+    "headers": {
+      "Idempotency-Key": "产生副作用时必填",
+      "If-Match": "修改已有实体必填",
+      "X-CSRF-Token": "会话写操作必填"
+    },
+    "audit": "cmd.invitation_accept"
+  },
+  {
+    "id": "CMD.MODEL_PREDICTIONS_RUN",
+    "method": "POST",
+    "path": "/api/v2/evaluations/prediction-runs",
+    "capability": "ai.invoke",
+    "request_fields": [
+      {
+        "name": "dataset_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "model",
+        "type": "ModelIdentity",
+        "required": true
+      },
+      {
+        "name": "consent_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "egress_policy",
+        "type": "EgressPolicy",
+        "required": true
+      },
+      {
+        "name": "budget_limit",
+        "type": "Money",
+        "required": true
+      }
+    ],
+    "effect": "可靠队列调用真实模型，稳定样本ID、模型版本、提示模板与输出hash；不训练",
+    "authorization": "服务端能力、作用域、对象状态及必要的来源/token验证",
+    "response_mode": "async",
+    "domain_errors": [
+      "PROVIDER_DISABLED",
+      "DATASET_REVOKED",
+      "EGRESS_NOT_AUTHORIZED",
+      "COST_LIMIT"
+    ],
+    "concurrency": "受影响实体按统一锁顺序；外部网络不在DB事务中",
+    "headers": {
+      "Idempotency-Key": "产生副作用时必填",
+      "If-Match": "修改已有实体必填",
+      "X-CSRF-Token": "会话写操作必填"
+    },
+    "audit": "cmd.model_predictions_run"
+  },
+  {
+    "id": "READ.COMMAND_PREFLIGHT",
+    "method": "POST",
+    "path": "/api/v2/commands/preflight",
+    "capability": "scope.read",
+    "request_fields": [
+      {
+        "name": "command_id",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "payload",
+        "type": "CommandPreviewInput",
+        "required": true
+      }
+    ],
+    "effect": "只允许注册命令；授权后返回受影响快照、可修复阻塞、短期签名token与版本摘要；不实际执行",
+    "authorization": "服务端能力、作用域、对象状态及必要的来源/token验证",
+    "response_mode": "sync",
+    "domain_errors": [
+      "COMMAND_UNKNOWN",
+      "SCOPE_FORBIDDEN",
+      "PREVIEW_NOT_AVAILABLE"
+    ],
+    "concurrency": "受影响实体按统一锁顺序；外部网络不在DB事务中",
+    "headers": {
+      "Idempotency-Key": "产生副作用时必填",
+      "If-Match": "修改已有实体必填",
+      "X-CSRF-Token": "会话写操作必填"
+    },
+    "audit": "read.command_preflight",
+    "side_effects": "无业务写入；签名预览过期或任意版本变化均需重算"
+  },
+  {
+    "id": "CMD.TASK_RESTORE",
+    "method": "POST",
+    "path": "/api/v2/tasks/{id}/restore",
+    "capability": "quality.manage",
+    "request_fields": [
+      {
+        "name": "reason",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "resolution_evidence_ids",
+        "type": "uuid[]",
+        "required": true
+      },
+      {
+        "name": "impact_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "保留隔离历史，重新计算可生产与交付条件",
+    "authorization": "仅已完成隔离问题复核的任务；重新校验数据/权限/规则，不恢复已撤销下游版本",
+    "concurrency": "同业务实体+相关账本稳定锁顺序",
+    "response_mode": "sync",
+    "domain_errors": [
+      "STATE_CONFLICT",
+      "EVIDENCE_MISSING",
+      "SELF_CONFIRM",
+      "REAUTH_REQUIRED"
+    ],
+    "headers": {
+      "Idempotency-Key": "必填",
+      "If-Match": "必填",
+      "X-CSRF-Token": "必填"
+    }
+  },
+  {
+    "id": "CMD.PAYMENT_RECONCILE",
+    "method": "POST",
+    "path": "/api/v2/finance/payment-items/{id}/reconciliations",
+    "capability": "finance.confirm",
+    "request_fields": [
+      {
+        "name": "resolution",
+        "type": "ReconciliationDecision",
+        "required": true
+      },
+      {
+        "name": "reauth_token",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "effect": "追加核对记录与必要调整，按实际净额派生状态",
+    "authorization": "独立财务、有外部核对依据、金额和收款版本匹配；不能自行批准本人新增凭证",
+    "concurrency": "member auth -> project budget if affected -> ordered ledger/adjustment -> payee-version -> batch/item -> evidence/allocation -> receipt/audit；先发现ID再锁后重验",
+    "response_mode": "sync",
+    "domain_errors": [
+      "STATE_CONFLICT",
+      "EVIDENCE_MISSING",
+      "SELF_CONFIRM",
+      "REAUTH_REQUIRED"
+    ],
+    "headers": {
+      "Idempotency-Key": "必填",
+      "If-Match": "必填",
+      "X-CSRF-Token": "必填"
+    }
+  },
+  {
+    "id": "READ.SCREEN.P01",
+    "method": "GET",
+    "path": "/api/v2/views/login",
+    "projection": [
+      "deployment_mode",
+      "workspace_label",
+      "auth_providers",
+      "recovery_available",
+      "demo_available"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "不返回成员列表或邮箱存在性",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P02",
+    "method": "GET",
+    "path": "/api/v2/views/applications/current",
+    "projection": [
+      "campaign_public",
+      "own_application_draft",
+      "required_fields",
+      "consent_versions",
+      "upload_status"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "无正式题答案，无其他申请人",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P03",
+    "method": "GET",
+    "path": "/api/v2/views/onboarding",
+    "projection": [
+      "own_application_status",
+      "missing_fields",
+      "qualification_requirements",
+      "next_actions",
+      "review_owner_public"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "无内部负面备注和未经授权审核材料",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P04",
+    "method": "GET",
+    "path": "/api/v2/views/qualification-attempts/{id}",
+    "projection": [
+      "attempt_id",
+      "reference_version_public",
+      "instructions",
+      "questions_public",
+      "own_draft",
+      "server_deadline",
+      "remaining_attempts"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "不含Gold答案/评分key/他人回答",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P05",
+    "method": "GET",
+    "path": "/api/v2/views/work",
+    "projection": [
+      "continue_assignment",
+      "actionable_queue",
+      "blockers",
+      "progress_summary",
+      "as_of"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "按persona和scope投影，财务数据不发给无权角色",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P06",
+    "method": "GET",
+    "path": "/api/v2/views/projects",
+    "projection": [
+      "rows",
+      "cursor",
+      "total_authorized"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "不查无权限项目计数",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "name",
+        "status",
+        "progress",
+        "blocker",
+        "owner_public",
+        "updated_at"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P07",
+    "method": "GET",
+    "path": "/api/v2/views/project-drafts/{id}",
+    "projection": [
+      "draft",
+      "template_catalog",
+      "field_errors",
+      "publish_checklist",
+      "estimated_commitment"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "模板可预览，AI起草是可选状态",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P08",
+    "method": "GET",
+    "path": "/api/v2/views/imports/{id}",
+    "projection": [
+      "source_file_summary",
+      "mapping",
+      "preview_rows",
+      "error_counts",
+      "error_rows",
+      "attachments",
+      "preflight",
+      "job"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "预览遵守源数据scope，不附内部secret",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P09",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}",
+    "projection": [
+      "project",
+      "rule_snapshot",
+      "delivery_counts",
+      "blockers",
+      "recent_events",
+      "available_tabs"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "无权财务区不拉数据",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P10",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}/rules/{version}",
+    "projection": [
+      "public_rule",
+      "version_history",
+      "change_summary",
+      "impact_counts",
+      "editable_draft_if_authorized"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "Gold答案另接口另授权",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P11",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}/tasks",
+    "projection": [
+      "rows",
+      "cursor",
+      "selection_summary"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "普通列表不返回完整回答/参考答案",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "status",
+        "source_public",
+        "assignment_counts",
+        "risk",
+        "updated_at"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P12",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}/allocation",
+    "projection": [
+      "selection",
+      "eligible_candidates",
+      "qualification_gaps",
+      "capacity",
+      "quality_samples",
+      "preview"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "个人敏感资料与收款信息不返回",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P13",
+    "method": "GET",
+    "path": "/api/v2/views/available-tasks",
+    "projection": [
+      "rows",
+      "cursor",
+      "eligibility_codes"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "不返回题目Gold属性或竞争者身份",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "project",
+        "domain",
+        "reward",
+        "terms",
+        "availability"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P14",
+    "method": "GET",
+    "path": "/api/v2/views/assignments/{id}/work",
+    "projection": [
+      "assignment",
+      "lease_public",
+      "rule_snapshot",
+      "input_public",
+      "blind_candidates",
+      "own_draft",
+      "save_receipt",
+      "aid_policy"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "无他人答案、模型真实身份(盲评时)、Gold答案或参考决定",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P15",
+    "method": "GET",
+    "path": "/api/v2/views/assignments/{id}/history",
+    "projection": [
+      "submission_revisions",
+      "review_public_reasons",
+      "revision_diff",
+      "appeal_status",
+      "own_actions"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "内部风控细节单独受控",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P16",
+    "method": "GET",
+    "path": "/api/v2/views/experts",
+    "projection": [
+      "rows",
+      "cursor"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "无身份证/收款详情；未授权邮箱脱敏",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "display_name",
+        "domains",
+        "qualification_status",
+        "evidence_counts",
+        "availability"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P17",
+    "method": "GET",
+    "path": "/api/v2/views/experts/{id}",
+    "projection": [
+      "public_profile",
+      "self_reported",
+      "verified_evidence_summary",
+      "domain_quality_sample_sizes",
+      "work_history"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "本人/运营不同投影，原材料按单独download权限",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P18",
+    "method": "GET",
+    "path": "/api/v2/views/applications",
+    "projection": [
+      "rows",
+      "selected_application_evidence",
+      "decision_criteria",
+      "cursor"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "面试/材料仅准入审核者，auditor只读允许字段",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {
+      "rows": [
+        "id",
+        "stage",
+        "requirements",
+        "submitted_at"
+      ]
+    }
+  },
+  {
+    "id": "READ.SCREEN.P19",
+    "method": "GET",
+    "path": "/api/v2/views/quality",
+    "projection": [
+      "review_queue",
+      "adjudication_queue",
+      "appeal_queue",
+      "risk_reason_counts",
+      "oldest_waiting"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "不提前把所有人答案送给尚未分配的专家",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P20",
+    "method": "GET",
+    "path": "/api/v2/views/reviews/{id}",
+    "projection": [
+      "review_lease",
+      "submission_revision",
+      "rule_snapshot",
+      "original_evidence",
+      "issue_form",
+      "own_notes"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "默认无聚合投票，未决判断无默认值",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P21",
+    "method": "GET",
+    "path": "/api/v2/views/adjudications/{id}",
+    "projection": [
+      "lease",
+      "anonymous_submissions",
+      "rule_snapshot",
+      "evidence",
+      "aggregate_on_demand",
+      "prior_decisions"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "不含不必要的身份信誉以免影响独立判断",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P22",
+    "method": "GET",
+    "path": "/api/v2/views/appeals/{id}",
+    "projection": [
+      "original_submission",
+      "public_decision",
+      "appeal_evidence",
+      "timeline",
+      "lease_if_reviewer"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "原审核人不能看到并执行独立决定控件",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P23",
+    "method": "GET",
+    "path": "/api/v2/views/earnings",
+    "projection": [
+      "own_totals_by_currency",
+      "own_entries",
+      "own_batches_public",
+      "own_payee_masked"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "不含其他人的姓名、账号和凭证",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P24",
+    "method": "GET",
+    "path": "/api/v2/views/finance/payables",
+    "projection": [
+      "authorized_payables",
+      "currency_groups",
+      "holds",
+      "selection_summary",
+      "preview"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "未授权审计员看脱敏版本",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P25",
+    "method": "GET",
+    "path": "/api/v2/views/finance/batches/{id}",
+    "projection": [
+      "batch_derived_state",
+      "payment_items",
+      "pending_allocations",
+      "evidence_masked",
+      "checker_status",
+      "adjustments"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "敏感收款只按实际职责显示；原凭证下载再次授权",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P26",
+    "method": "GET",
+    "path": "/api/v2/views/projects/{id}/datasets",
+    "projection": [
+      "datasets",
+      "validation_reports",
+      "exclusion_reasons",
+      "manifests",
+      "exports",
+      "revocation_impacts"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "Gold与eval污染细节仅有管理scope者",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P27",
+    "method": "GET",
+    "path": "/api/v2/views/evaluations",
+    "projection": [
+      "frozen_eval_catalog",
+      "prediction_sets",
+      "runs",
+      "coverage",
+      "error_summary",
+      "model_origins"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "不能把synthetic标online；原文按权限加载",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P28",
+    "method": "GET",
+    "path": "/api/v2/views/insights",
+    "projection": [
+      "metric_definitions",
+      "series",
+      "denominators",
+      "sample_sizes",
+      "cohort",
+      "as_of",
+      "drilldown_ids"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "不返回无权财务指标，不以全部count侧漏",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P29",
+    "method": "GET",
+    "path": "/api/v2/views/feedback",
+    "projection": [
+      "own_or_authorized_cases",
+      "timeline",
+      "categories",
+      "context_public"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "自动附带上下文最少化，不附整份任务正文",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P30",
+    "method": "GET",
+    "path": "/api/v2/views/integrations",
+    "projection": [
+      "adapter_manifest",
+      "connection_states",
+      "granted_scopes",
+      "verification_history",
+      "delivery_counts"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "never secret；外部URL去凭据参数",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P31",
+    "method": "GET",
+    "path": "/api/v2/views/audit",
+    "projection": [
+      "authorized_events",
+      "entity_links",
+      "hash_verification",
+      "filters",
+      "cursor"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "脱敏后返回，无secret/prompt/Gold",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P32",
+    "method": "GET",
+    "path": "/api/v2/views/settings",
+    "projection": [
+      "members_authorized",
+      "role_presets",
+      "policy_versions",
+      "health_summary",
+      "backup_status"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "每个tab重新授权，owner无默认财务数据",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P33",
+    "method": "GET",
+    "path": "/api/v2/views/account",
+    "projection": [
+      "own_profile",
+      "preferences",
+      "sessions_masked",
+      "security_status",
+      "privacy_requests"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "无password hash/其他用户信息",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P34",
+    "method": "GET",
+    "path": "/api/v2/views/help",
+    "projection": [
+      "guides",
+      "version",
+      "role_context",
+      "search_results"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "公开说明不能含生产题库答案",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P35",
+    "method": "GET",
+    "path": "/api/v2/views/recruitment/{id}",
+    "projection": [
+      "public_snapshot",
+      "open_state",
+      "apply_link",
+      "internal_stats_if_authorized"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "内部客户、申请人名单和真实题目不公开",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P36",
+    "method": "GET",
+    "path": "/api/v2/views/jobs/{id}",
+    "projection": [
+      "state",
+      "stage",
+      "counts",
+      "heartbeat",
+      "attempts",
+      "errors_redacted",
+      "artifact_metadata",
+      "allowed_actions"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "无原payload秘密或其他scope文件下载",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  },
+  {
+    "id": "READ.SCREEN.P37",
+    "method": "GET",
+    "path": "/api/v2/views/reference-libraries",
+    "projection": [
+      "libraries",
+      "version_history",
+      "exposure_counts",
+      "pilots",
+      "impact_reports",
+      "answers_if_authorized"
+    ],
+    "authorization": "public screen按公开snapshot；其余capability/scope/ownership在读取前执行",
+    "redaction": "答案field单独cap控制；一般review.perform不足以获取",
+    "response": "ScreenProjection",
+    "side_effects": "只读；访问审计独立记录，不触发考试/领取",
+    "nested_field_whitelists": {}
+  }
+]

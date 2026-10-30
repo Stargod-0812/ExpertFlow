@@ -27,10 +27,10 @@ def seed(s):
     choices=['A','B','A','B','A','A','A','B','A','B','B','A']
     for i in range(8):
         for expert in ('expert1','expert2'):
-            u=s.user(expert);a=s.claim(u,ids[i])['id'];label=choices[i]
+            u=s.user(expert);claimed=s.claim(u,ids[i]);a=claimed['id'];label=choices[i]
             if i==6 and expert=='expert2':label='B'
             payload={'label':label,'rationale':f'该回答明确解释了题目涉及的约束、执行方式与失败处理，能够在实际系统中验证。样本 {i+1} / {expert}。',
-                     'rubric':{'事实准确':1,'遵循任务':1,'理由充分':1}}
+                     'rubric':{'事实准确':1,'遵循任务':1,'理由充分':1},'lease_epoch':claimed['lease_epoch']}
             sub=s.submit(u,a,payload)
             if i<4 or i==6:s.review(reviewer,sub['id'],{'decision':'accepted','note':'逐项核对规则和具体证据，提交结果满足当前版本的验收标准。'})
             elif i==7 and expert=='expert1':s.review(reviewer,sub['id'],{'decision':'rejected','note':'请进一步说明服务端如何保证幂等，补充事务边界和唯一约束的证据。'})

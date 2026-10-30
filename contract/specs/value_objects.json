@@ -1,0 +1,1547 @@
+{
+  "objects": {
+    "Money": {
+      "fields": [
+        {
+          "name": "currency",
+          "type": "ISO4217",
+          "required": true
+        },
+        {
+          "name": "amount_minor",
+          "type": "decimal_integer_string",
+          "required": true
+        }
+      ],
+      "rules": "首发CNY；最小单位分；不经float；普通金额非负，delta允许负；跨币种拒绝。",
+      "example": {
+        "currency": "CNY",
+        "amount_minor": "1500"
+      }
+    },
+    "EntityRef": {
+      "fields": [
+        {
+          "name": "type",
+          "type": "allowlisted_enum",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": "positive_int",
+          "required": false
+        }
+      ],
+      "rules": "类型必须注册且当前actor有scope；不允许任意表名。"
+    },
+    "EvidenceRef": {
+      "fields": [
+        {
+          "name": "source_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "source_hash",
+          "type": "sha256",
+          "required": true
+        },
+        {
+          "name": "start_offset",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "end_offset",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "quote",
+          "type": "str",
+          "required": false
+        },
+        {
+          "name": "media_time_ms",
+          "type": "int",
+          "required": false
+        }
+      ],
+      "rules": "文本偏移以声明的Unicode码点或UTF16统一标准表示；保存hash避免原文变化；片段受访问控制。"
+    },
+    "TaskJudgment": {
+      "fields": [
+        {
+          "name": "kind",
+          "type": "enum(preference,classification,rubric,sft)",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "template_output",
+          "required": true
+        },
+        {
+          "name": "rationale",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "evidence_refs",
+          "type": "EvidenceRef[]",
+          "required": true
+        },
+        {
+          "name": "attachment_ids",
+          "type": "uuid[]",
+          "required": true
+        }
+      ],
+      "rules": "正式输出必须通过contracts/task_output.schema.json；草稿只做类型/大小/字段白名单，可缺必填。"
+    },
+    "TaskConfig": {
+      "fields": [
+        {
+          "name": "kind",
+          "type": "task_type",
+          "required": true
+        },
+        {
+          "name": "instructions",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "labels",
+          "type": "LabelDefinition[]",
+          "required": false
+        },
+        {
+          "name": "dimensions",
+          "type": "RubricDimension[]",
+          "required": false
+        },
+        {
+          "name": "output_limits",
+          "type": "OutputLimits",
+          "required": true
+        },
+        {
+          "name": "aid_policy",
+          "type": "AidPolicy",
+          "required": true
+        }
+      ],
+      "rules": "四种模板以discriminator区分；labels/dimensions有稳定ID并冻结；无JSON作为普通编辑入口。"
+    },
+    "ProjectDraft": {
+      "fields": [
+        {
+          "name": "name",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "objective",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "task_type",
+          "type": "task_type",
+          "required": false
+        },
+        {
+          "name": "domains",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "language",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "budget",
+          "type": "Money",
+          "required": false
+        },
+        {
+          "name": "unit_price",
+          "type": "Money",
+          "required": false
+        },
+        {
+          "name": "task_config",
+          "type": "TaskConfig",
+          "required": false
+        },
+        {
+          "name": "assignment_policy",
+          "type": "AssignmentPolicy",
+          "required": false
+        },
+        {
+          "name": "split_policy",
+          "type": "SplitPolicy",
+          "required": false
+        }
+      ],
+      "rules": "草稿可不完整，发布校验全字段；最多80字符项目名；已领工作用冻结快照。"
+    },
+    "AllocationItem": {
+      "fields": [
+        {
+          "name": "task_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "expert_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "slots",
+          "type": "positive_int",
+          "required": true
+        }
+      ],
+      "rules": "同任务同专家只允许1份；先硬资格，按稳定排序锁任务与预算。"
+    },
+    "AggregationParameters": {
+      "fields": [
+        {
+          "name": "minimum_overlap",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "seed",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "iterations",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "tolerance",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "label_schema_version",
+          "type": "str",
+          "required": true
+        }
+      ],
+      "rules": "按engine版本白名单；native/majority不接收无意义EM参数；收敛与不确定性显式返回。"
+    },
+    "ApplicationProfile": {
+      "fields": [
+        {
+          "name": "display_name",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "domains",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "languages",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "experience",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "credential_ids",
+          "type": "uuid[]",
+          "required": true
+        },
+        {
+          "name": "consent_version",
+          "type": "str",
+          "required": true
+        }
+      ],
+      "rules": "不含自授角色、审核状态和已核验标志；初期不收收款信息。"
+    },
+    "ExpertProfile": {
+      "fields": [
+        {
+          "name": "display_name",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "domains",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "languages",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "experience",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "availability",
+          "type": "str",
+          "required": false
+        }
+      ],
+      "rules": "自报字段与verified字段分离；本人只能编辑自报字段。"
+    },
+    "AttachmentMapping": {
+      "fields": [
+        {
+          "name": "bindings",
+          "type": "AttachmentBinding[]",
+          "required": true
+        },
+        {
+          "name": "mapping_version",
+          "type": "str",
+          "required": true
+        }
+      ],
+      "rules": "根据上传对象与行索引做可视关联；禁止客户端指定他人对象。"
+    },
+    "AttachmentBinding": {
+      "fields": [
+        {
+          "name": "row_id",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "field",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "attachment_id",
+          "type": "uuid",
+          "required": true
+        }
+      ],
+      "rules": "附件扫描通过且scope相同；字段属于当前模板白名单。"
+    },
+    "AuditRange": {
+      "fields": [
+        {
+          "name": "from",
+          "type": "datetime",
+          "required": true
+        },
+        {
+          "name": "to",
+          "type": "datetime",
+          "required": true
+        },
+        {
+          "name": "entity_ref",
+          "type": "EntityRef",
+          "required": false
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "required": false
+        }
+      ],
+      "rules": "UTC存储，界面显示时区；截止不得早于开始；按权限裁剪。"
+    },
+    "CalibrationPolicy": {
+      "fields": [
+        {
+          "name": "rule_version_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "reference_version_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "pass_rule",
+          "type": "PassRule",
+          "required": true
+        },
+        {
+          "name": "max_attempts",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "cooldown_hours",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "expires_after_days",
+          "type": "int",
+          "required": false
+        }
+      ],
+      "rules": "不使用固定演示题认定专业资质；规则变更不追溯改历史。"
+    },
+    "PassRule": {
+      "fields": [
+        {
+          "name": "threshold",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "minimum_answered",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "required_dimensions",
+          "type": "str[]",
+          "required": true
+        }
+      ],
+      "rules": "阈值范围0..1；逐维条件和最低样本数明确；发布前试跑。"
+    },
+    "CloneOptions": {
+      "fields": [
+        {
+          "name": "include_rule",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "include_sample_data",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "include_members",
+          "type": "bool",
+          "required": true
+        }
+      ],
+      "rules": "默认只复制规则/结构；个人资料和付款信息不复制；样本复制需来源与split重新检查。"
+    },
+    "EgressPolicy": {
+      "fields": [
+        {
+          "name": "purpose",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "project_ids",
+          "type": "uuid[]",
+          "required": true
+        },
+        {
+          "name": "allowed_fields",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "destination_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "retention_note",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "consent_version",
+          "type": "str",
+          "required": true
+        }
+      ],
+      "rules": "字段白名单默认不含原文/个人/Gold；secret不入对象；修改需重新同意。"
+    },
+    "EncryptedPayeeInput": {
+      "fields": [
+        {
+          "name": "payee_name",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "country",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "channel",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "account_identifier",
+          "type": "secret",
+          "required": true
+        },
+        {
+          "name": "consent_version",
+          "type": "str",
+          "required": true
+        }
+      ],
+      "rules": "传输HTTPS，服务端字段加密与mask；路径/日志中不放明文。"
+    },
+    "ExamAnswers": {
+      "fields": [
+        {
+          "name": "reference_version_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "ExamAnswer[]",
+          "required": true
+        }
+      ],
+      "rules": "不带标准答案；提交后冻结；草稿可部分作答。"
+    },
+    "ExamAnswer": {
+      "fields": [
+        {
+          "name": "item_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "answer",
+          "type": "template_output",
+          "required": true
+        }
+      ],
+      "rules": "只允许服务端本attempt分配的题目。"
+    },
+    "FieldMapping": {
+      "fields": [
+        {
+          "name": "source_format",
+          "type": "enum(csv,jsonl,json)",
+          "required": true
+        },
+        {
+          "name": "encoding",
+          "type": "enum(utf8,utf8_bom,explicit)",
+          "required": true
+        },
+        {
+          "name": "columns",
+          "type": "FieldMapEntry[]",
+          "required": true
+        },
+        {
+          "name": "attachment_mapping",
+          "type": "AttachmentMapping",
+          "required": false
+        }
+      ],
+      "rules": "预览至少首条和错误样本；未知字段显式忽略/映射，不默默丢字段。"
+    },
+    "FieldMapEntry": {
+      "fields": [
+        {
+          "name": "source_field",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "target_field",
+          "type": "allowlisted_str",
+          "required": true
+        },
+        {
+          "name": "transform",
+          "type": "enum(none,trim,explicit_parse)",
+          "required": false
+        }
+      ],
+      "rules": "不允许任意执行脚本/表达式；转换前后可比。"
+    },
+    "ImportExclusion": {
+      "fields": [
+        {
+          "name": "row_id",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "reason_code",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "confirmed",
+          "type": "bool",
+          "required": true
+        }
+      ],
+      "rules": "保留排除数量和manifest；不把错误行算导入成功。"
+    },
+    "IntegrationScope": {
+      "fields": [
+        {
+          "name": "project_ids",
+          "type": "uuid[]",
+          "required": true
+        },
+        {
+          "name": "capabilities",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "allowed_fields",
+          "type": "str[]",
+          "required": true
+        }
+      ],
+      "rules": "匹配adapter manifest能力，不能授予其没有的API权限。"
+    },
+    "ModelIdentity": {
+      "fields": [
+        {
+          "name": "provider",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "model_name",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "model_version",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "prompt_template_version",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "parameters",
+          "type": "ModelParameters",
+          "required": true
+        },
+        {
+          "name": "origin",
+          "type": "enum(imported,online,synthetic)",
+          "required": true
+        }
+      ],
+      "rules": "来源必须真实；没有上游可提供精确版本时记录返回model标识与时间，标版本不完全可复现。"
+    },
+    "ModelParameters": {
+      "fields": [
+        {
+          "name": "temperature",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "seed",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "max_output_tokens",
+          "type": "int",
+          "required": false
+        }
+      ],
+      "rules": "按provider支持字段校验，unsupported不得假装生效。"
+    },
+    "PayeeVersion": {
+      "fields": [
+        {
+          "name": "payee_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "version_id",
+          "type": "uuid",
+          "required": true
+        }
+      ],
+      "rules": "必须当前已核验且未冻结；付款项冻结目标。"
+    },
+    "PaymentAllocationInput": {
+      "fields": [
+        {
+          "name": "payment_item_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "Money",
+          "required": true
+        },
+        {
+          "name": "payee_profile_version",
+          "type": "uuid",
+          "required": true
+        }
+      ],
+      "rules": "金额同币种非负；累计不超凭证total和应付余额；部分允许，多项排序加锁。"
+    },
+    "PrivacyScope": {
+      "fields": [
+        {
+          "name": "entity_types",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "from",
+          "type": "datetime",
+          "required": false
+        },
+        {
+          "name": "to",
+          "type": "datetime",
+          "required": false
+        },
+        {
+          "name": "correction",
+          "type": "str",
+          "required": false
+        }
+      ],
+      "rules": "本人范围；删除需保留义务审查，不能直接硬删账务。"
+    },
+    "RecruitmentCampaignDraft": {
+      "fields": [
+        {
+          "name": "title",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "domains",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "conditions",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "compensation_terms",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "capacity",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "privacy_version",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": "datetime",
+          "required": false
+        }
+      ],
+      "rules": "公开字段不含客户私密数据或保证收入；published有独立snapshot。"
+    },
+    "ReviewIssue": {
+      "fields": [
+        {
+          "name": "criterion_id",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "severity",
+          "type": "enum(blocking,advisory)",
+          "required": true
+        },
+        {
+          "name": "evidence_refs",
+          "type": "EvidenceRef[]",
+          "required": true
+        },
+        {
+          "name": "instruction",
+          "type": "str",
+          "required": true
+        }
+      ],
+      "rules": "返工必须可执行且关联被冻结规则；普通风格偏好不替代标准。"
+    },
+    "ReviewRubric": {
+      "fields": [
+        {
+          "name": "rule_version_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "checks",
+          "type": "ReviewCheck[]",
+          "required": true
+        }
+      ],
+      "rules": "未评不等于失败；无默认accept；规则版本对应submission。"
+    },
+    "ReviewCheck": {
+      "fields": [
+        {
+          "name": "criterion_id",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "enum(unassessed,0,1,na)",
+          "required": true
+        },
+        {
+          "name": "evidence_refs",
+          "type": "EvidenceRef[]",
+          "required": true
+        }
+      ],
+      "rules": "关键维度必须完成，NA仅在规则允许。"
+    },
+    "RoleBinding": {
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "role",
+          "type": "registered_role",
+          "required": true
+        },
+        {
+          "name": "capabilities",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "type": "AccessScope",
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": "datetime",
+          "required": false
+        }
+      ],
+      "rules": "不能授予超出操作者可授范围的能力；最后owner不可移除；SOD独立检查。"
+    },
+    "AccessScope": {
+      "fields": [
+        {
+          "name": "workspace_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "project_ids",
+          "type": "uuid[]",
+          "required": true
+        },
+        {
+          "name": "own_only",
+          "type": "bool",
+          "required": true
+        }
+      ],
+      "rules": "首发单组织，workspace标识不构成已实现多租户声明。"
+    },
+    "SafeQuery": {
+      "fields": [
+        {
+          "name": "entity_type",
+          "type": "allowlisted_str",
+          "required": true
+        },
+        {
+          "name": "filters",
+          "type": "QueryFilter[]",
+          "required": true
+        },
+        {
+          "name": "sort",
+          "type": "SortField[]",
+          "required": true
+        },
+        {
+          "name": "cursor",
+          "type": "str",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "search",
+          "type": "str",
+          "required": false
+        }
+      ],
+      "rules": "默认50最大100；敏感搜索POSTbody且不记录全文；sort字段allowlist。"
+    },
+    "QueryFilter": {
+      "fields": [
+        {
+          "name": "field",
+          "type": "allowlisted_str",
+          "required": true
+        },
+        {
+          "name": "operator",
+          "type": "enum(eq,in,between,contains)",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "typed_scalar_or_array",
+          "required": true
+        }
+      ],
+      "rules": "不允许SQL/任意字段；scope在用户filter外强制附加。"
+    },
+    "SortField": {
+      "fields": [
+        {
+          "name": "field",
+          "type": "allowlisted_str",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "type": "enum(asc,desc)",
+          "required": true
+        }
+      ],
+      "rules": "追加稳定id排序，cursor绑定查询及权限版本。"
+    },
+    "SecretRef": {
+      "fields": [
+        {
+          "name": "name",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "vault_ref",
+          "type": "str",
+          "required": true
+        }
+      ],
+      "rules": "引用服务器安全存储，不是secret明文；授权读取时同样不返回浏览器。"
+    },
+    "SplitPolicy": {
+      "fields": [
+        {
+          "name": "unit",
+          "type": "enum(source_group)",
+          "required": true
+        },
+        {
+          "name": "train_fraction",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "eval_fraction",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "holdout_manifest_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "seed",
+          "type": "int",
+          "required": true
+        }
+      ],
+      "rules": "同source_group不能跨train/eval/qualification；重复/近重复另外检查；合计≤1。"
+    },
+    "UserPreferences": {
+      "fields": [
+        {
+          "name": "language",
+          "type": "enum(zh-CN)",
+          "required": true
+        },
+        {
+          "name": "density",
+          "type": "enum(default,comfortable)",
+          "required": true
+        },
+        {
+          "name": "reduce_motion",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "shortcuts_enabled",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "submit_next_enabled",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "notifications",
+          "type": "NotificationPreferences",
+          "required": true
+        }
+      ],
+      "rules": "不包含角色或组织强制政策；submit_next初始false。"
+    },
+    "NotificationPreferences": {
+      "fields": [
+        {
+          "name": "email",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "in_app",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "digest",
+          "type": "enum(off,daily)",
+          "required": true
+        }
+      ],
+      "rules": "安全通知和重大财务通知不可被普通偏好静默丢弃。"
+    },
+    "WorkspacePolicy": {
+      "fields": [
+        {
+          "name": "assignment",
+          "type": "AssignmentPolicy",
+          "required": true
+        },
+        {
+          "name": "retention",
+          "type": "RetentionPolicy",
+          "required": true
+        },
+        {
+          "name": "access",
+          "type": "AccessPolicy",
+          "required": true
+        },
+        {
+          "name": "finance",
+          "type": "FinancePolicy",
+          "required": true
+        }
+      ],
+      "rules": "每次改动有版本与影响预览；不追溯改已承诺条件。"
+    },
+    "AssignmentPolicy": {
+      "fields": [
+        {
+          "name": "max_active",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "lease_seconds",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "renewal_limit",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "revision_limit",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "revision_deadline_seconds",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "appeal_deadline_seconds",
+          "type": "int",
+          "required": true
+        }
+      ],
+      "rules": "服务器时间决定，过期保留稿，等待审核不占用专家可编辑名额。"
+    },
+    "RetentionPolicy": {
+      "fields": [
+        {
+          "name": "temporary_upload_hours",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "unreferenced_draft_days",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "records_policy_ref",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "legal_hold",
+          "type": "bool",
+          "required": true
+        }
+      ],
+      "rules": "默认建议非法律结论；删除预演引用与义务。"
+    },
+    "AccessPolicy": {
+      "fields": [
+        {
+          "name": "require_verified_contact",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "require_reauth_for_high_risk",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "session_idle_minutes",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "session_max_hours",
+          "type": "int",
+          "required": true
+        }
+      ],
+      "rules": "零/负值不意味着无限，禁止绕过最后owner或makerchecker。"
+    },
+    "FinancePolicy": {
+      "fields": [
+        {
+          "name": "currency",
+          "type": "enum(CNY)",
+          "required": true
+        },
+        {
+          "name": "maker_checker",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "allow_partial",
+          "type": "bool",
+          "required": true
+        },
+        {
+          "name": "payment_mode",
+          "type": "enum(external_evidence)",
+          "required": true
+        }
+      ],
+      "rules": "核心模式maker_checker不可关；真实出款另扩schema和验收。"
+    },
+    "EvaluatorConfig": {
+      "fields": [
+        {
+          "name": "kind",
+          "type": "enum(exact_match,preference_agreement,binary_rubric,human_reference,provider_judge)",
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "parameters",
+          "type": "EvaluatorParameters",
+          "required": true
+        },
+        {
+          "name": "missing_policy",
+          "type": "enum(report_and_keep_denominator)",
+          "required": true
+        }
+      ],
+      "rules": "人工参考质量与模型judge区分；评测不偷偷排除缺失；provider需真实接入。"
+    },
+    "EvaluatorParameters": {
+      "fields": [
+        {
+          "name": "reference_version",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "dimension_ids",
+          "type": "str[]",
+          "required": false
+        },
+        {
+          "name": "provider_config_id",
+          "type": "uuid",
+          "required": false
+        }
+      ],
+      "rules": "固定在run；模型judge输出只做评价证据，不替代人工专业判断。"
+    },
+    "ReferenceLibraryDraft": {
+      "fields": [
+        {
+          "name": "name",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "purpose",
+          "type": "enum(qualification,gold)",
+          "required": true
+        },
+        {
+          "name": "domain",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "rule_version_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "ReferenceItem[]",
+          "required": true
+        },
+        {
+          "name": "policy",
+          "type": "CalibrationPolicy",
+          "required": true
+        }
+      ],
+      "rules": "答案访问与一般题干分权；正式样本不对专家返回。"
+    },
+    "ReferenceItem": {
+      "fields": [
+        {
+          "name": "source_group_id",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "input",
+          "type": "TaskInput",
+          "required": true
+        },
+        {
+          "name": "answer",
+          "type": "TaskJudgment",
+          "required": true
+        },
+        {
+          "name": "explanation",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "source_evidence",
+          "type": "EvidenceRef[]",
+          "required": true
+        }
+      ],
+      "rules": "参考答案应完整符合模板，来源授权明确，不泄漏eval集。"
+    },
+    "ReferencePilot": {
+      "fields": [
+        {
+          "name": "expert_ids",
+          "type": "uuid[]",
+          "required": true
+        },
+        {
+          "name": "sample_ids",
+          "type": "uuid[]",
+          "required": true
+        },
+        {
+          "name": "acceptance_criteria",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "compensation",
+          "type": "Money",
+          "required": true
+        }
+      ],
+      "rules": "独立于出题人；付费条款显式；试跑数据不自动变正式资格。"
+    },
+    "CommandPreviewInput": {
+      "fields": [
+        {
+          "name": "target",
+          "type": "EntityRef",
+          "required": true
+        },
+        {
+          "name": "parameters",
+          "type": "registered_command_fields",
+          "required": true
+        }
+      ],
+      "rules": "依具体command schema校验；不允许任意JSON代理任意命令。"
+    },
+    "TaskInput": {
+      "fields": [
+        {
+          "name": "source_id",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "source_group_id",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "prompt",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "context",
+          "type": "str",
+          "required": false
+        },
+        {
+          "name": "candidate_a",
+          "type": "str",
+          "required": false
+        },
+        {
+          "name": "candidate_b",
+          "type": "str",
+          "required": false
+        },
+        {
+          "name": "attachment_ids",
+          "type": "uuid[]",
+          "required": true
+        },
+        {
+          "name": "split",
+          "type": "enum(train,eval,qualification)",
+          "required": true
+        }
+      ],
+      "rules": "正式答案和Gold标志不在专家DTO；稳定匿名candidate mapping由服务端生成。"
+    },
+    "LabelDefinition": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "examples",
+          "type": "str[]",
+          "required": true
+        }
+      ],
+      "rules": "ID冻结；显示顺序改变不得改变标签语义。"
+    },
+    "RubricDimension": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "criterion",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "pass_examples",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "fail_examples",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "allow_na",
+          "type": "bool",
+          "required": true
+        }
+      ],
+      "rules": "二元0/1；未评是UI状态不是默认负标签。"
+    },
+    "OutputLimits": {
+      "fields": [
+        {
+          "name": "rationale_min_chars",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "rationale_max_chars",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "answer_max_chars",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "attachments_max",
+          "type": "int",
+          "required": true
+        }
+      ],
+      "rules": "长度只做格式约束，不能判断专业质量。"
+    },
+    "AidPolicy": {
+      "fields": [
+        {
+          "name": "mode",
+          "type": "enum(forbidden,allowed_scoped)",
+          "required": true
+        },
+        {
+          "name": "allowed_purposes",
+          "type": "str[]",
+          "required": true
+        },
+        {
+          "name": "disclosure_required",
+          "type": "bool",
+          "required": true
+        }
+      ],
+      "rules": "独立eval默认forbidden，援助曝光要进入谱系。"
+    },
+    "ReconciliationDecision": {
+      "fields": [
+        {
+          "name": "category",
+          "type": "enum(no_payment,confirmed_partial,confirmed_full,correction_required)",
+          "required": true
+        },
+        {
+          "name": "evidence_ids",
+          "type": "uuid[]",
+          "required": true
+        },
+        {
+          "name": "note",
+          "type": "str",
+          "required": true
+        },
+        {
+          "name": "adjustment_ids",
+          "type": "uuid[]",
+          "required": false
+        }
+      ],
+      "rules": "纠正凭证/金额需另有已批准调整，不能在本对象中覆写历史金额；银行未核实则仍保持未知。"
+    }
+  },
+  "scalar_aliases": {
+    "uuid": "RFC UUID，外部ID可映射但不可混作内部主键",
+    "str": "Unicode字符串，字段级长度上限；不接受任意无限文本",
+    "int": "JSON安全整数；金额另用decimal_integer_string",
+    "positive_int": "整数>=1",
+    "number": "有限数；禁止NaN/Infinity",
+    "bool": "只接受布尔，不把字符串false判true",
+    "datetime": "RFC3339带时区；存UTC",
+    "email": "格式+长度+真实联系验证分开",
+    "secret": "不回显/不记录；用途绑定和过期",
+    "sha256": "64位小写hex",
+    "ISO4217": "首发仅CNY枚举",
+    "decimal_integer_string": "匹配^-?[0-9]+$并按DB范围验证",
+    "internal_path": "同源相对路径；禁止协议/双斜线/开放重定向",
+    "https_url": "HTTPS端点+SSRF防护；selfhost例外受控",
+    "task_type": "preference/classification/rubric/sft",
+    "template_output": "通过对应模板schema的输出值",
+    "allowlisted_enum": "具体用例的枚举，禁止任意执行",
+    "allowlisted_str": "具体API字段白名单",
+    "registered_role": "permissions.json中的角色；自然人SOD仍独立",
+    "typed_scalar_or_array": "由filter字段注册类型决定",
+    "registered_command_fields": "由command_id选择具体请求字段schema"
+  },
+  "policy": "这些是实施字段合同；实际OpenAPI必须从服务端生成并通过契约差异检查，不能直接把本文当已运行API。"
+}

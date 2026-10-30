@@ -1,0 +1,875 @@
+[
+  {
+    "id": "ADR-001",
+    "title": "统一工作壳，独立核心加适配器",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "统一身份、任务真值与界面；LabelLLM/Crowd-Kit/Langfuse 分别适配。",
+    "rationale": "避免三套权限、三种任务状态和重复登录破坏连贯工作。",
+    "rejected_alternatives": [
+      "直接拼四个后台",
+      "完整Fork所有上游并同步改 UI"
+    ],
+    "tradeoff": "自建核心需要承担权限、版本、账务和测试。",
+    "counterexample": "若客户已有强制 LabelLLM 工作区，应该提供完整迁移/桥接，不能要求重做。",
+    "revisit_trigger": "上游兼容成本高于维持一个稳定工作内核，且有可验证的可替换契约时复议。",
+    "insight_ids": [
+      "INS-02",
+      "INS-15"
+    ],
+    "screen_ids": [
+      "P01",
+      "P09",
+      "P30"
+    ],
+    "source_ids": [
+      "SRC-01",
+      "SRC-05",
+      "SRC-06"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-002",
+    "title": "首页优先待办与恢复",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "每角色先展示继续工作和阻塞，再展示少量必要摘要。",
+    "rationale": "降低进入下一项工作的寻找与回忆成本。",
+    "rejected_alternatives": [
+      "统一炫酷大屏",
+      "第一屏放四张总量卡和宣传语"
+    ],
+    "tradeoff": "低频负责人需另选分析视图。",
+    "counterexample": "只看经营结果的负责人不以待办为主。",
+    "revisit_trigger": "实测多数同角色用户首先去分析，且待办点击低且未改善完成率。",
+    "insight_ids": [
+      "INS-01",
+      "INS-14"
+    ],
+    "screen_ids": [
+      "P05",
+      "P28"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-003",
+    "title": "角色投影与能力授权分离",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "同一身份可以换角色视图，授权由 capability+scope+ownership 决定。",
+    "rationale": "一人多职能可以高效操作，同时不能通过换视图自审或自付。",
+    "rejected_alternatives": [
+      "角色切换等同换账号",
+      "后端只靠is_admin"
+    ],
+    "tradeoff": "需要设计细粒度读模型与权限测试。",
+    "counterexample": "极小组织可能一人包办，但真实资金核验仍要外部独立人或暂停该能力。",
+    "revisit_trigger": "角色预设不再符合真实职责时调整授权模板，保留独立性。",
+    "insight_ids": [
+      "INS-02",
+      "INS-13"
+    ],
+    "screen_ids": [
+      "P01",
+      "P05",
+      "P20",
+      "P25",
+      "P32"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-004",
+    "title": "限定四种强模板",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "偏好、分类、二元Rubric、SFT 共用版本与工作台骨架。",
+    "rationale": "能覆盖本JD主要评测/生产，且配置、验证、导出可以闭环。",
+    "rejected_alternatives": [
+      "首期通用节点工作流",
+      "把JSON/XML暴露给普通运营"
+    ],
+    "tradeoff": "专业图像/视频标注不覆盖，未来另建插件契约。",
+    "counterexample": "确有连续步骤依赖的复杂专家项目时四模板不足。",
+    "revisit_trigger": "至少三个真实项目被同一新能力阻塞，再扩展新模板。",
+    "insight_ids": [
+      "INS-15"
+    ],
+    "screen_ids": [
+      "P07",
+      "P08",
+      "P14"
+    ],
+    "source_ids": [
+      "SRC-03",
+      "SRC-04"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-005",
+    "title": "长作业使用全页专注工作台",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "创建、作业、审核、仲裁使用有稳定URL的完整页面。",
+    "rationale": "长文本阅读和可恢复输入需要空间与浏览器历史。",
+    "rejected_alternatives": [
+      "大弹窗",
+      "层叠抽屉做所有流程"
+    ],
+    "tradeoff": "切换场景需要设计深链接和返回状态。",
+    "counterexample": "只读短详情用侧栏更快。",
+    "revisit_trigger": "实际任务平均极短且全页切换明显降低吞吐时，增加经过验证的紧凑模式。",
+    "insight_ids": [
+      "INS-04",
+      "INS-06"
+    ],
+    "screen_ids": [
+      "P07",
+      "P14",
+      "P20",
+      "P21"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-006",
+    "title": "低装饰、稳定语义色",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "中性浅色底、局部深绿品牌，状态以文字/图标共同表达。",
+    "rationale": "工作内容和决定比装饰需要更多对比与注意力。",
+    "rejected_alternatives": [
+      "暗色大侧栏+渐变大标题",
+      "每种卡片一套高饱和彩色"
+    ],
+    "tradeoff": "第一眼视觉冲击小，依赖排版与细节。",
+    "counterexample": "长时间夜间工作可能需要暗色，必须独立验证，首发不伪造半套暗色。",
+    "revisit_trigger": "真实阅读疲劳测试证明暗色或密度偏好有显著需求。",
+    "insight_ids": [
+      "INS-04",
+      "INS-05"
+    ],
+    "screen_ids": [
+      "P05",
+      "P14",
+      "P20"
+    ],
+    "source_ids": [
+      "SRC-12"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-007",
+    "title": "同一状态只突出一个主动作",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "主动作随状态改变，次动作就近显示，高风险另有显式预检。",
+    "rationale": "减少在多个同权重按钮之间判断下一步。",
+    "rejected_alternatives": [
+      "把全部动作排成一排实心按钮",
+      "所有动作藏进更多菜单"
+    ],
+    "tradeoff": "要做状态到动作的明确映射。",
+    "counterexample": "有两个等价真实分支时使用中性选择，再一个提交按钮。",
+    "revisit_trigger": "测试中大量用户找不到必要次动作，先改善可发现性再改变层级。",
+    "insight_ids": [
+      "INS-15"
+    ],
+    "screen_ids": [
+      "P07",
+      "P09",
+      "P18",
+      "P20",
+      "P25"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-008",
+    "title": "自动保存与正式提交分开",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "草稿异步保存，以持久化回执显示已保存；正式提交冻结版本。",
+    "rationale": "避免用户把输入成功、自动保存和已交付混为一谈。",
+    "rejected_alternatives": [
+      "每步都手点保存",
+      "自动保存直接等同交付"
+    ],
+    "tradeoff": "需要dirty/saving/saved/error与CAS管理。",
+    "counterexample": "需要明确签署的内容仍必须显式提交。",
+    "revisit_trigger": "自动保存实际导致超过预算的写负载，优化节流/差分但不删反馈。",
+    "insight_ids": [
+      "INS-05",
+      "INS-06"
+    ],
+    "screen_ids": [
+      "P02",
+      "P07",
+      "P14",
+      "P20"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-009",
+    "title": "租约过期保留劳动",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "编辑/提交权到期，已保存草稿仍留存；重新领取另行授权。",
+    "rationale": "原版到期清稿会把调度机制变成数据损失。",
+    "rejected_alternatives": [
+      "到期删草稿",
+      "恢复草稿即恢复原作业权"
+    ],
+    "tradeoff": "增加恢复版本和租约epoch的复杂度。",
+    "counterexample": "权限被撤销时不能继续展示敏感上下文；只保留政策允许的内容。",
+    "revisit_trigger": "数据留存义务要求更短保存时通过明确政策改，不隐式删除。",
+    "insight_ids": [
+      "INS-06"
+    ],
+    "screen_ids": [
+      "P13",
+      "P14",
+      "P15"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-010",
+    "title": "名单、规则、价格与提交冻结",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "各正式节点存版本与hash，不允许现行配置追溯改约定。",
+    "rationale": "质量、返工和报酬需要共同依据。",
+    "rejected_alternatives": [
+      "所有页面读取最新配置",
+      "覆盖旧提交节省存储"
+    ],
+    "tradeoff": "需要历史查询、数据迁移和引用校验。",
+    "counterexample": "未发布草稿可以就地编辑，无需无限历史。",
+    "revisit_trigger": "存储成本显著时只压缩/冷存历史，不改变不可变语义。",
+    "insight_ids": [
+      "INS-09",
+      "INS-13"
+    ],
+    "screen_ids": [
+      "P10",
+      "P14",
+      "P15",
+      "P20",
+      "P23"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-011",
+    "title": "判断无默认，审核者受规则约束",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "审核/准入/复核初始未选；返工给规则、证据与可执行建议。",
+    "rationale": "减轻默认偏差，使决定可解释可争议。",
+    "rejected_alternatives": [
+      "默认通过",
+      "只用通过/不通过按钮不留理由"
+    ],
+    "tradeoff": "审核可能增加必要操作，需测实际负担。",
+    "counterexample": "机械完整性检查可以自动，但不能冒充专业审核。",
+    "revisit_trigger": "低风险重复任务有独立随机审计与非劣证据，再考虑自动验收策略。",
+    "insight_ids": [
+      "INS-09"
+    ],
+    "screen_ids": [
+      "P18",
+      "P20",
+      "P22"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-012",
+    "title": "劳动验收与最终数据结论分离",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "合格劳动可应付；最终共识由独立聚合/裁决形成。",
+    "rationale": "专业争议不必意味着有人劳动无效。",
+    "rejected_alternatives": [
+      "多数票获酬少数票拒付",
+      "一次打分同时决定质量和工资"
+    ],
+    "tradeoff": "系统需要两套清晰的状态与解释。",
+    "counterexample": "欺诈或明确不符合冻结标准的作业仍可拒绝/调整。",
+    "revisit_trigger": "只能依据劳动合同或标准的真实变化复议，不以成本压力回退。",
+    "insight_ids": [
+      "INS-03",
+      "INS-07"
+    ],
+    "screen_ids": [
+      "P19",
+      "P20",
+      "P21",
+      "P24"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-013",
+    "title": "聚合算法只给可解释证据",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "默认票数+分歧；Crowd-Kit 真实可选，复杂模型要满足样本假设。",
+    "rationale": "少量领域数据不足以支撑伪精确信誉和真值估计。",
+    "rejected_alternatives": [
+      "任何场景Dawid–Skene",
+      "展示一个神秘AI分数"
+    ],
+    "tradeoff": "有些成熟低风险场景吞吐提升较慢。",
+    "counterexample": "高重叠、已校准简单任务可试验聚合自动化。",
+    "revisit_trigger": "固定项目达到预先声明样本和误差门槛并完成独立验证。",
+    "insight_ids": [
+      "INS-07",
+      "INS-08"
+    ],
+    "screen_ids": [
+      "P12",
+      "P17",
+      "P19",
+      "P21"
+    ],
+    "source_ids": [
+      "SRC-06"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-014",
+    "title": "冷启动使用硬资格+限量机会",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "先筛硬条件，再按证据样本量、容量与受控探索分配。",
+    "rationale": "避免历史数据不足的人永远无法获得建立证据的机会。",
+    "rejected_alternatives": [
+      "全平台单一排行榜",
+      "资格通过就无限领任务"
+    ],
+    "tradeoff": "需要监控分配公平与生产风险。",
+    "counterexample": "高风险专业任务不得为冷启动放松资格。",
+    "revisit_trigger": "探索样本质量或供给利用不达标时按项目调整比例并记录。",
+    "insight_ids": [
+      "INS-08"
+    ],
+    "screen_ids": [
+      "P12",
+      "P16",
+      "P17"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-015",
+    "title": "独立人工评测默认不预示模型建议",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "A/B匿名稳定映射；不给他人答案；AI辅助须明确允许并记曝光。",
+    "rationale": "先给答案会改变被测行为。",
+    "rejected_alternatives": [
+      "所有任务都显示AI推荐",
+      "每次刷新随机交换A/B位置"
+    ],
+    "tradeoff": "专家有时做得更慢，需区分生产辅助与独立评测目标。",
+    "counterexample": "评测目标就是人机协作时可开启，但数据用途单独标记。",
+    "revisit_trigger": "项目目标变更需新规则/数据分层，不能把两组混用。",
+    "insight_ids": [
+      "INS-11"
+    ],
+    "screen_ids": [
+      "P14",
+      "P20",
+      "P27"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-016",
+    "title": "少收资料、渐进入驻",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "先明示工作条件，按实际阶段索取材料，复用已确认资料。",
+    "rationale": "降低无效申请劳动和不必要隐私风险。",
+    "rejected_alternatives": [
+      "注册先上传身份证+银行卡",
+      "每个项目重填完整简历"
+    ],
+    "tradeoff": "后续仍可能因法规/合同补资料，需要透明解释。",
+    "counterexample": "特定雇佣/金融要求有前置强验证时必须先完成。",
+    "revisit_trigger": "真实合规义务改变，经过专业核验后调整必填阶段。",
+    "insight_ids": [
+      "INS-04"
+    ],
+    "screen_ids": [
+      "P02",
+      "P03",
+      "P17",
+      "P23"
+    ],
+    "source_ids": [
+      "SRC-09",
+      "SRC-10",
+      "SRC-11"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-017",
+    "title": "参考题可维护、可退役、可复核",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "题库冻结版本，独立试跑，曝光监控，错误题追加重评。",
+    "rationale": "固定演示题无法长期支撑真实资格或Gold控制。",
+    "rejected_alternatives": [
+      "写死几道题当生产认证",
+      "修改答案后覆盖历史分数"
+    ],
+    "tradeoff": "增加题库管理员和更正成本。",
+    "counterexample": "只是演示时可用公开合成题，但必须标明。",
+    "revisit_trigger": "题库在真实项目中不再有判别力或与规则版本脱节。",
+    "insight_ids": [
+      "INS-03",
+      "INS-09"
+    ],
+    "screen_ids": [
+      "P04",
+      "P37"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-018",
+    "title": "失败可恢复，未知结果先核实",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "所有关键写有幂等回执、版本检查、明确恢复路径。",
+    "rationale": "网络超时不等于未提交，盲目重试可能重复承担义务。",
+    "rejected_alternatives": [
+      "换幂等键不断重试",
+      "失败一律刷新页面"
+    ],
+    "tradeoff": "回执表、保留策略与前端恢复增加工程工作。",
+    "counterexample": "只读检索可直接重试，无需事务回执。",
+    "revisit_trigger": "服务端出现无法用同一命令语义覆盖的新副作用时扩展合同。",
+    "insight_ids": [
+      "INS-05",
+      "INS-06"
+    ],
+    "screen_ids": [
+      "P08",
+      "P14",
+      "P20",
+      "P25",
+      "P36"
+    ],
+    "source_ids": [
+      "SRC-15",
+      "SRC-16"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-019",
+    "title": "外部付款核验与真实出款分开",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "核心只记真实外部凭证并双人核验，真实支付另过门槛。",
+    "rationale": "没有支付商与授权就不能承诺出款；异常重试风险高。",
+    "rejected_alternatives": [
+      "点击即标已到账",
+      "内置模拟转账显示成功"
+    ],
+    "tradeoff": "用户仍在外部支付工具执行付款。",
+    "counterexample": "供应商可用且合同授权充分后可接真实支付。",
+    "revisit_trigger": "真实沙盒、对账、幂等与未知结果恢复均验收通过后启用。",
+    "insight_ids": [
+      "INS-10"
+    ],
+    "screen_ids": [
+      "P23",
+      "P24",
+      "P25"
+    ],
+    "source_ids": [
+      "SRC-19"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-020",
+    "title": "金融更正追加，不覆盖历史",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "整数分账本、唯一基础应付、独立批准调整、部分付款按项派生。",
+    "rationale": "防重复支付、审计断裂与批次全成功误报。",
+    "rejected_alternatives": [
+      "改总额字段",
+      "有一笔成功就把整批设为paid"
+    ],
+    "tradeoff": "UI必须解释调整和未结金额。",
+    "counterexample": "纯草稿预算可在承诺前编辑，正式责任不可。",
+    "revisit_trigger": "增加多币种要扩独立账本与对账规则，不直接换格式。",
+    "insight_ids": [
+      "INS-10",
+      "INS-13"
+    ],
+    "screen_ids": [
+      "P24",
+      "P25"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-021",
+    "title": "简单部署与可靠团队部署分开验收",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "本地SQLite、团队PostgreSQL，共用领域合同分别测试锁与恢复。",
+    "rationale": "便利不能抵消并发和备份的事实差异。",
+    "rejected_alternatives": [
+      "一个SQLite服务公开就算团队版",
+      "本地强制五个容器"
+    ],
+    "tradeoff": "双数据库路径增加CI维护。",
+    "counterexample": "团队永不本地部署时可以只保留PG，但当前开箱目标要求本地。",
+    "revisit_trigger": "真实维护成本过高时以ADR选择有数据迁移路径的收敛方案。",
+    "insight_ids": [
+      "INS-12"
+    ],
+    "screen_ids": [
+      "P01",
+      "P32"
+    ],
+    "source_ids": [
+      "SRC-15",
+      "SRC-17",
+      "SRC-20"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-022",
+    "title": "可靠长任务持久化，不在内存许愿",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "DB job/outbox有lease、checkpoint、重试与可取消点。",
+    "rationale": "浏览器关闭或进程退出不应丢失已承诺工作。",
+    "rejected_alternatives": [
+      "HTTP同步长请求",
+      "内存background task当可靠队列"
+    ],
+    "tradeoff": "要设计阶段级幂等与取消语义。",
+    "counterexample": "极短无副作用计算可以同步完成。",
+    "revisit_trigger": "队列锁竞争压测超过预算再拆专用消息系统。",
+    "insight_ids": [
+      "INS-06",
+      "INS-12"
+    ],
+    "screen_ids": [
+      "P08",
+      "P26",
+      "P27",
+      "P30",
+      "P36"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-023",
+    "title": "文件当不可信输入",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "上传隔离、内容检测、扫描和授权下载；可视关联代替手工ID。",
+    "rationale": "同时减少操作错误和文件攻击面。",
+    "rejected_alternatives": [
+      "上传立刻公开",
+      "用户复制内部附件ID"
+    ],
+    "tradeoff": "扫描会等待，需要真实状态和重试。",
+    "counterexample": "无扫描环境只能在明确受限演示/允许格式中运行，不宣称团队安全。",
+    "revisit_trigger": "媒体类型扩展时必须增加对应解析隔离和测试。",
+    "insight_ids": [
+      "INS-04",
+      "INS-06"
+    ],
+    "screen_ids": [
+      "P02",
+      "P08",
+      "P14"
+    ],
+    "source_ids": [
+      "SRC-18"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-024",
+    "title": "数据集冻结、切分以来源组为单位",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "源样本谱系、Gold隔离、train/eval分组、固定导出manifest。",
+    "rationale": "导出成功不意味着数据适合训练或评测。",
+    "rejected_alternatives": [
+      "每次导出动态查询当前记录",
+      "随机按单行切分同源改写"
+    ],
+    "tradeoff": "需要来源字段和污染预检；近重复检测有未覆盖边界。",
+    "counterexample": "无来源时必须明确独立性假设而非装作可证明。",
+    "revisit_trigger": "数据性质变化导致source_group不足时扩展谱系关系。",
+    "insight_ids": [
+      "INS-16"
+    ],
+    "screen_ids": [
+      "P08",
+      "P26",
+      "P27"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-025",
+    "title": "指标带分母，能回到样本",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "质量、成本、覆盖率、等待时长按版本与情境分层，可下钻。",
+    "rationale": "总量好看不能指导改规则、分配或模型。",
+    "rejected_alternatives": [
+      "大屏堆KPI",
+      "低样本排名和显著性结论"
+    ],
+    "tradeoff": "统计定义与权限分层需要维护。",
+    "counterexample": "探索分析允许没有立刻动作，但放在分析页。",
+    "revisit_trigger": "用户无法据指标采取具体行动时删除或重设计。",
+    "insight_ids": [
+      "INS-14",
+      "INS-16"
+    ],
+    "screen_ids": [
+      "P28"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-026",
+    "title": "可访问性与键盘从组件层实现",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "语义HTML、对话框焦点、组合框模式、键盘与读屏关键流程。",
+    "rationale": "鼠标路径做完再补会造成结构返工。",
+    "rejected_alternatives": [
+      "给图标加title就算无障碍",
+      "用颜色区分所有状态"
+    ],
+    "tradeoff": "必须人工测试，axe通过不等于全部通过。",
+    "counterexample": "密集表格可保留较小控件但要满足目标尺寸/间距与键盘操作。",
+    "revisit_trigger": "发现真实辅助技术障碍立即修复，不等待视觉重构。",
+    "insight_ids": [
+      "INS-04",
+      "INS-05"
+    ],
+    "screen_ids": [
+      "P01",
+      "P14",
+      "P20",
+      "P25"
+    ],
+    "source_ids": [
+      "SRC-12",
+      "SRC-13",
+      "SRC-14"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-027",
+    "title": "所有动作都有可追溯理由",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "动作ID→页面→命令→决策→测试→真实证据，CI检查缺失。",
+    "rationale": "工程agent可保持取舍一致，后续修改可定位影响。",
+    "rejected_alternatives": [
+      "只写一份总PRD",
+      "按钮自己发挥后补文档"
+    ],
+    "tradeoff": "文档是代码的一部分，需要同PR更新。",
+    "counterexample": "重复组件实例可共享动作模板，但保留target和条件。",
+    "revisit_trigger": "文档重复引发漂移时减少手写重复，继续用注册表生成。",
+    "insight_ids": [
+      "INS-15"
+    ],
+    "screen_ids": [],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-028",
+    "title": "采用模块化单体与类型化前端",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "分离domain/application/infrastructure，OpenAPI生成客户端，避免多后端。",
+    "rationale": "现有业务可逐步迁移，类型和边界减少跨页行为不一致。",
+    "rejected_alternatives": [
+      "整段重写所有逻辑",
+      "首期微服务和双前端"
+    ],
+    "tradeoff": "需要学习/锁定框架依赖，失去std-only运行环境。",
+    "counterexample": "极小只读工具无需重架构，但本计划包含真实多人责任流程。",
+    "revisit_trigger": "规模或团队边界确有独立部署需求且压测证明后再拆。",
+    "insight_ids": [
+      "INS-12",
+      "INS-15"
+    ],
+    "screen_ids": [],
+    "source_ids": [
+      "SRC-20"
+    ],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-029",
+    "title": "版本基线保留，迁移可核对",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "只读旧包、离线迁移新库、按ID/金额/hash对账，旧写入停止后切换。",
+    "rationale": "无法对账的重构会丢劳动或改变财务事实。",
+    "rejected_alternatives": [
+      "直接覆盖旧库",
+      "新旧应用共写同一库"
+    ],
+    "tradeoff": "部署要安排维护和清晰回退边界。",
+    "counterexample": "没有数据的全新工作区可以直接新schema。",
+    "revisit_trigger": "发现原始数据不一致时阻塞切换，不推断修正。",
+    "insight_ids": [
+      "INS-06",
+      "INS-13"
+    ],
+    "screen_ids": [
+      "P32"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-030",
+    "title": "比较目标可测试，未测不宣称胜出",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "相同任务、版本、设备、角色与随机顺序，测成功率、耗时、负担和盲评。",
+    "rationale": "产品选择要接受反例，精美截图不足以证明好用。",
+    "rejected_alternatives": [
+      "给自己主观打满分",
+      "竞品无权限算竞品失败"
+    ],
+    "tradeoff": "需要真实用户和账号；短期只能写未测。",
+    "counterexample": "纯视觉探索可先做小样本方向判断，不做普遍优越声明。",
+    "revisit_trigger": "任一关键安全或成功率退步时先修复，再讨论效率胜出。",
+    "insight_ids": [
+      "INS-16"
+    ],
+    "screen_ids": [
+      "P05",
+      "P14",
+      "P20"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-031",
+    "title": "邮件、模型、资质与上游状态诚实",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "已配置、契约通过、真实验证和生产允许分层记录。",
+    "rationale": "外部能力真实边界影响用户下一步决定。",
+    "rejected_alternatives": [
+      "有密钥即已连接",
+      "mock通过等于生产联通"
+    ],
+    "tradeoff": "界面要暴露少量有意义的状态。",
+    "counterexample": "核心离线功能不依赖外部状态。",
+    "revisit_trigger": "目标版本/scope/凭据变更时重验。",
+    "insight_ids": [
+      "INS-05",
+      "INS-12"
+    ],
+    "screen_ids": [
+      "P03",
+      "P27",
+      "P30"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-032",
+    "title": "帮助按需，通知可追踪但低打扰",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "上下文帮助与短演练，通知中心保留结果，业务处理与已读分开。",
+    "rationale": "减轻认知负担同时让后续工作可发现。",
+    "rejected_alternatives": [
+      "强制长导览",
+      "全部进度都弹Toast"
+    ],
+    "tradeoff": "需要维护版本化帮助和通知分级。",
+    "counterexample": "安全事件和有截止的重大阻塞可以常驻提示。",
+    "revisit_trigger": "用户漏掉关键通知时调整升级，不增加全局噪音。",
+    "insight_ids": [
+      "INS-01",
+      "INS-04"
+    ],
+    "screen_ids": [
+      "P03",
+      "P05",
+      "P29",
+      "P34"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-033",
+    "title": "隐私与身份真实性边界写清",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "按最少资料、白名单读模型、授权先于计数，外部KYC单独验证。",
+    "rationale": "账号不同不能证明自然人不同，手工材料审核不能称专业资质已核实。",
+    "rejected_alternatives": [
+      "拿自报履历当认证",
+      "只隐藏按钮防泄漏"
+    ],
+    "tradeoff": "部分高风险项目在缺外部验证时无法开放。",
+    "counterexample": "组织可使用已有认证来源，需记录来源证据。",
+    "revisit_trigger": "用途、地区或风险变化要重新评估采集与核验。",
+    "insight_ids": [
+      "INS-02",
+      "INS-06"
+    ],
+    "screen_ids": [
+      "P02",
+      "P17",
+      "P18",
+      "P25",
+      "P30"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  },
+  {
+    "id": "ADR-034",
+    "title": "资格标准与工作质量可纠错",
+    "status": "accepted_for_implementation_pending_validation",
+    "decision": "申诉独立、题库错误可重评、规则缺陷可暂停并更正数据。",
+    "rationale": "系统应能纠正自己的判断，而非只对专家施加约束。",
+    "rejected_alternatives": [
+      "所有拒绝永久不可变",
+      "原审核人审批自己的申诉"
+    ],
+    "tradeoff": "增加独立复核成本，可能形成等待阻塞。",
+    "counterexample": "紧急安全事件可先停用但必须留下后续复核。",
+    "revisit_trigger": "改判率高时优先查规则和审核校准，不能先封禁申诉。",
+    "insight_ids": [
+      "INS-03",
+      "INS-09"
+    ],
+    "screen_ids": [
+      "P18",
+      "P22",
+      "P37"
+    ],
+    "source_ids": [],
+    "evidence": "本轮设计决策；现有源码观察和公开资料只支持问题边界，不证明体验胜出。"
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "color": {
+    "canvas": "#F6F7F5",
+    "surface": "#FFFFFF",
+    "subtle": "#F0F3F1",
+    "text": "#17231E",
+    "secondary": "#506159",
+    "muted": "#63756C",
+    "accent": "#176B52",
+    "accentHover": "#10543F",
+    "accentTint": "#EAF3EE",
+    "divider": "#DDE3DF",
+    "controlBorder": "#7E9087",
+    "focus": "#176B52",
+    "danger": "#AD302A",
+    "warning": "#805500"
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "radius": {
+    "control": 6,
+    "panel": 8,
+    "dialog": 12
+  },
+  "typography": {
+    "body": {
+      "size": 14,
+      "lineHeight": 22
+    },
+    "reading": {
+      "size": 16,
+      "lineHeight": 26
+    },
+    "caption": {
+      "size": 12,
+      "lineHeight": 18
+    },
+    "title": {
+      "size": 24,
+      "lineHeight": 32
+    },
+    "amount": {
+      "size": 28,
+      "lineHeight": 36
+    }
+  },
+  "layout": {
+    "sidebar": 224,
+    "header": 56,
+    "contentPadding": 32,
+    "maxReading": 760,
+    "controlHeight": 40,
+    "criticalTouchTarget": 44,
+    "rowHeight": 52,
+    "comfortableRowHeight": 64
+  },
+  "motion": {
+    "microMs": 120,
+    "panelMs": 180,
+    "reduceMotion": "禁用非必要动画；不使用loading脉冲遮掩长时间未知状态"
+  },
+  "fontStack": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+  "policy": "字体仅引用系统字体，不分发字体文件。颜色不得作为唯一状态通道。小于44px控件需符合WCAG目标大小/间距要求。"
+}
