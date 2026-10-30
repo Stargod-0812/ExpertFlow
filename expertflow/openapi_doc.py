@@ -84,6 +84,7 @@ _ROUTES: tuple[tuple[str, str, bool], ...] = (
     ("GET", "/api/projects/{id}/datasets", True),
     ("POST", "/api/projects/{id}/datasets", True),
     ("POST", "/api/datasets/{id}/revoke", True),
+    ("GET", "/api/datasets/{id}/download", True),
     ("POST", "/api/tasks/{id}/quarantine", True),
     ("POST", "/api/tasks/{id}/restore", True),
     ("POST", "/api/tasks/{id}/cancel", True),

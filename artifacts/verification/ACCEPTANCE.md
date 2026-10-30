@@ -4,13 +4,13 @@
 
 本文件记录 2026-10-30 收口时的复跑结果。`evidence/unit-tests.txt` 与 `evidence/acceptance.json` 仍是 1.0.0 的历史日志，不能代替这次记录。这次的浏览器报告在 `artifacts/verification/browser/browser-report.json`。
 
-单元测试：`python3 -m unittest discover -s tests` **101 项通过，1 项跳过**（未安装 Crowd-Kit）。动作字面量测试已通过，界面不再写出 `ACT.UI.`。浏览器使用本机 Google Chrome 直连 `127.0.0.1`，不是渲染桥。报告 `passed=true`，`page_errors` 为空，`external_payments_executed=false`。覆盖创建、导入、发布、指派、草稿保存再打开、提交、无默认结论的审核、批次、另一账号核验凭证、测验、入驻审核、规则改版、导入预检、招募发布、后台作业、团队自检、通知，以及 390px 导航。审核、裁决和申诉有独立页面，决定不预选。Mac、Windows、PostgreSQL 和竞品对比仍未测。
+单元测试：`python3 -m unittest discover -s tests` **122 项通过，1 项跳过**（未安装 Crowd-Kit）。另有人员复核后补上的保护：取消未开始任务会退回预算；相同题目不能再导入第二道；从裁决中隔离再恢复仍回到裁决；冻结版本保存当时正文，停用后不能下载；运行中取消的作业不会被写成成功；停用账号会放开没有未结申诉的返工名额；已批准的账目更正改变批次净额，不改原应付。动作字面量测试已通过，界面不再写出 `ACT.UI.`。浏览器使用本机 Google Chrome 直连 `127.0.0.1`，不是渲染桥。报告 `passed=true`，`page_errors` 为空，`external_payments_executed=false`。覆盖创建、导入、发布、指派、草稿保存再打开、提交、无默认结论的审核、批次、另一账号核验凭证、测验、入驻审核、规则改版、导入预检、招募发布、后台作业、团队自检、通知，以及 390px 导航。审核、裁决和申诉有独立页面，决定不预选。Mac、Windows、PostgreSQL 和竞品对比仍未测。
 
 ## 已测
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 单元测试合计 | 已测 | 101 项通过，1 项跳过（未安装 Crowd-Kit）。含 1.0 回归、2.0 不变量、字段映射导入、HTTP、迁移、worker、动作 ID 与路由清单。 |
+| 单元测试合计 | 已测 | 122 项通过，1 项跳过（未安装 Crowd-Kit）。含 1.0 回归、付款口径、导入排除、冻结正文、隔离恢复、作业取消和账目净额。 |
 | 到期不清稿，旧 `lease_epoch` 不能写 | 已测 | 到期后原稿仍在。已有租约代数时，旧代数或不带代数的提交都是 409。没有租约记录的旧行仍可写，避免把历史演示作业卡死。 |
 | 部分付款核验 | 已测 | `test_partial_payment_is_not_fully_confirmed`。不足额状态为 `partially_confirmed`，`fully_confirmed` 为假，账本行不是 `externally_paid`。凑满后才全额核验。创建人不能自己核验。 |
 | 账目更正 | 已测 | `test_adjustment_requires_second_person_and_keeps_base_entry`。申请人不能自批；批准后原始应付 `amount_cents` 不变。 |

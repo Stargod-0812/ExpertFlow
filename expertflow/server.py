@@ -185,6 +185,10 @@ class Handler(BaseHTTPRequestHandler):
             elif re.fullmatch(r'/api/projects/[^/]+/datasets',path) and method=='GET':result=s.datasets(user,path.split('/')[3])
             elif re.fullmatch(r'/api/projects/[^/]+/datasets',path) and method=='POST':result=s.freeze_dataset(user,path.split('/')[3],data)
             elif re.fullmatch(r'/api/datasets/[^/]+/revoke',path) and method=='POST':result=s.revoke_dataset(user,path.split('/')[3],data)
+            elif re.fullmatch(r'/api/datasets/[^/]+/download',path) and method=='GET':
+                payload=s.dataset_download(user,path.split('/')[3])
+                self.respond(200,payload['body'],'application/x-ndjson; charset=utf-8',{'Content-Disposition':f'attachment; filename="{payload["filename"]}"'})
+                return
             elif re.fullmatch(r'/api/tasks/[^/]+/(quarantine|restore|cancel)',path) and method=='POST':
                 ident,action=path.split('/')[3:5]
                 result=s.quarantine_task(user,ident,data) if action=='quarantine' else s.restore_task(user,ident,data) if action=='restore' else s.cancel_task(user,ident,data)

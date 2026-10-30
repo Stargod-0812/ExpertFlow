@@ -84,3 +84,25 @@
 - 代码位置：`preview_import`、`freeze_dataset`、`revoke_dataset`、`approve_adjustment`、`assist_disabled`。
 - 严重程度：无。
 - 测试：`test_import_preview_does_not_publish_rows`、`test_dataset_freeze_excludes_gold_and_can_be_revoked_without_rewrite`、`test_adjustment_requires_second_person_and_keeps_base_entry`、`test_model_assist_stays_closed`、`test_admin_assist_stays_disabled`。
+
+## 后续核对
+
+对照当前 `expertflow/service.py` 的 `projects`、`_project_stats`、`_require_epoch`、`submit`、`quarantine_task`。第 1、3、4 条里已经改过的三处，按函数现行为如下。
+
+### 专家项目合计
+
+`projects` 先把 `_project_stats` 放进 `stats`。`_project_stats` 的 `earned_cents` 仍是该 `project_id` 在 `ledger` 上的 `SUM(amount_cents)`。角色为 `expert` 时，这个字段随即改写成 `WHERE project_id=? AND user_id=?` 的 `COALESCE(SUM(amount_cents),0)`，并 `pop` 掉 `reserved_cents`。本人没有应付行时合计是 0。`GET /api/projects` 直接返回该结果。`project_detail` 仍使用未按人过滤的 `_project_stats`，入口角色是 `admin`、`reviewer`、`finance`。
+
+仍随专家列表返回的是全项目口径的 `tasks`、`completed`、`adjudication`、`submissions`、`states`，以及项目配置里的 `budget_cents`、`reward_cents`。这些字段不是他人应付合计。
+
+### 有租约代数时缺字段提交
+
+`_active_epoch` 读取 `lease_epochs` 里 `active=1` 的代数。有这一行时，`_require_epoch` 要求请求体是对象，且 `lease_epoch` 的类型是 `int` 并等于当前代数。缺字段得到 `None`，`require` 以 409 失败，文案是「租约已更换或缺少租约代数，请刷新页面后继续。旧租约不能提交。」`submit` 在 `INSERT INTO submissions` 之前调用它，所以已有活动代数时，不带该字段的提交得到 409，不会写入提交。`draft` 使用同一个函数。`tests/test_v2.py` 的 `test_expiry_keeps_draft_and_old_epoch_cannot_write` 在重新领取之后断言缺字段提交为 409。
+
+没有活动代数行时，`_require_epoch` 直接返回。`_claim` 在新建和重新领取时都会 `_bump_lease`，这两条路径产生的作业带有活动代数。从未写入 `lease_epochs` 的旧作业，缺字段提交不会在这里得到 409。`docs/adr/0002-expiry-keeps-draft.md` 的「代价」仍写缺字段直接返回；有活动代数时以当前函数为准。
+
+### 隔离后提交
+
+`quarantine_task` 仅 `admin` 可调用，任务状态须为 `open` 或 `adjudication`，然后把 `tasks.status` 写成 `quarantined`，不改 `assignments`。`submit` 在归属、`claimed`/`rework`、超时、`_require_epoch` 和未结申诉都通过之后，执行 `require(t['status']!='quarantined', '任务已隔离，不能继续提交', 409)`。隔离中的任务因此以 409 结束，不会插入 `submissions`。作业已离开 `claimed`/`rework` 时，更早的状态检查同样以 409 结束。`_claim` 要求任务状态为 `open`，隔离后的新领取也是 409。`tests/test_v2.py` 的 `test_quarantine_blocks_claim_and_cancel_refuses_started_work` 已断言领取后隔离再提交为 409。
+
+`draft` 和 `task_detail` 不查看任务是否为 `quarantined`。原领取人在作业仍为 `claimed` 或 `rework`、且租约检查通过时，仍可更新 `assignments.draft`，并继续读到题目。这条路径不创建提交。

@@ -204,9 +204,13 @@ class Service:
             c.execute('UPDATE users SET status=? WHERE id=?',(status,ident))
             if status=='suspended':
                 c.execute('DELETE FROM sessions WHERE user_id=?',(ident,))
-                held=list(c.execute("SELECT id,draft FROM assignments WHERE user_id=? AND state='claimed'",(ident,)))
+                held=list(c.execute("""SELECT a.id,a.draft FROM assignments a WHERE a.user_id=? AND (
+                    a.state='claimed' OR (a.state='rework' AND NOT EXISTS (
+                      SELECT 1 FROM appeals ap JOIN submissions s ON s.id=ap.submission_id
+                      WHERE s.assignment_id=a.id AND ap.status='open')))""",(ident,)))
                 for row in held:self._archive_draft(c,row['id'],row['draft'],'suspended')
-                c.execute("UPDATE assignments SET state='released',draft='{}' WHERE user_id=? AND state='claimed'",(ident,))
+                if held:
+                    c.executemany("UPDATE assignments SET state='released',draft='{}' WHERE id=?",[(row['id'],) for row in held])
             audit(c,user['id'],'user.'+status,ident,{'reason':reason})
         return {'ok':True}
 
@@ -274,12 +278,16 @@ class Service:
             require(data.get('expected_version')==p['version'],'配置已被其他操作更新，请刷新',409)
             conf=self.config(data.get('config',{}),p['task_type']);version=p['version']+1
             # Committed task costs cannot be reduced by a new config version.
-            committed=sum(json.loads(r['config'])['reward_cents']*json.loads(r['config'])['redundancy'] for r in c.execute('SELECT config FROM tasks WHERE project_id=?',(ident,)))
+            committed=self._committed_cents(c,ident)
             require(conf['budget_cents']>=committed,'新预算不能低于已有任务预留成本')
             c.execute('UPDATE projects SET config=?,version=? WHERE id=?',(dumps(conf),version,ident))
             c.execute('INSERT INTO project_versions VALUES(?,?,?,?)',(ident,version,dumps(conf),time.time()))
             audit(c,user['id'],'project.config_version',ident,{'version':version,'affects':'future_tasks_only'})
         return {'version':version,'message':'新版本仅作用于之后导入的任务，已有任务保留原规则与单价。'}
+
+    def _committed_cents(self,c,project_id):
+        rows=c.execute("SELECT config FROM tasks WHERE project_id=? AND status!='cancelled'",(project_id,))
+        return sum(json.loads(r['config'])['reward_cents']*json.loads(r['config'])['redundancy'] for r in rows)
 
     def project_status(self,user,ident,data):
         role(user,'admin');target=data.get('status')
@@ -295,7 +303,7 @@ class Service:
         return {'ok':True}
 
     def import_tasks(self,user,ident,data):
-        role(user,'admin');items=data.get('items')
+        role(user,'admin');items=data.get('items');exclude_invalid=data.get('exclude_invalid')
         if isinstance(data.get('content'),str):
             content=data['content'];require(len(content)<=10_000_000,'导入文件超过 10 MB')
             fmt=data.get('format','jsonl')
@@ -312,40 +320,52 @@ class Service:
         require(isinstance(items,list) and 1<=len(items)<=500,'每批导入 1–500 条任务')
         with self.db.transaction(True) as c:
             p=one(c,'projects',ident);require(p['status']!='closed','已归档项目不能导入')
-            conf=json.loads(p['config']);new=[];seen=set()
+            conf=json.loads(p['config']);new=[];seen=set();excluded=[];skipped=0
             fingerprints={}
             def fingerprint(payload):
                 return hashlib.sha256(dumps([str(payload.get(k,'')).strip() for k in ('prompt','response_a','response_b','context')]+[payload.get('attachment_ids',[])]).encode()).hexdigest()
             for stored in c.execute('SELECT payload FROM tasks WHERE project_id=?',(ident,)):
                 old_payload=json.loads(stored['payload']);fingerprints[fingerprint(old_payload)]=old_payload['split']
             for i,item in enumerate(items):
-                require(isinstance(item,dict),f'第 {i+1} 条必须是对象')
-                external=text(str(item.get('external_id') or f'import-{uid()}'),'外部编号',1,120)
-                require(external not in seen,f'导入文件中 external_id 重复：{external}')
-                seen.add(external)
-                if c.execute('SELECT 1 FROM tasks WHERE project_id=? AND external_id=?',(ident,external)).fetchone():continue
-                prompt=text(item.get('prompt'),'题目',1,50000)
-                payload={'prompt':prompt,'response_a':text(item.get('response_a',''),'回答 A',0,50000),
-                         'response_b':text(item.get('response_b',''),'回答 B',0,50000),
-                         'context':text(item.get('context',''),'参考材料',0,50000),
-                         'split':item.get('split','train'),'trace_id':text(item.get('trace_id',''),'Trace ID',0,200),
-                         'attachment_ids':item.get('attachment_ids',[])}
-                require(payload['split'] in ('train','eval'),'split 须为 train 或 eval')
-                fp=fingerprint(payload)
-                require(fp not in fingerprints or fingerprints[fp]==payload['split'],'发现相同题目与候选回答跨 train/eval 切分，已拒绝导入')
-                fingerprints[fp]=payload['split']
-                if p['task_type']=='preference':require(payload['response_a'] and payload['response_b'],'偏好评测必须提供回答 A、B')
-                ids=payload['attachment_ids'];require(isinstance(ids,list) and len(ids)<=8,'附件最多 8 个')
-                for att in ids:require(isinstance(att,str) and c.execute('SELECT 1 FROM attachments WHERE id=?',(att,)).fetchone(),'附件不存在')
-                gold=item.get('gold_label') or None
-                if gold:require(gold in conf['labels'] and p['task_type']!='text','Gold 标签无效或任务不支持 Gold')
-                new.append((uid('t_'),ident,external,dumps(payload),gold,dumps(conf),p['version'],time.time()))
-            committed=sum(json.loads(r['config'])['reward_cents']*json.loads(r['config'])['redundancy'] for r in c.execute('SELECT config FROM tasks WHERE project_id=?',(ident,)))
+                external=None;seen_before=set(seen);fp_before=dict(fingerprints)
+                try:
+                    require(isinstance(item,dict),f'第 {i+1} 条必须是对象')
+                    external=text(str(item.get('external_id') or f'import-{uid()}'),'外部编号',1,120)
+                    require(external not in seen,f'导入文件中 external_id 重复：{external}')
+                    seen.add(external)
+                    if c.execute('SELECT 1 FROM tasks WHERE project_id=? AND external_id=?',(ident,external)).fetchone():
+                        skipped+=1;continue
+                    prompt=text(item.get('prompt'),'题目',1,50000)
+                    payload={'prompt':prompt,'response_a':text(item.get('response_a',''),'回答 A',0,50000),
+                             'response_b':text(item.get('response_b',''),'回答 B',0,50000),
+                             'context':text(item.get('context',''),'参考材料',0,50000),
+                             'split':item.get('split','train'),'trace_id':text(item.get('trace_id',''),'Trace ID',0,200),
+                             'attachment_ids':item.get('attachment_ids',[])}
+                    require(payload['split'] in ('train','eval'),'split 须为 train 或 eval')
+                    fp=fingerprint(payload)
+                    require(fp not in fingerprints,'发现相同题目与候选回答，已拒绝导入')
+                    fingerprints[fp]=payload['split']
+                    if p['task_type']=='preference':require(payload['response_a'] and payload['response_b'],'偏好评测必须提供回答 A、B')
+                    ids=payload['attachment_ids'];require(isinstance(ids,list) and len(ids)<=8,'附件最多 8 个')
+                    for att in ids:require(isinstance(att,str) and c.execute('SELECT 1 FROM attachments WHERE id=?',(att,)).fetchone(),'附件不存在')
+                    gold=item.get('gold_label') or None
+                    if gold:require(gold in conf['labels'] and p['task_type']!='text','Gold 标签无效或任务不支持 Gold')
+                    new.append((uid('t_'),ident,external,dumps(payload),gold,dumps(conf),p['version'],time.time()))
+                except Problem as exc:
+                    if exclude_invalid is not True:raise
+                    seen.clear();seen.update(seen_before);fingerprints.clear();fingerprints.update(fp_before)
+                    if not isinstance(external,str):
+                        raw=item.get('external_id') if isinstance(item,dict) else None
+                        external='' if raw is None else str(raw)
+                    excluded.append({'index':i,'external_id':external,'message':exc.message})
+            if exclude_invalid is True and not new and excluded:
+                raise Problem(400,'排除错误行之后没有可导入的任务')
+            committed=self._committed_cents(c,ident)
             cost=len(new)*conf['reward_cents']*conf['redundancy']
             require(committed+cost<=conf['budget_cents'],'项目预算不足：请提高预算或减少任务/重复份数')
             c.executemany('INSERT INTO tasks(id,project_id,external_id,payload,gold_label,config,version,created_at) VALUES(?,?,?,?,?,?,?,?)',new)
-            audit(c,user['id'],'tasks.imported',ident,{'created':len(new),'skipped':len(items)-len(new),'reserved_cents':cost})
-        return {'created':len(new),'skipped':len(items)-len(new),'task_ids':[r[0] for r in new]}
+            audit(c,user['id'],'tasks.imported',ident,{'created':len(new),'skipped':skipped,'reserved_cents':cost,'excluded':excluded})
+        return {'created':len(new),'skipped':skipped,'task_ids':[r[0] for r in new],'excluded':excluded}
 
     def projects(self,user):
         with self.db.transaction() as c:
@@ -366,7 +386,7 @@ class Service:
         ledger=c.execute('SELECT COALESCE(SUM(amount_cents),0) FROM ledger WHERE project_id=?',(ident,)).fetchone()[0]
         return {'tasks':len(task_rows),'completed':states['completed'],'adjudication':states['adjudication'],
                 'submissions':submitted,'earned_cents':ledger,
-                'reserved_cents':sum(json.loads(r['config'])['reward_cents']*json.loads(r['config'])['redundancy'] for r in task_rows),
+                'reserved_cents':sum(json.loads(r['config'])['reward_cents']*json.loads(r['config'])['redundancy'] for r in task_rows if r['status']!='cancelled'),
                 'states':dict(states)}
 
     def project_detail(self,user,ident):
@@ -710,6 +730,10 @@ class Service:
                     b['confirmed_cents']=self._confirmed_cents(c,b['id'])
                     b['remaining_cents']=max(0,b['total_cents']-b['confirmed_cents'])
                     b['evidence']=[dict(e) for e in c.execute('SELECT id,external_ref,amount_cents,recorded_by,created_at FROM payment_evidence WHERE batch_id=? ORDER BY created_at',(b['id'],))]
+            for row in rows:
+                extra=c.execute("SELECT COALESCE(SUM(amount_cents),0) FROM ledger_adjustments WHERE ledger_id=? AND status='approved'",(row['id'],)).fetchone()[0]
+                row['adjustment_cents']=extra
+                row['net_cents']=row['amount_cents']+extra
             return {'entries':rows,'batches':batches,'currency':'CNY','payment_provider':'none',
                     'totals':{s:sum(r['amount_cents'] for r in rows if r['status']==s) for s in ('payable','batched','partially_confirmed','externally_paid')},
                     'notice':'此处为应付账本与外部付款核验，不会发起真实转账。部分核验不会显示为全额完成。'}
@@ -720,11 +744,21 @@ class Service:
         with self.db.transaction(True) as c:
             entries=[one(c,'ledger',x) for x in ids]
             require(all(e['status']=='payable' for e in entries),'部分记录已进入结算批次，请刷新',409)
-            ident=uid('pay_');total=sum(e['amount_cents'] for e in entries)
+            nets=[self._net_cents(c,e) for e in entries]
+            ident=uid('pay_');total=sum(nets)
             c.execute('INSERT INTO payout_batches(id,total_cents,created_by,created_at) VALUES(?,?,?,?)',(ident,total,user['id'],time.time()))
             c.executemany("UPDATE ledger SET status='batched',batch_id=? WHERE id=?",[(ident,x) for x in ids])
             audit(c,user['id'],'payout.prepared',ident,{'count':len(ids),'total_cents':total})
         return {'id':ident,'total_cents':total}
+
+    def _fingerprint(self,payload):
+        return hashlib.sha256(dumps([str(payload.get(k,'')).strip() for k in ('prompt','response_a','response_b','context')]+[payload.get('attachment_ids') or []]).encode()).hexdigest()
+
+    def _net_cents(self,c,entry):
+        extra=c.execute("SELECT COALESCE(SUM(amount_cents),0) FROM ledger_adjustments WHERE ledger_id=? AND status='approved'",(entry['id'],)).fetchone()[0]
+        net=entry['amount_cents']+extra
+        require(net>0,'调整后没有可支付金额',409)
+        return net
 
     def _confirmed_cents(self,c,batch_id):
         return c.execute('SELECT COALESCE(SUM(amount_cents),0) FROM payment_evidence WHERE batch_id=?',(batch_id,)).fetchone()[0]
@@ -1007,7 +1041,9 @@ class Service:
         items,fmt=self._parse_import(data)
         with self.db.transaction() as c:
             p=one(c,'projects',ident);conf=json.loads(p['config']);rows=[];errors=[]
-            seen=set()
+            seen=set();fingerprints={}
+            for stored in c.execute('SELECT payload FROM tasks WHERE project_id=?',(ident,)):
+                old=json.loads(stored['payload']);fingerprints[self._fingerprint(old)]=old.get('split')
             for i,item in enumerate(items):
                 row={'index':i+1,'external_id':str(item.get('external_id') or ''),'prompt':str(item.get('prompt') or '')[:80],'status':'ready','messages':[]}
                 try:
@@ -1018,6 +1054,11 @@ class Service:
                     seen.add(external)
                     if c.execute('SELECT 1 FROM tasks WHERE project_id=? AND external_id=?',(ident,external)).fetchone():
                         row['status']='skip';row['messages'].append('已存在，正式导入会跳过')
+                    else:
+                        payload={'prompt':item.get('prompt') or '','response_a':item.get('response_a') or '','response_b':item.get('response_b') or '','context':item.get('context') or '','attachment_ids':item.get('attachment_ids') or []}
+                        fp=self._fingerprint(payload)
+                        if fp in fingerprints:raise Problem(400,'发现相同题目与候选回答，已拒绝导入')
+                        fingerprints[fp]=item.get('split') or 'train'
                     text(item.get('prompt') or '','题目',1,50000)
                     if p['task_type']=='preference' and not (item.get('response_a') and item.get('response_b')):
                         raise Problem(400,'偏好评测需要回答 A 和回答 B')
@@ -1113,14 +1154,14 @@ class Service:
             try:
                 result=self._execute_job(r)
                 with self.db.transaction(True) as c:
-                    c.execute("UPDATE jobs SET status='succeeded',result=?,finished_at=?,lease_until=NULL,error=NULL WHERE id=?",(dumps(result),time.time(),r['id']))
-                done.append({'id':r['id'],'status':'succeeded'})
+                    cur=c.execute("UPDATE jobs SET status='succeeded',result=?,finished_at=?,lease_until=NULL,error=NULL WHERE id=? AND status='running'",(dumps(result),time.time(),r['id']))
+                done.append({'id':r['id'],'status':'succeeded' if cur.rowcount else 'cancelled'})
             except Exception as exc:
                 with self.db.transaction(True) as c:
                     attempts=c.execute('SELECT attempts FROM jobs WHERE id=?',(r['id'],)).fetchone()[0]
                     status='dead' if attempts>=3 else 'queued'
-                    c.execute('UPDATE jobs SET status=?,error=?,finished_at=?,lease_until=NULL WHERE id=?',(status,f'{type(exc).__name__}: {str(exc)[:300]}',time.time() if status=='dead' else None,r['id']))
-                done.append({'id':r['id'],'status':status})
+                    cur=c.execute("UPDATE jobs SET status=?,error=?,finished_at=?,lease_until=NULL WHERE id=? AND status='running'",(status,f'{type(exc).__name__}: {str(exc)[:300]}',time.time() if status=='dead' else None,r['id']))
+                done.append({'id':r['id'],'status':status if cur.rowcount else 'cancelled'})
         return {'processed':done}
 
     def _execute_job(self,row):
@@ -1146,8 +1187,8 @@ class Service:
             p=one(c,'projects',ident)
             version=c.execute('SELECT COALESCE(MAX(version),0)+1 FROM datasets WHERE project_id=?',(ident,)).fetchone()[0]
             did=uid('ds_')
-            c.execute('INSERT INTO datasets(id,project_id,version,status,manifest_hash,item_count,created_by,created_at,note) VALUES(?,?,?,?,?,?,?,?,?)',
-                      (did,ident,version,'frozen',digest,len(lines),user['id'],time.time(),note))
+            c.execute('INSERT INTO datasets(id,project_id,version,status,manifest_hash,item_count,created_by,created_at,note,body) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                      (did,ident,version,'frozen',digest,len(lines),user['id'],time.time(),note,body))
             audit(c,user['id'],'dataset.frozen',did,{'version':version,'items':len(lines),'hash':digest,'project':p['name']})
         return {'id':did,'version':version,'status':'frozen','manifest_hash':digest,'item_count':len(lines)}
 
@@ -1155,7 +1196,18 @@ class Service:
         role(user,'admin','reviewer','finance')
         with self.db.transaction() as c:
             one(c,'projects',ident)
-            return [dict(r) for r in c.execute('SELECT * FROM datasets WHERE project_id=? ORDER BY version DESC',(ident,))]
+            rows=[]
+            for r in c.execute('SELECT * FROM datasets WHERE project_id=? ORDER BY version DESC',(ident,)):
+                item=dict(r);item['has_body']=bool(item.get('body'));item.pop('body',None);rows.append(item)
+            return rows
+
+    def dataset_download(self,user,ident):
+        role(user,'admin','reviewer')
+        with self.db.transaction() as c:
+            row=one(c,'datasets',ident)
+            require(row['status']=='frozen','已停用的冻结版本不能下载',409)
+            require(row.get('body'),'这个版本没有保存当时的交付正文',409)
+            return {'body':row['body'],'manifest_hash':row['manifest_hash'],'filename':f"{row['project_id']}-v{row['version']}.jsonl"}
 
     def revoke_dataset(self,user,ident,data):
         role(user,'admin');reason=text(data.get('reason'),'撤销原因',5,1000)
@@ -1169,6 +1221,7 @@ class Service:
         role(user,'admin');reason=text(data.get('reason'),'隔离原因',5,1000)
         with self.db.transaction(True) as c:
             t=one(c,'tasks',ident);require(t['status'] in ('open','adjudication'),'当前状态不能隔离',409)
+            c.execute('INSERT OR REPLACE INTO task_holds(task_id,previous_status,created_at) VALUES(?,?,?)',(ident,t['status'],time.time()))
             c.execute("UPDATE tasks SET status='quarantined' WHERE id=?",(ident,))
             audit(c,user['id'],'task.quarantined',ident,{'reason':reason})
         return {'ok':True,'status':'quarantined'}
@@ -1177,9 +1230,12 @@ class Service:
         role(user,'admin');reason=text(data.get('reason'),'恢复原因',5,1000)
         with self.db.transaction(True) as c:
             t=one(c,'tasks',ident);require(t['status']=='quarantined','任务不在隔离中',409)
-            c.execute("UPDATE tasks SET status='open' WHERE id=?",(ident,))
-            audit(c,user['id'],'task.restored',ident,{'reason':reason})
-        return {'ok':True,'status':'open'}
+            hold=c.execute('SELECT previous_status FROM task_holds WHERE task_id=?',(ident,)).fetchone()
+            status=hold['previous_status'] if hold and hold['previous_status'] in ('open','adjudication') else 'open'
+            c.execute('UPDATE tasks SET status=? WHERE id=?',(status,ident))
+            c.execute('DELETE FROM task_holds WHERE task_id=?',(ident,))
+            audit(c,user['id'],'task.restored',ident,{'reason':reason,'status':status})
+        return {'ok':True,'status':status}
 
     def cancel_task(self,user,ident,data):
         role(user,'admin');reason=text(data.get('reason'),'取消原因',5,1000)

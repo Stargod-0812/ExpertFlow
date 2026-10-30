@@ -88,7 +88,10 @@ CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications(user_id, crea
 CREATE TABLE IF NOT EXISTS datasets(
  id TEXT PRIMARY KEY, project_id TEXT NOT NULL, version INTEGER NOT NULL, status TEXT NOT NULL,
  manifest_hash TEXT NOT NULL, item_count INTEGER NOT NULL, created_by TEXT NOT NULL,
- created_at REAL NOT NULL, note TEXT NOT NULL DEFAULT '', UNIQUE(project_id, version));
+ created_at REAL NOT NULL, note TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
+ UNIQUE(project_id, version));
+CREATE TABLE IF NOT EXISTS task_holds(
+ task_id TEXT PRIMARY KEY, previous_status TEXT NOT NULL, created_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS payment_evidence(
  id TEXT PRIMARY KEY, batch_id TEXT NOT NULL, external_ref TEXT NOT NULL,
  amount_cents INTEGER NOT NULL CHECK(amount_cents>=0), recorded_by TEXT NOT NULL, created_at REAL NOT NULL,
@@ -120,6 +123,9 @@ class Database:
             c.executescript(SCHEMA)
             c.execute("INSERT OR IGNORE INTO meta VALUES('schema_version','1')")
             c.execute("UPDATE meta SET value='2' WHERE key='schema_version'")
+            cols=[r[1] for r in c.execute('PRAGMA table_info(datasets)')]
+            if cols and 'body' not in cols:
+                c.execute("ALTER TABLE datasets ADD COLUMN body TEXT NOT NULL DEFAULT ''")
 
     def connect(self):
         c=sqlite3.connect(self.path,timeout=15,isolation_level=None)
