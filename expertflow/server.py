@@ -71,8 +71,12 @@ class Handler(BaseHTTPRequestHandler):
             if not path.startswith('/api/'):
                 require(method in ('GET','HEAD'),'不支持此方法',405)
                 target='index.html' if path in ('/','/index.html') else path.lstrip('/')
-                require(target in ('index.html','app.js','style.css','icon.svg'),'文件不存在',404)
-                file=WEB/target;self.respond(200,file.read_bytes(),mimetypes.guess_type(file.name)[0] or 'application/octet-stream');return
+                # 静态白名单：入口文件 + js/ 下按业务域拆分的 ES 模块。
+                # 模块路径段只允许 [a-z0-9-]，不含点号，天然排除 '..' 目录穿越。
+                is_module=re.fullmatch(r'js(/[a-z0-9-]+)*\.js',target) is not None
+                file=WEB/target
+                require((target in ('index.html','app.js','style.css','icon.svg') or is_module) and file.is_file(),'文件不存在',404)
+                self.respond(200,file.read_bytes(),mimetypes.guess_type(file.name)[0] or 'application/octet-stream');return
             data={}
             if method in ('POST','PATCH'):
                 require(self.headers.get('Content-Type','').split(';')[0]=='application/json','API 写入须使用 application/json',415)
