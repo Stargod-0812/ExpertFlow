@@ -79,6 +79,8 @@ python3 scripts/check.py
 
 ## 文件入口
 
-`run.py` 启动；`expertflow/service.py` 业务规则；`db.py` 数据模型/事务/审计；`security.py` 登录和权限；`quality.py` 风险信号与聚合；`integrations.py` 适配；`server.py` HTTP；`web/` 完整本地界面；`tests/` 回归测试；`scripts/` 检查/浏览器/备份恢复；`examples/` 导入样本；`docs/` 产品与技术交接；`evidence/` 实际测试记录。
+`run.py` 启动；`expertflow/services/` 业务规则（按领域分包，`service.py` 兼容转发）；`db.py` 数据模型/事务/审计；`security.py` 登录和权限；`quality.py` 风险信号与聚合；`integrations.py` 适配；`server.py` HTTP；`web/js/` 完整本地界面（按页面分 ES 模块，无构建）；`tests/` 回归测试；`scripts/` 检查/浏览器/备份恢复；`examples/` 导入样本；`docs/` 产品与技术交接；`evidence/` 实际测试记录。
+
+**按业务流程读代码、做练习，从 [docs/LEARNING.md](docs/LEARNING.md) 开始。**
 
 不包含真实密钥、真实个人数据、运行数据库、外部平台源码、依赖安装目录或字体文件。自建代码使用 MIT License。
